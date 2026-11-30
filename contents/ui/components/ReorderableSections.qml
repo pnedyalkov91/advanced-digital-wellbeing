@@ -135,6 +135,19 @@ Item {
         unlock.restart();
     }
 
+    // Scrolls the page so that the section starts at the top
+    function scrollTo(sid) {
+        for (var i = 0; i < order.count; i++) {
+            if (order.get(i).sid === sid) {
+                var frame = sectionRepeater.itemAt(i);
+                if (frame) {
+                    scroll.contentY = Math.max(0, Math.min(frame.y, scroll.contentHeight - scroll.height));
+                }
+                return;
+            }
+        }
+    }
+
     function dragFinished() {
         if (dragFrame) {
             dragFrame.dragging = false;

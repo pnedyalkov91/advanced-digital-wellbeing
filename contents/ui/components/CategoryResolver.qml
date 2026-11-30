@@ -1,6 +1,6 @@
 import QtQuick
 import org.kde.plasma.plasma5support as P5Support
-import "usage.js" as Usage
+import "../js/usage.js" as Usage
 
 // Finds the category of each recorded application from its .desktop file and
 // hands the result to the store. Lookups are batched into one shell command

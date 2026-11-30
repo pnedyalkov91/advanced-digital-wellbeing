@@ -7,11 +7,12 @@ import "js/layout.js" as Sections
 import "components"
 
 // "Dashboard" tab: today's screen time, the goal and timers, today's top
-// categories and a few top apps. The hero above already shows today's total and
-// split. Full history is in Reports.
+// categories, a few top apps and a calendar. The hero above already shows today's
+// total and split. Full history is in Reports.
 //
 // The sections can be rearranged (see ReorderableSections).
-// Emits showReports() when the user asks for the full list.
+// Emits showReports() when the user asks for the full list, and showDay(key) for a
+// day picked in the calendar.
 Item {
     id: view
 
@@ -21,7 +22,13 @@ Item {
     property bool editMode: false
 
     signal showReports
+    signal showDay(string key)
     signal editDone
+
+    // Scrolls to the calendar, on this month
+    function revealCalendar() {
+        sections.scrollTo("calendar");
+    }
 
     // Usage.report() for today, and its top apps
     property var groups: []
@@ -162,7 +169,17 @@ Item {
         }
     }
 
+    Component {
+        id: calendarSection
+
+        CalendarSection {
+            store: view.store
+            onDayPicked: key => view.showDay(key)
+        }
+    }
+
     ReorderableSections {
+        id: sections
         anchors.fill: parent
         store: view.store
         editMode: view.editMode
@@ -207,6 +224,12 @@ Item {
                 title: i18n("Top applications"),
                 shown: true,
                 content: topSection
+            },
+            {
+                id: "calendar",
+                title: i18n("Calendar"),
+                shown: true,
+                content: calendarSection
             }
         ]
     }

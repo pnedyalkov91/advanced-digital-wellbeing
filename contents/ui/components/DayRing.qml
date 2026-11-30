@@ -1,17 +1,25 @@
 import QtQuick
 
-// A ring with an arc drawn clockwise from the top: `fraction` (0..1) of the
-// circle. Used for a day in the Calendar.
+// The hero's donut in small: a ring split into slices, clockwise from 12 o'clock,
+// with the same proportions as UsagePieChart (thickness is a share of the radius).
+// It is drawn on a Canvas because a calendar shows dozens of them, too many for
+// UsagePieChart's chart backends.
+//
+//   spec:         the slices as JSON, [[fraction, colour]] where colour is a CSS
+//                 colour or "other" (the merged slice, drawn in otherColor).
+//                 A string, so that setting the same slices again changes nothing.
+//   trackColor:   the empty ring, drawn while there are no slices
 Canvas {
     id: ring
 
-    property real fraction: 0
+    property string spec: "[]"
     property color trackColor: "gray"
-    property color arcColor: "blue"
+    property color otherColor: "gray"
+    property real thicknessRatio: 0.34
 
-    onFractionChanged: requestPaint()
+    onSpecChanged: requestPaint()
     onTrackColorChanged: requestPaint()
-    onArcColorChanged: requestPaint()
+    onOtherColorChanged: requestPaint()
     onWidthChanged: requestPaint()
     onHeightChanged: requestPaint()
 
@@ -24,25 +32,42 @@ Canvas {
     onPaint: {
         var ctx = getContext("2d")
         ctx.clearRect(0, 0, width, height)
-        var size = Math.min(width, height)
-        var line = Math.max(3, Math.round(size * 0.11))
-        var radius = (size - line) / 2
+
+        var slices = []
+        try {
+            slices = JSON.parse(ring.spec)
+        } catch (e) {
+            slices = []
+        }
+
+        var outer = Math.max(0, Math.min(width, height) / 2 - 1)
+        var thickness = outer * ring.thicknessRatio
+        var mid = outer - thickness / 2
         var cx = width / 2
         var cy = height / 2
-        var top = -Math.PI / 2
 
-        ctx.lineWidth = line
-        ctx.lineCap = "round"
-        ctx.strokeStyle = css(ring.trackColor)
-        ctx.beginPath()
-        ctx.arc(cx, cy, radius, 0, 2 * Math.PI, false)
-        ctx.stroke()
+        ctx.lineWidth = thickness
+        ctx.lineCap = "butt"
 
-        if (ring.fraction > 0) {
-            ctx.strokeStyle = css(ring.arcColor)
+        if (slices.length === 0) {
+            ctx.strokeStyle = css(ring.trackColor)
             ctx.beginPath()
-            ctx.arc(cx, cy, radius, top, top + 2 * Math.PI * Math.min(1, ring.fraction), false)
+            ctx.arc(cx, cy, mid, 0, 2 * Math.PI, false)
             ctx.stroke()
+            return
+        }
+
+        var start = -Math.PI / 2
+        for (var i = 0; i < slices.length; i++) {
+            var sweep = slices[i][0] * 2 * Math.PI
+            if (sweep <= 0) {
+                continue
+            }
+            ctx.strokeStyle = slices[i][1] === "other" ? css(ring.otherColor) : slices[i][1]
+            ctx.beginPath()
+            ctx.arc(cx, cy, mid, start, start + sweep, false)
+            ctx.stroke()
+            start += sweep
         }
     }
 

@@ -1355,6 +1355,30 @@ function pieSlices(apps, maxSlices) {
     return out
 }
 
+// Colours of the biggest slices of the donut, in order. The hero and the calendar
+// days draw the same donut, so they share these.
+var PIE_SLICE_COLORS = ["#42a5f5", "#ff6e40", "#66bb6a", "#ab47bc"]
+
+// The slices of one day's applications as the donut shows them: the biggest apps
+// get PIE_SLICE_COLORS in order and the merged "other" slice gets `otherColor`.
+function donutSlices(apps, otherColor) {
+    var raw = pieSlices(apps, PIE_SLICE_COLORS.length + 1)
+    var out = []
+    var p = 0
+    for (var i = 0; i < raw.length; i++) {
+        var s = raw[i]
+        out.push({
+            key: s.key,
+            name: s.name,
+            secs: s.secs,
+            fraction: s.fraction,
+            other: s.other,
+            color: s.other ? otherColor : PIE_SLICE_COLORS[p++ % PIE_SLICE_COLORS.length]
+        })
+    }
+    return out
+}
+
 // Index of the slice under `fraction` (0 = 12 o'clock, growing clockwise,
 // range [0, 1)), or -1 when outside or when there are no slices.
 function pieSliceAt(slices, fraction) {

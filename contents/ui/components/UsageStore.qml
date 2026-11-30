@@ -1,5 +1,5 @@
 import QtQuick
-import "usage.js" as Usage
+import "../js/usage.js" as Usage
 
 // In-memory usage store with throttled persistence.
 //

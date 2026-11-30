@@ -21,19 +21,14 @@ Item {
             label: i18n("Dashboard")
         },
         {
-            id: "calendar",
-            label: i18n("Calendar")
-        },
-        {
             id: "reports",
             label: i18n("Reports")
         }
     ]
     readonly property int tabDashboard: 0
-    readonly property int tabCalendar: 1
-    readonly property int tabReports: 2
+    readonly property int tabReports: 1
     property int activeTab: tabDashboard
-    // A day picked in the Calendar before the Reports page was built; shown once it is
+    // A day picked in the calendar before the Reports page was built; shown once it is
     property string pendingDay: ""
     // The sections of the shown tab can be rearranged while this is on; it ends
     // when another tab is opened
@@ -84,8 +79,6 @@ Item {
 
             // Turns the shown tab into edit mode: move its sections around
             PlasmaComponents3.ToolButton {
-                // The Calendar has no sections to move
-                visible: full.activeTab !== full.tabCalendar
                 icon.name: "edit-entry"
                 checkable: true
                 checked: full.editMode
@@ -140,6 +133,7 @@ Item {
                 id: dashboardTab
 
                 Loader {
+                    id: dashboardLoader
                     anchors.fill: parent
                     asynchronous: true
                     active: dashboardTab.StackLayout.isCurrentItem || item !== null
@@ -154,21 +148,7 @@ Item {
                             }
                             full.activeTab = full.tabReports;
                         }
-                    }
-                }
-            }
-
-            // Calendar
-            Item {
-                id: calendarTab
-
-                Loader {
-                    anchors.fill: parent
-                    asynchronous: true
-                    active: calendarTab.StackLayout.isCurrentItem || item !== null
-                    sourceComponent: CalendarView {
-                        store: full.store
-                        onDayPicked: key => {
+                        onShowDay: key => {
                             if (reportsLoader.item) {
                                 reportsLoader.item.showDay(key);
                             } else {
@@ -193,7 +173,15 @@ Item {
                         store: full.store
                         editMode: full.editMode && full.activeTab === full.tabReports
                         onEditDone: full.editMode = false
-                        onShowCalendar: full.activeTab = full.tabCalendar
+                        onShowCalendar: {
+                            // The calendar is a section of the Dashboard
+                            full.activeTab = full.tabDashboard;
+                            Qt.callLater(() => {
+                                if (dashboardLoader.item) {
+                                    dashboardLoader.item.revealCalendar();
+                                }
+                            });
+                        }
                     }
                     onLoaded: {
                         if (full.pendingDay !== "") {

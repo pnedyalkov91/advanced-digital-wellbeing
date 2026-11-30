@@ -4,7 +4,7 @@
 // user's saved order is a JSON array of ids in the config ("dashboardLayout" and
 // "reportsLayout").
 
-var DASHBOARD_ORDER = ["screen", "goal", "timers", "categories", "hours", "top"]
+var DASHBOARD_ORDER = ["screen", "goal", "timers", "categories", "hours", "top", "calendar"]
 var REPORTS_ORDER = ["summary", "screen", "categories", "chart", "apps"]
 
 // The saved order made complete and valid: unknown ids (a section that was removed,

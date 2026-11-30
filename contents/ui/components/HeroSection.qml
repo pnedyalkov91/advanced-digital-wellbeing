@@ -14,35 +14,19 @@ Item {
 
     property var store: null
 
-    // Derived from the store by refresh()
-    property var rawSlices: []
+    // Derived from the store by refresh(): today's applications, biggest first
+    property var todayApps: []
     property int appCount: 0
     property real yesterdaySecs: 0
 
     // Slice highlighted by the pointer, on the donut or in the legend (-1 = none)
     property int activeIndex: -1
 
-    readonly property var sliceColors: ["#42a5f5", "#ff6e40", "#66bb6a", "#ab47bc"]
     readonly property color otherColor: Qt.alpha(Kirigami.Theme.textColor, 0.35)
 
-    // Slices with their colour: the biggest apps get the sliceColors in order,
-    // the merged "other" slice is muted.
-    readonly property var slices: {
-        var out = [];
-        var p = 0;
-        for (var i = 0; i < rawSlices.length; i++) {
-            var s = rawSlices[i];
-            out.push({
-                key: s.key,
-                name: s.name,
-                secs: s.secs,
-                fraction: s.fraction,
-                other: s.other,
-                color: s.other ? otherColor : sliceColors[p++ % sliceColors.length]
-            });
-        }
-        return out;
-    }
+    // Slices with their colour: the biggest apps get the usual donut colours in
+    // order, the merged "other" slice is muted (the calendar days use the same).
+    readonly property var slices: Usage.donutSlices(todayApps, otherColor)
 
     readonly property real sideWidth: Math.max(0, (hero.width - pie.width) / 2 - Kirigami.Units.largeSpacing)
 
@@ -63,7 +47,7 @@ Item {
             return;
         }
         var apps = Usage.appsForRange(store.records, store.todayKey, 1);
-        rawSlices = Usage.pieSlices(apps, sliceColors.length + 1);
+        todayApps = apps;
         appCount = apps.length;
         yesterdaySecs = Usage.totalFor(store.records, Usage.shiftDateKey(store.todayKey, -1));
     }

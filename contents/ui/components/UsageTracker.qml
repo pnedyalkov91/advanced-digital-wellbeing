@@ -1,7 +1,7 @@
 import QtQuick
 import org.kde.taskmanager as TaskManager
 import org.kde.plasma.plasma5support as P5Support
-import "usage.js" as Usage
+import "../js/usage.js" as Usage
 
 // Watches the windows through the task manager model (works on both X11 and
 // Wayland) and credits elapsed time to the application(s) being counted: the one
