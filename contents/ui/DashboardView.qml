@@ -1,0 +1,213 @@
+import QtQuick
+import QtQuick.Layouts
+import org.kde.plasma.components as PlasmaComponents3
+import org.kde.kirigami as Kirigami
+import "js/usage.js" as Usage
+import "js/layout.js" as Sections
+import "components"
+
+// "Dashboard" tab: today's screen time, the goal and timers, today's top
+// categories and a few top apps. The hero above already shows today's total and
+// split. Full history is in Reports.
+//
+// The sections can be rearranged (see ReorderableSections).
+// Emits showReports() when the user asks for the full list.
+Item {
+    id: view
+
+    // Injected from FullRepresentation
+    property var store: null
+    // True while the sections are being rearranged (the pencil in the header)
+    property bool editMode: false
+
+    signal showReports
+    signal editDone
+
+    // Usage.report() for today, and its top apps
+    property var groups: []
+    property var screen: ({
+            on: 0,
+            locked: 0,
+            off: 0,
+            tracked: 0
+        })
+    property var hourBars: []
+    property var topApps: []
+
+    function refresh() {
+        if (!store) {
+            return;
+        }
+        var today = Usage.report(store.records, store.months, store.todayKey, "today", store.categories);
+        groups = today.groups;
+        screen = today.screen;
+        hourBars = today.bars;
+        topApps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today").slice(0, 3);
+    }
+
+    Connections {
+        target: view.store
+        function onRevisionChanged() {
+            if (view.visible) {
+                view.refresh();
+            }
+        }
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            refresh();
+        }
+    }
+    Component.onCompleted: refresh()
+
+    // ── The sections ─────────────────────────────────────────────
+    Component {
+        id: screenSection
+
+        ScreenStats {
+            screen: view.screen
+            title: i18n("Screen today")
+        }
+    }
+
+    Component {
+        id: goalSection
+
+        ScreenGoalSection {
+            store: view.store
+        }
+    }
+
+    Component {
+        id: timersSection
+
+        TimersSection {
+            store: view.store
+        }
+    }
+
+    Component {
+        id: categoriesSection
+
+        CategoryCards {
+            groups: view.groups
+        }
+    }
+
+    Component {
+        id: hoursSection
+
+        ColumnLayout {
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents3.Label {
+                text: i18n("Today by hour")
+                font.bold: true
+            }
+
+            UsageBarChart {
+                bars: view.hourBars
+                unit: "hour"
+                period: "today"
+                highlightIndex: new Date().getHours()
+                Layout.fillWidth: true
+                Layout.preferredHeight: Kirigami.Units.gridUnit * 6
+            }
+        }
+    }
+
+    Component {
+        id: topSection
+
+        ColumnLayout {
+            spacing: 0
+
+            RowLayout {
+                visible: view.topApps.length > 0
+                Layout.fillWidth: true
+
+                PlasmaComponents3.Label {
+                    text: i18n("Top applications")
+                    font.bold: true
+                    Layout.fillWidth: true
+                }
+
+                PlasmaComponents3.ToolButton {
+                    text: i18n("See all")
+                    onClicked: view.showReports()
+                }
+            }
+
+            Repeater {
+                model: view.topApps
+
+                delegate: AppUsageDelegate {
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    appKey: modelData.key
+                    appName: modelData.name
+                    secs: modelData.secs
+                    fraction: modelData.fraction
+                }
+            }
+
+            PlasmaComponents3.Label {
+                visible: view.topApps.length === 0
+                text: i18n("No usage recorded yet")
+                opacity: 0.75
+                Layout.alignment: Qt.AlignHCenter
+            }
+        }
+    }
+
+    ReorderableSections {
+        anchors.fill: parent
+        store: view.store
+        editMode: view.editMode
+        configKey: "dashboardLayout"
+        defaultOrder: Sections.DASHBOARD_ORDER
+        onEditDone: view.editDone()
+
+        // A section with nothing to show is hidden (listed only in edit mode)
+        sectionDefs: [
+            {
+                id: "screen",
+                title: i18n("Screen today"),
+                shown: !!(view.screen && view.screen.tracked >= 1),
+                content: screenSection
+            },
+            {
+                id: "goal",
+                title: i18n("Screen goal"),
+                shown: true,
+                content: goalSection
+            },
+            {
+                id: "timers",
+                title: i18n("Timers"),
+                shown: true,
+                content: timersSection
+            },
+            {
+                id: "categories",
+                title: i18n("Today by category"),
+                shown: view.groups.length > 0,
+                content: categoriesSection
+            },
+            {
+                id: "hours",
+                title: i18n("Today by hour"),
+                shown: view.groups.length > 0,
+                content: hoursSection
+            },
+            {
+                id: "top",
+                title: i18n("Top applications"),
+                shown: true,
+                content: topSection
+            }
+        ]
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+             "Name": "Petar Nedyalkov",
+             "Email": "petar.nedyalkov91@gmail.com",
+             "Role": "Author, design, development and Bulgarian translation"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Screen time and per-application usage report",
+        "EnabledByDefault": true,
+        "Icon": "preferences-system-time",
+        "Id": "org.kde.plasma.advanced-digital-wellbeing",
+        "License": "GPL-3.0-or-later",
+        "Name": "Advanced Digital Wellbeing",
+        "Version": "0.80.0 (Build 20261130)"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

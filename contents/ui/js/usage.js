@@ -1,0 +1,1372 @@
+.pragma library
+
+// Pure data helpers for the Digital Wellbeing widget.
+//
+// Nothing in here touches Plasma or QML objects, so the logic can be unit
+// tested outside of Plasma. Data shape (one entry per local calendar day):
+//
+//   { "2026-11-27": { total: 14820.5, apps: { "firefox": { name: "Firefox", secs: 9000.2 } },
+//                     hours: { "9": { "firefox": 1800.5 } } } }
+// `screen` ({ on, locked, off } seconds) splits the day by what the screen was
+// doing: on = unlocked, locked, off = the computer was off, asleep or the
+// session was not running (no ticks). Time before tracking began is not counted.
+// `hours` (seconds per app for each hour of the day, local time) is only kept
+// for the last HOURLY_KEEP days; older days keep just the daily totals.
+//
+// Days older than DAILY_KEEP are folded into one record per month (same shape,
+// keyed "YYYY-MM"), so the year report needs far less storage than daily data.
+// A day lives either in the daily records or in its month record, never both.
+
+// Windows that can show up as "active" but are not applications the user uses.
+var IGNORED_APPS = [
+    "plasmashell",
+    "org.kde.plasmashell",
+    "krunner",
+    "org.kde.krunner",
+    "kscreenlocker_greet",
+    "org.kde.kscreenlocker_greet",
+    "ksmserver-logout-greeter"
+]
+
+// Lock detection. KDE's screen locker exposes org.freedesktop.ScreenSaver on
+// the session bus (works on X11 and Wayland); fall back to logind's LockedHint.
+// busctl prints "b true" / "b false", loginctl prints "yes" / "no".
+var LOCK_COMMAND = "busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null"
+    + " || loginctl show-session \"$XDG_SESSION_ID\" -p LockedHint --value 2>/dev/null"
+
+// Days that keep the per-hour split (for the Today timeline).
+var HOURLY_KEEP = 7
+
+// Days kept at full resolution. Must be >= the longest daily report (30 days).
+var DAILY_KEEP = 35
+
+// Report periods: bars are days for "week" / "month", calendar months for "year".
+var PERIODS = {
+    today: { days: 1 },
+    week: { days: 7 },
+    month: { days: 30 },
+    year: { months: 12 }
+}
+
+// Own-property test, for callers outside this file.
+function has(obj, key) {
+    return _has(obj, key)
+}
+
+function _has(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key)
+}
+
+function _pad2(n) {
+    return n < 10 ? "0" + n : "" + n
+}
+
+// Local-time "YYYY-MM-DD" key for a timestamp in milliseconds.
+function dateKey(ms) {
+    var d = new Date(ms)
+    return d.getFullYear() + "-" + _pad2(d.getMonth() + 1) + "-" + _pad2(d.getDate())
+}
+
+// "YYYY-MM-DD" -> Date at local midnight.
+function parseDateKey(key) {
+    var p = String(key).split("-")
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10))
+}
+
+// Calendar arithmetic on a key. Uses the Date(y, m, d) constructor so DST
+// transitions can't skip or repeat a day.
+function shiftDateKey(key, deltaDays) {
+    var d = parseDateKey(key)
+    return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + deltaDays).getTime())
+}
+
+// Stable identity for an application: lowercase desktop-file id without the
+// ".desktop" suffix. Keeps native and XWayland variants of an app together
+// as far as the compositor reports the same id.
+function normalizeAppId(id) {
+    var s = String(id === undefined || id === null ? "" : id).trim().toLowerCase()
+    if (s.length > 8 && s.slice(-8) === ".desktop") {
+        s = s.slice(0, -8)
+    }
+    return s
+}
+
+function isIgnored(key) {
+    return key === "" || IGNORED_APPS.indexOf(key) !== -1
+}
+
+// Parses stored JSON; anything that isn't a plain object becomes an empty store.
+function parseStored(text) {
+    try {
+        var parsed = JSON.parse(text)
+        if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+            return parsed
+        }
+    } catch (e) {
+        // fall through
+    }
+    return {}
+}
+
+function totalFor(data, day) {
+    return _has(data, day) && data[day] ? (data[day].total || 0) : 0
+}
+
+// Adds `secs` to an app on a day. Mutates `data`, returns the day's new total.
+// `hour` (0-23, optional) also files the time under that hour of the day.
+// With `noTotal` the day's total stays as it is: when several applications are
+// counted at the same time the total is the time any of them was in use, and
+// only the first of them adds to it.
+function addUsage(data, day, appKey, appName, secs, hour, noTotal) {
+    if (!(secs > 0)) {
+        return totalFor(data, day)
+    }
+    if (!_has(data, day) || !data[day]) {
+        data[day] = { total: 0, apps: {} }
+    }
+    var d = data[day]
+    if (!_has(d.apps, appKey)) {
+        d.apps[appKey] = { name: appName || appKey, secs: 0 }
+    } else if (appName) {
+        d.apps[appKey].name = appName
+    }
+    d.apps[appKey].secs += secs
+    if (noTotal !== true) {
+        d.total += secs
+    }
+    if (hour >= 0 && hour <= 23) {
+        if (!d.hours || typeof d.hours !== "object") {
+            d.hours = {}
+        }
+        var h = String(Math.floor(hour))
+        if (!_has(d.hours, h)) {
+            d.hours[h] = {}
+        }
+        d.hours[h][appKey] = (_has(d.hours[h], appKey) ? d.hours[h][appKey] : 0) + secs
+    }
+    return d.total
+}
+
+// Drops the per-hour split of days older than `keepDays` (today counts as day
+// one). Returns true when anything was dropped.
+function pruneHours(days, keepDays, todayKey) {
+    var cutoff = shiftDateKey(todayKey, -(Math.max(1, keepDays) - 1))
+    var dropped = false
+    for (var k in days) {
+        if (_has(days, k) && k < cutoff && days[k] && days[k].hours) {
+            delete days[k].hours
+            dropped = true
+        }
+    }
+    return dropped
+}
+
+// Screen state ---------------------------------------------------------------
+
+var SCREEN_KINDS = ["on", "locked", "off"]
+
+// Adds `secs` of screen state `kind` ("on" | "locked" | "off") to a day.
+function addScreenTime(data, day, kind, secs) {
+    if (!(secs > 0) || SCREEN_KINDS.indexOf(kind) < 0) {
+        return
+    }
+    if (!_has(data, day) || !data[day]) {
+        data[day] = { total: 0, apps: {} }
+    }
+    var rec = data[day]
+    if (!rec.screen || typeof rec.screen !== "object") {
+        rec.screen = { on: 0, locked: 0, off: 0 }
+    }
+    rec.screen[kind] = (rec.screen[kind] || 0) + secs
+}
+
+// Files the span [startMs, endMs) as "off", split over the local days it covers.
+// Spans longer than 400 days are clipped to their last 400 days.
+function addOffTime(data, startMs, endMs) {
+    if (!(endMs > startMs)) {
+        return
+    }
+    var from = Math.max(startMs, endMs - 400 * 86400000)
+    while (from < endMs) {
+        var d = new Date(from)
+        var next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime()
+        var to = Math.min(endMs, next)
+        addScreenTime(data, dateKey(from), "off", (to - from) / 1000)
+        from = to
+    }
+}
+
+// Adds the screen seconds of one record into `acc` ({ on, locked, off }).
+function _addScreen(acc, record) {
+    if (record && record.screen) {
+        for (var i = 0; i < SCREEN_KINDS.length; i++) {
+            acc[SCREEN_KINDS[i]] += record.screen[SCREEN_KINDS[i]] || 0
+        }
+    }
+}
+
+// Screen state totals of a period: { on, locked, off, tracked }, tracked being
+// their sum.
+function screenForPeriod(days, months, todayKey, period) {
+    var p = _period(period)
+    var acc = { on: 0, locked: 0, off: 0 }
+    var i
+    if (p.months) {
+        var first = shiftMonthKey(monthKey(todayKey), -(p.months - 1))
+        for (var m in months) {
+            if (_has(months, m) && m >= first) {
+                _addScreen(acc, months[m])
+            }
+        }
+        for (var d in days) {
+            if (_has(days, d) && monthKey(d) >= first) {
+                _addScreen(acc, days[d])
+            }
+        }
+    } else {
+        for (i = 0; i < p.days; i++) {
+            var key = shiftDateKey(todayKey, -i)
+            if (_has(days, key)) {
+                _addScreen(acc, days[key])
+            }
+        }
+    }
+    acc.tracked = acc.on + acc.locked + acc.off
+    return acc
+}
+
+// Categories -------------------------------------------------------------------
+//
+// Apps are grouped by the freedesktop main category in their .desktop file
+// (the same groups as the application menu). `categories` maps an app key to a
+// category id; apps without an entry count as "other".
+
+// Display order of the ids, with the colour and icon each group is drawn with.
+var CATEGORY_IDS = ["internet", "multimedia", "development", "games", "graphics",
+                    "office", "system", "utilities", "education", "science", "other"]
+var CATEGORY_COLORS = {
+    internet: "#3b82f6", multimedia: "#ef5350", development: "#ab47bc", games: "#66bb6a",
+    graphics: "#ffa726", office: "#26c6da", system: "#8d6e63", utilities: "#ffca28",
+    education: "#ec407a", science: "#26a69a", other: "#8a8f98"
+}
+var CATEGORY_ICONS = {
+    internet: "applications-internet", multimedia: "applications-multimedia",
+    development: "applications-development", games: "applications-games",
+    graphics: "applications-graphics", office: "applications-office",
+    system: "applications-system", utilities: "applications-utilities",
+    education: "applications-education", science: "applications-science",
+    other: "applications-other"
+}
+
+// First match wins: an app listed as both Network and Game (Steam) is a game.
+var _CATEGORY_RULES = [
+    ["games", ["Game"]],
+    ["development", ["Development"]],
+    ["graphics", ["Graphics"]],
+    ["multimedia", ["AudioVideo", "Audio", "Video"]],
+    ["office", ["Office"]],
+    ["internet", ["Network"]],
+    ["education", ["Education"]],
+    ["science", ["Science"]],
+    ["system", ["System", "Settings"]],
+    ["utilities", ["Utility"]]
+]
+
+// "Network;WebBrowser;" (the Categories= value of a .desktop file) -> "internet"
+function categoryFromDesktop(value) {
+    var have = {}
+    var parts = String(value || "").split(";")
+    for (var i = 0; i < parts.length; i++) {
+        have[parts[i].trim()] = true
+    }
+    for (var r = 0; r < _CATEGORY_RULES.length; r++) {
+        for (var j = 0; j < _CATEGORY_RULES[r][1].length; j++) {
+            if (_has(have, _CATEGORY_RULES[r][1][j])) {
+                return _CATEGORY_RULES[r][0]
+            }
+        }
+    }
+    return "other"
+}
+
+function categoryOf(categories, appKey) {
+    return categories && _has(categories, appKey) ? categories[appKey] : "other"
+}
+
+// Shell that puts the folders holding .desktop files into $1, $2, ...: the user's
+// (~/.local/share), the system's (XDG_DATA_DIRS, usually /usr/share) and the
+// Flatpak and Snap ones. Each has an "applications" folder inside, and earlier
+// folders come first, so the user's own launcher wins over the system's.
+var _DESKTOP_DIRS = "IFS=:; set -- \"${XDG_DATA_HOME:-$HOME/.local/share}\" ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    + " /var/lib/flatpak/exports/share \"$HOME/.local/share/flatpak/exports/share\" /var/lib/snapd/desktop; unset IFS; "
+
+// Shell command that prints "<appKey><TAB><Categories= value>" for each key, or
+// "<appKey><TAB>?" when no .desktop file is found. Keys must look like desktop
+// file ids; others are left out, so nothing odd ever reaches the shell.
+function categoryLookupCommand(keys) {
+    var ids = []
+    for (var i = 0; i < keys.length; i++) {
+        if (/^[a-z0-9][a-z0-9._+-]*$/.test(keys[i])) {
+            ids.push(keys[i])
+        }
+    }
+    if (ids.length === 0) {
+        return ""
+    }
+    return _DESKTOP_DIRS + "for id in " + ids.join(" ") + "; do f=; "
+        + "for d; do f=$(find \"$d/applications\" -maxdepth 2 -iname \"$id.desktop\" 2>/dev/null | head -n 1); [ -n \"$f\" ] && break; done; "
+        + "if [ -n \"$f\" ]; then printf '%s\\t%s\\n' \"$id\" \"$(grep -m1 '^Categories=' \"$f\" | cut -d= -f2-)\"; "
+        + "else printf '%s\\t?\\n' \"$id\"; fi; done"
+}
+
+// Output of categoryLookupCommand -> { appKey: categoryId } for the apps whose
+// .desktop file was found; the others are left out.
+function parseCategoryOutput(stdout) {
+    var out = {}
+    var lines = String(stdout || "").split("\n")
+    for (var i = 0; i < lines.length; i++) {
+        var tab = lines[i].indexOf("\t")
+        if (tab > 0 && lines[i].slice(tab + 1) !== "?") {
+            out[lines[i].slice(0, tab)] = categoryFromDesktop(lines[i].slice(tab + 1))
+        }
+    }
+    return out
+}
+
+// Installed applications ---------------------------------------------------------
+//
+// The timer editor offers every application that has a launcher (.desktop file),
+// not only those already used. An application's key is the same as everywhere
+// else: its desktop-file id, lowercase, without ".desktop" (see normalizeAppId).
+
+// awk program: for each .desktop file prints
+// "<path><TAB><Name><TAB><Icon><TAB><first word of Exec>", leaving out launchers
+// that are hidden or are not applications. Name is the one in the user's
+// language when the file has it (-v l1=de_DE -v l2=de), else the plain one.
+var _DESKTOP_AWK = "function flush() {"
+    + " if (f != \"\" && found == 1 && type == \"Application\" && nd != \"true\" && hid != \"true\") {"
+    + " name = (n1 != \"\") ? n1 : (n2 != \"\") ? n2 : n0;"
+    + " if (name != \"\") print f \"\\t\" name \"\\t\" icon \"\\t\" ex } } "
+    + "FNR == 1 { flush(); f = FILENAME; n0 = \"\"; n1 = \"\"; n2 = \"\"; icon = \"\"; ex = \"\"; nd = \"\"; hid = \"\"; type = \"\"; ok = 0; found = 0 } "
+    + "{ sub(/\\r$/, \"\") } "
+    + "/^\\[/ { ok = ($0 == \"[Desktop Entry]\"); if (ok == 1) found = 1; next } "
+    + "ok == 1 { i = index($0, \"=\"); if (i == 0) next; k = substr($0, 1, i - 1); v = substr($0, i + 1); "
+    + "if (k == \"Name\") n0 = v; "
+    + "else if (l1 != \"\" && k == \"Name[\" l1 \"]\") n1 = v; "
+    + "else if (l2 != \"\" && k == \"Name[\" l2 \"]\") n2 = v; "
+    + "else if (k == \"Icon\") icon = v; "
+    + "else if (k == \"Type\") type = v; "
+    + "else if (k == \"NoDisplay\") nd = v; "
+    + "else if (k == \"Hidden\") hid = v; "
+    + "else if (k == \"Exec\") { m = split(v, a, \" \"); j = 1; while (j <= m && (a[j] == \"env\" || a[j] ~ /^[A-Za-z_][A-Za-z0-9_]*=/)) j++; ex = a[j]; gsub(/\"/, \"\", ex) } } "
+    + "END { flush() }"
+
+// Shell setup for the user's language, for _DESKTOP_AWK: l1 = "de_DE", l2 = "de"
+// (both empty for the C locale).
+var _LANG_SETUP = "loc=\"${LANGUAGE%%:*}\"; [ -n \"$loc\" ] || loc=\"${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}\"; "
+    + "loc=\"${loc%%.*}\"; loc=\"${loc%%@*}\"; l1=\"$loc\"; l2=\"${loc%%_*}\"; "
+    + "case \"$loc\" in C|POSIX) l1=; l2=;; esac; "
+
+// Shell command that lists every installed application (see above), one per line.
+function installedAppsCommand() {
+    return _DESKTOP_DIRS + _LANG_SETUP
+        + "for d; do [ -d \"$d/applications\" ] && find -L \"$d/applications\" -name '*.desktop'"
+        + " -exec awk -v l1=\"$l1\" -v l2=\"$l2\" '" + _DESKTOP_AWK + "' {} + 2>/dev/null; done; true"
+}
+
+// Single-quotes a value for the shell.
+function shellQuote(s) {
+    return "'" + String(s).replace(/'/g, "'\\''") + "'"
+}
+
+// Shell command that prints the same line for one .desktop file chosen by hand.
+function desktopFileCommand(path) {
+    return _LANG_SETUP + "awk -v l1=\"$l1\" -v l2=\"$l2\" '" + _DESKTOP_AWK + "' " + shellQuote(path) + " 2>/dev/null; true"
+}
+
+function _baseName(path) {
+    var s = String(path || "")
+    while (s.length > 1 && s.charAt(s.length - 1) === "/") {
+        s = s.slice(0, -1)
+    }
+    return s.slice(s.lastIndexOf("/") + 1)
+}
+
+// An icon is a theme name or an absolute path; the UI wants a name or a URL.
+function _iconSource(icon) {
+    var s = String(icon || "")
+    if (s === "") {
+        return "application-x-executable"
+    }
+    return s.charAt(0) === "/" ? "file://" + s : s
+}
+
+// Output of installedAppsCommand / desktopFileCommand ->
+// [{ key, name, icon, exec }] sorted by name, one per key (the first one wins).
+function parseInstalledApps(stdout) {
+    var seen = {}
+    var out = []
+    var lines = String(stdout || "").split("\n")
+    for (var i = 0; i < lines.length; i++) {
+        var f = lines[i].split("\t")
+        if (f.length < 2) {
+            continue
+        }
+        var base = _baseName(f[0])
+        if (base.length <= 8 || base.slice(-8).toLowerCase() !== ".desktop") {
+            continue
+        }
+        var key = normalizeAppId(base)
+        if (isIgnored(key) || _has(seen, key) || String(f[1]).trim() === "") {
+            continue
+        }
+        seen[key] = true
+        out.push({
+            key: key,
+            name: String(f[1]).trim(),
+            icon: _iconSource(f[2]),
+            exec: _baseName(f.length > 3 ? f[3] : "").toLowerCase()
+        })
+    }
+    return out.sort(_byName)
+}
+
+function _byName(a, b) {
+    var x = a.name.toLowerCase()
+    var y = b.name.toLowerCase()
+    return x < y ? -1 : x > y ? 1 : (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
+}
+
+// Installed applications plus the ones only seen in the history (an AppImage or a
+// program without a launcher): [{ key, name, icon, installed }] sorted by name.
+function mergeApps(installed, seen) {
+    var have = {}
+    var out = []
+    for (var i = 0; i < installed.length; i++) {
+        have[installed[i].key] = true
+        out.push({ key: installed[i].key, name: installed[i].name, icon: installed[i].icon, installed: true })
+    }
+    for (var j = 0; j < seen.length; j++) {
+        if (!_has(have, seen[j].key)) {
+            have[seen[j].key] = true
+            out.push({ key: seen[j].key, name: seen[j].name || seen[j].key, icon: seen[j].icon || "application-x-executable", installed: false })
+        }
+    }
+    return out.sort(_byName)
+}
+
+// The entries whose name or key contains every word of the query.
+function filterApps(apps, query) {
+    var words = String(query || "").toLowerCase().split(/\s+/).filter(function (w) { return w !== "" })
+    if (words.length === 0) {
+        return apps
+    }
+    return apps.filter(function (a) {
+        var hay = a.name.toLowerCase() + " " + a.key
+        return words.every(function (w) { return hay.indexOf(w) !== -1 })
+    })
+}
+
+// Programs that only start another one, so their name says nothing about the
+// application (a launcher with Exec=flatpak run ... must not match "flatpak").
+var _GENERIC_EXECS = ["flatpak", "snap", "env", "sh", "bash", "dash", "python", "python3", "java",
+    "xdg-open", "gtk-launch", "kioclient", "kioclient5", "kde-open", "konsole", "xterm", "gnome-terminal"]
+
+// An application chosen by hand: a program file (/usr/bin/foo, ~/bin/Foo.AppImage)
+// -> { key, name, icon, matched }. When an installed application is started by
+// that program (and only one) it is used instead (/usr/bin/firefox -> Firefox),
+// because windows are recorded under the launcher's id; otherwise the file name
+// is the key.
+function appFromProgram(path, installed) {
+    var base = _baseName(path)
+    var lower = base.toLowerCase()
+    if (lower !== "" && _GENERIC_EXECS.indexOf(lower) === -1) {
+        var found = installed.filter(function (a) { return a.exec === lower })
+        // Several launchers can start the same program (LibreOffice Calc, Writer,
+        // ... all run "libreoffice"); then there is no telling which is meant.
+        if (found.length === 1) {
+            return { key: found[0].key, name: found[0].name, icon: found[0].icon, matched: true }
+        }
+    }
+    return { key: normalizeAppId(base.replace(/\.appimage$/i, "")), name: base, icon: "application-x-executable", matched: false }
+}
+
+// What is counted ----------------------------------------------------------------
+
+// The ways applications are counted (setting "countMode"):
+//   focused  the application in front (the default)
+//   visible  every application with a window that is not minimized, on the
+//            current virtual desktop and activity
+//   audio    the application in front, and any application playing sound
+//   all      every application with a window, minimized or not
+var COUNT_MODES = ["focused", "visible", "audio", "all"]
+
+function normalizeCountMode(mode) {
+    return COUNT_MODES.indexOf(mode) >= 0 ? mode : "focused"
+}
+
+// Lists the streams that applications play to the sound server (PulseAudio and
+// PipeWire alike). LC_ALL=C because the labels are translated otherwise.
+var AUDIO_COMMAND = "LC_ALL=C pactl list sink-inputs 2>/dev/null"
+
+// Output of AUDIO_COMMAND -> the streams that are playing (not paused):
+// [{ pid, binary, name }]
+function parseSinkInputs(stdout) {
+    var out = []
+    var cur = null
+    var lines = String(stdout || "").split("\n")
+    var flush = function () {
+        if (cur !== null && cur.corked === false && (cur.binary !== "" || cur.name !== "")) {
+            out.push({ pid: cur.pid, binary: cur.binary, name: cur.name })
+        }
+    }
+    for (var i = 0; i < lines.length; i++) {
+        var line = lines[i]
+        if (/^Sink Input #/.test(line)) {
+            flush()
+            cur = { corked: null, pid: -1, binary: "", name: "" }
+            continue
+        }
+        if (cur === null) {
+            continue
+        }
+        var m = /^\s*Corked:\s*(yes|no)\s*$/.exec(line)
+        if (m) {
+            cur.corked = m[1] === "yes"
+            continue
+        }
+        m = /^\s*([A-Za-z.\-_]+)\s*=\s*"(.*)"\s*$/.exec(line)
+        if (m) {
+            if (m[1] === "application.process.id") {
+                cur.pid = parseInt(m[2], 10)
+            } else if (m[1] === "application.process.binary") {
+                cur.binary = m[2].toLowerCase()
+            } else if (m[1] === "application.name") {
+                cur.name = m[2]
+            }
+        }
+    }
+    flush()
+    return out
+}
+
+// The applications behind the playing streams. `windows` are the open windows,
+// [{ key, name, pid }]; a stream belongs to a window of the same process, or whose
+// application id ends in the stream's program name (org.mozilla.firefox <-
+// firefox). Without a window (a player in the tray) the program name is the key.
+function audioApps(streams, windows) {
+    var out = []
+    var seen = {}
+    for (var i = 0; i < streams.length; i++) {
+        var s = streams[i]
+        var hit = null
+        for (var j = 0; j < windows.length && hit === null; j++) {
+            var w = windows[j]
+            var last = w.key.slice(w.key.lastIndexOf(".") + 1)
+            if ((s.pid > 0 && w.pid === s.pid) || (s.binary !== "" && (w.key === s.binary || last === s.binary))
+                    || (s.name !== "" && String(w.name).toLowerCase() === s.name.toLowerCase())) {
+                hit = w
+            }
+        }
+        var key = hit !== null ? hit.key : normalizeAppId(s.binary || s.name)
+        if (isIgnored(key) || _has(seen, key)) {
+            continue
+        }
+        seen[key] = true
+        out.push({ key: key, name: hit !== null ? hit.name : (s.name || key) })
+    }
+    return out
+}
+
+// Timers -------------------------------------------------------------------------
+//
+// A timer is a daily limit on one application or one category:
+//   { id, kind: "app" | "category", target: appKey | categoryId, name, limitSecs,
+//     schedule, baseSecs, baseDay }
+// `name` is the display name of an app (categories are named by the UI).
+// It starts again every day at midnight.
+//
+// A timer only counts what happens after it was set: baseSecs is what its target
+// had already used on baseDay (the day it was saved) and is taken off that day's
+// usage. From the next day on the whole day counts.
+//
+// A timer can have a schedule (see "Schedules" below). It then has no amount of
+// time: it runs on the schedule's days and ends at the schedule's end time, and
+// notifies shortly before that and when it arrives (see scheduleStatus()).
+// limitSecs of such a timer is just the length of the window.
+
+var MIN_TIMER_SECS = 60
+
+// Stored JSON -> clean list of timers; anything malformed is dropped.
+function parseTimers(text) {
+    var list
+    try {
+        list = JSON.parse(text)
+    } catch (e) {
+        return []
+    }
+    if (!Array.isArray(list)) {
+        return []
+    }
+    var out = []
+    var seen = {}
+    for (var i = 0; i < list.length; i++) {
+        var t = list[i]
+        if (t && typeof t === "object" && typeof t.id === "string" && t.id !== ""
+                && (t.kind === "app" || t.kind === "category")
+                && typeof t.target === "string" && t.target !== ""
+                && t.limitSecs >= MIN_TIMER_SECS && !_has(seen, t.kind + ":" + t.target)) {
+            seen[t.kind + ":" + t.target] = true
+            out.push({ id: t.id, kind: t.kind, target: t.target,
+                       name: typeof t.name === "string" ? t.name : t.target,
+                       limitSecs: Math.floor(t.limitSecs),
+                       schedule: normalizeSchedule(t.schedule),
+                       baseSecs: t.baseSecs > 0 ? Number(t.baseSecs) : 0,
+                       baseDay: typeof t.baseDay === "string" ? t.baseDay : "" })
+        }
+    }
+    return out
+}
+
+function newTimerId() {
+    return Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36)
+}
+
+// Returns `list` with `timer` added, or replacing the timer for the same target.
+// The list passed in is not modified.
+function withTimer(list, timer) {
+    var out = []
+    var replaced = false
+    for (var i = 0; i < list.length; i++) {
+        if (list[i].kind === timer.kind && list[i].target === timer.target || list[i].id === timer.id) {
+            if (!replaced) {
+                out.push(timer)
+                replaced = true
+            }
+        } else {
+            out.push(list[i])
+        }
+    }
+    if (!replaced) {
+        out.push(timer)
+    }
+    return out
+}
+
+function withoutTimer(list, id) {
+    return list.filter(function (t) {
+        return t.id !== id
+    })
+}
+
+// Schedules ----------------------------------------------------------------------
+//
+// A schedule says when a timer (or the screen goal) is active:
+//   { days: [0..6], fromHour: 0..23, toHour: 1..24 }
+// days are weekdays as Date.getDay() numbers (0 = Sunday); the window runs from
+// fromHour:00 up to toHour:00 on the same day. null means "always" (every day,
+// all day). Usage is recorded per hour, so the window is whole hours.
+
+// Anything -> a clean schedule, or null when it is missing, malformed or covers
+// every hour of every day (which is the same as no schedule).
+function normalizeSchedule(value) {
+    var v = value
+    if (typeof v === "string") {
+        if (v === "") {
+            return null
+        }
+        try {
+            v = JSON.parse(v)
+        } catch (e) {
+            return null
+        }
+    }
+    // `days` is checked as "list-like", not with Array.isArray(): a schedule that
+    // came back through a Repeater's modelData (the timer cards) holds its days
+    // as a QML list wrapper, for which Array.isArray() is false. Rejecting it
+    // made the editor forget the saved schedule when a timer was edited.
+    if (!v || typeof v !== "object" || !v.days || typeof v.days === "string"
+            || typeof v.days.length !== "number") {
+        return null
+    }
+    var seen = {}
+    var days = []
+    for (var i = 0; i < v.days.length; i++) {
+        var d = Math.floor(Number(v.days[i]))
+        if (d >= 0 && d <= 6 && !_has(seen, d)) {
+            seen[d] = true
+            days.push(d)
+        }
+    }
+    days.sort(function (a, b) {
+        return a - b
+    })
+    var from = Math.floor(Number(v.fromHour))
+    var to = Math.floor(Number(v.toHour))
+    if (days.length === 0 || !(from >= 0 && from <= 23) || !(to >= 1 && to <= 24) || to <= from) {
+        return null
+    }
+    if (days.length === 7 && from === 0 && to === 24) {
+        return null
+    }
+    return { days: days, fromHour: from, toHour: to }
+}
+
+// True when the schedule allows `date` (a Date): right weekday, inside the hours.
+function scheduleActiveAt(schedule, date) {
+    if (!schedule) {
+        return true
+    }
+    if (schedule.days.indexOf(date.getDay()) < 0) {
+        return false
+    }
+    var minutes = date.getHours() * 60 + date.getMinutes()
+    return minutes >= schedule.fromHour * 60 && minutes < schedule.toHour * 60
+}
+
+// The next Date after `date` at which the schedule starts, or null (no schedule).
+function scheduleNext(schedule, date) {
+    if (!schedule) {
+        return null
+    }
+    for (var offset = 0; offset <= 7; offset++) {
+        var start = new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset, schedule.fromHour, 0, 0)
+        if (schedule.days.indexOf(start.getDay()) >= 0 && start.getTime() > date.getTime()) {
+            return start
+        }
+    }
+    return null
+}
+
+// How long after its end time a window still counts as "just ended", so the
+// "time is up" notification is sent even if the clock is checked a little late.
+var SCHEDULE_END_GRACE_SECS = 300
+
+// Where a schedule stands right now, in the same shape as timerStatus():
+//   { used, limit, remaining, fraction (0..1), level, active }
+// While the window is open, `used` is how long it has run, `limit` its length and
+// `remaining` the time to its end time. level: "warn" when `warnSecs` or less is
+// left (never for windows no longer than warnSecs), "over" for a short while after
+// the end time (so it can be notified), otherwise "ok".
+function scheduleStatus(schedule, now, warnSecs) {
+    var windowSecs = (schedule.toHour - schedule.fromHour) * 3600
+    var status = { used: 0, limit: windowSecs, remaining: 0, fraction: 0, level: "ok", active: false }
+    if (scheduleActiveAt(schedule, now)) {
+        var end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), schedule.toHour, 0, 0)
+        status.active = true
+        status.remaining = Math.max(0, Math.round((end.getTime() - now.getTime()) / 1000))
+        status.used = windowSecs - status.remaining
+        status.fraction = Math.min(1, Math.max(0, status.used / windowSecs))
+        if (warnSecs > 0 && windowSecs > warnSecs && status.remaining <= warnSecs) {
+            status.level = "warn"
+        }
+        return status
+    }
+    // An end time of 24:00 is midnight, which already belongs to the next day
+    for (var offset = 0; offset >= -1; offset--) {
+        var day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset)
+        if (schedule.days.indexOf(day.getDay()) < 0) {
+            continue
+        }
+        var ended = new Date(day.getFullYear(), day.getMonth(), day.getDate(), schedule.toHour, 0, 0)
+        var since = (now.getTime() - ended.getTime()) / 1000
+        if (since >= 0 && since <= SCHEDULE_END_GRACE_SECS) {
+            status.level = "over"
+            status.fraction = 1
+            status.used = windowSecs
+            return status
+        }
+    }
+    return status
+}
+
+// Seconds used inside the schedule's hours on a day: for a { kind, target } scope
+// ("app", "category" or "all" for everything).
+function _hoursUsed(day, categories, scope, schedule) {
+    if (!day || !day.hours || typeof day.hours !== "object") {
+        return 0
+    }
+    var sum = 0
+    for (var h = schedule.fromHour; h < schedule.toHour; h++) {
+        var slot = _has(day.hours, String(h)) ? day.hours[String(h)] : null
+        if (!slot) {
+            continue
+        }
+        for (var key in slot) {
+            if (!_has(slot, key)) {
+                continue
+            }
+            if (scope.kind === "app" && key !== scope.target) {
+                continue
+            }
+            if (scope.kind === "category" && categoryOf(categories, key) !== scope.target) {
+                continue
+            }
+            sum += slot[key] || 0
+        }
+    }
+    return sum
+}
+
+// Seconds a timer's target was used on `day` ({ total, apps } or null).
+function _targetUsed(day, categories, timer) {
+    if (!day || !day.apps) {
+        return 0
+    }
+    if (timer.kind === "app") {
+        return _has(day.apps, timer.target) ? day.apps[timer.target].secs || 0 : 0
+    }
+    var sum = 0
+    for (var key in day.apps) {
+        if (_has(day.apps, key) && categoryOf(categories, key) === timer.target) {
+            sum += day.apps[key].secs || 0
+        }
+    }
+    return sum
+}
+
+// Usage of a scope on `day` (which is today, `todayKey`): the whole day, or only
+// what falls in the schedule when there is one (nothing on days it is off).
+function _scopeUsed(day, categories, scope, schedule, todayKey) {
+    if (!schedule) {
+        return scope.kind === "all" ? (day && day.total ? day.total : 0) : _targetUsed(day, categories, scope)
+    }
+    if (todayKey && schedule.days.indexOf(parseDateKey(todayKey).getDay()) < 0) {
+        return 0
+    }
+    return _hoursUsed(day, categories, scope, schedule)
+}
+
+// Seconds a timer counts on `day`. With `todayKey` (the day being measured),
+// the schedule's weekdays apply and only what came after the timer was set
+// counts (see the baseline above); without it, the whole day / all scheduled hours.
+function timerUsed(day, categories, timer, todayKey) {
+    var used = _scopeUsed(day, categories, timer, timer.schedule || null, todayKey)
+    if (todayKey !== undefined && timer.baseDay === todayKey) {
+        used = Math.max(0, used - (timer.baseSecs || 0))
+    }
+    return used
+}
+
+// A copy of `timer` that starts counting from now: its baseline is what it
+// would have counted so far today.
+function freshTimer(timer, day, categories, todayKey) {
+    var t = {
+        id: timer.id, kind: timer.kind, target: timer.target, name: timer.name,
+        limitSecs: timer.limitSecs, schedule: normalizeSchedule(timer.schedule),
+        baseSecs: 0, baseDay: ""
+    }
+    t.baseSecs = timerUsed(day, categories, t, todayKey)
+    t.baseDay = todayKey
+    return t
+}
+
+// True when two timers are the same limit on the same target with the same
+// schedule (their display name and baseline do not matter).
+function sameTimerDefinition(a, b) {
+    return a.kind === b.kind && a.target === b.target && a.limitSecs === b.limitSecs
+        && JSON.stringify(normalizeSchedule(a.schedule)) === JSON.stringify(normalizeSchedule(b.schedule))
+}
+
+// Where a timer stands:
+//   { used, limit, remaining, fraction (0..1), level }
+// level: "over" once the limit is reached, "warn" when `warnSecs` or less is left
+// (never for timers no longer than warnSecs), else "ok".
+function timerStatus(timer, used, warnSecs) {
+    var remaining = Math.max(0, timer.limitSecs - used)
+    var level = "ok"
+    if (used >= timer.limitSecs) {
+        level = "over"
+    } else if (warnSecs > 0 && timer.limitSecs > warnSecs && remaining <= warnSecs) {
+        level = "warn"
+    }
+    return { used: used, limit: timer.limitSecs, remaining: remaining,
+             fraction: Math.min(1, used / timer.limitSecs), level: level }
+}
+
+// Which notifications are due for a timer, given what was already sent today.
+//   sent:  { day, warned, reached } or undefined
+//   Returns { notify: null | "warn" | "over", sent: <new state> }
+// Each notification is sent once per day; "over" also counts as warned.
+function timerDue(status, sent, todayKey) {
+    var s = sent && sent.day === todayKey ? { day: todayKey, warned: !!sent.warned, reached: !!sent.reached }
+                                          : { day: todayKey, warned: false, reached: false }
+    var notify = null
+    if (status.level === "over" && !s.reached) {
+        notify = "over"
+        s.reached = true
+        s.warned = true
+    } else if (status.level === "warn" && !s.warned) {
+        notify = "warn"
+        s.warned = true
+    }
+    return { notify: notify, sent: s }
+}
+
+// Screen goal --------------------------------------------------------------------
+//
+// One daily limit on the whole day's screen time (the total shown in the hero),
+// 0 = no goal. It can have a schedule too. It works like a timer without a
+// target: use timerStatus() and timerDue() with { limitSecs: goal } to get its
+// progress and notifications.
+
+// Stored value -> goal in seconds; anything below the minimum means "no goal".
+function parseGoal(value) {
+    var n = Math.floor(Number(value))
+    return n >= MIN_TIMER_SECS ? n : 0
+}
+
+// Like timers, the goal only counts what happens after it was set: baseSecs is
+// what it counted when it was saved, on baseDay, and is taken off that day. A
+// schedule (or null) limits it to its days and hours.
+function goalUsed(days, todayKey, baseSecs, baseDay, schedule) {
+    var day = _has(days, todayKey) ? days[todayKey] : null
+    var total = _scopeUsed(day, null, { kind: "all", target: "" }, schedule || null, todayKey)
+    return baseDay === todayKey ? Math.max(0, total - (baseSecs || 0)) : total
+}
+
+// Where the goal stands, same shape as timerStatus().
+function goalStatus(goalSecs, used, warnSecs) {
+    return timerStatus({ limitSecs: goalSecs }, used, warnSecs)
+}
+
+// Apps seen in the recorded history, for choosing a timer target: [{ key, name }],
+// sorted by name.
+function knownApps(days, months) {
+    var names = {}
+    var order = []
+    var collect = function (data) {
+        for (var k in data) {
+            if (_has(data, k) && data[k] && data[k].apps) {
+                for (var appKey in data[k].apps) {
+                    if (_has(data[k].apps, appKey)) {
+                        if (!_has(names, appKey)) {
+                            order.push(appKey)
+                        }
+                        names[appKey] = data[k].apps[appKey].name || appKey
+                    }
+                }
+            }
+        }
+    }
+    collect(months)
+    collect(days)
+    return order.map(function (key) {
+        return { key: key, name: names[key] }
+    }).sort(function (a, b) {
+        var x = a.name.toLowerCase()
+        var y = b.name.toLowerCase()
+        return x < y ? -1 : (x > y ? 1 : (a.key < b.key ? -1 : 1))
+    })
+}
+
+// Month helpers ("YYYY-MM") --------------------------------------------------
+
+function monthKey(day) {
+    return String(day).slice(0, 7)
+}
+
+// Calendar arithmetic on a month key.
+function shiftMonthKey(key, deltaMonths) {
+    var p = String(key).split("-")
+    var d = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1 + deltaMonths, 1)
+    return d.getFullYear() + "-" + _pad2(d.getMonth() + 1)
+}
+
+// "YYYY-MM" -> Date at the first of that month, local midnight.
+function parseMonthKey(key) {
+    var p = String(key).split("-")
+    return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, 1)
+}
+
+// Folding and pruning -------------------------------------------------------
+
+// Adds record `src` ({ total, apps }) into `target[key]`. Mutates `target`.
+function mergeRecord(target, key, src) {
+    if (!src) {
+        return
+    }
+    if (src.apps) {
+        for (var appKey in src.apps) {
+            if (_has(src.apps, appKey)) {
+                addUsage(target, key, appKey, src.apps[appKey].name, src.apps[appKey].secs || 0)
+            }
+        }
+    }
+    if (src.screen) {
+        for (var i = 0; i < SCREEN_KINDS.length; i++) {
+            addScreenTime(target, key, SCREEN_KINDS[i], src.screen[SCREEN_KINDS[i]] || 0)
+        }
+    }
+}
+
+// Moves days older than `keepDays` (today counts as day one) out of `days` and
+// into the month records in `months`. Returns true when anything moved.
+function foldOldDays(days, months, keepDays, todayKey) {
+    var cutoff = shiftDateKey(todayKey, -(Math.max(1, keepDays) - 1))
+    var moved = false
+    for (var k in days) {
+        if (_has(days, k) && k < cutoff) {
+            mergeRecord(months, monthKey(k), days[k])
+            delete days[k]
+            moved = true
+        }
+    }
+    return moved
+}
+
+// Drops month records older than `retentionMonths` (this month counts as one).
+// Returns true when anything was dropped.
+function pruneMonths(months, retentionMonths, todayKey) {
+    var cutoff = shiftMonthKey(monthKey(todayKey), -(Math.max(1, retentionMonths) - 1))
+    var dropped = false
+    for (var k in months) {
+        if (_has(months, k) && k < cutoff) {
+            delete months[k]
+            dropped = true
+        }
+    }
+    return dropped
+}
+
+// Reports ---------------------------------------------------------------------
+
+// Adds the apps of one record into the running sums used by the report helpers.
+function _accumulate(sums, order, record) {
+    if (!record || !record.apps) {
+        return
+    }
+    for (var appKey in record.apps) {
+        if (!_has(record.apps, appKey)) {
+            continue
+        }
+        if (!_has(sums, appKey)) {
+            sums[appKey] = { key: appKey, name: record.apps[appKey].name || appKey, secs: 0 }
+            order.push(appKey)
+        }
+        sums[appKey].secs += record.apps[appKey].secs || 0
+    }
+}
+
+// Sorted list (biggest first, apps under one second dropped) with `fraction`
+// relative to the biggest app, for progress bars.
+function _finishApps(sums, order) {
+    var list = []
+    for (var j = 0; j < order.length; j++) {
+        if (sums[order[j]].secs >= 1) {
+            list.push(sums[order[j]])
+        }
+    }
+    // Ties are ordered by key so equal apps never swap places between refreshes.
+    list.sort(function (a, b) {
+        return (b.secs - a.secs) || (a.key < b.key ? -1 : (a.key > b.key ? 1 : 0))
+    })
+    var max = list.length > 0 ? list[0].secs : 0
+    for (var n = 0; n < list.length; n++) {
+        list[n].fraction = max > 0 ? list[n].secs / max : 0
+    }
+    return list
+}
+
+// Oldest -> newest list of { day, secs } ending on todayKey.
+function dailyTotals(days, todayKey, count) {
+    var out = []
+    for (var i = count - 1; i >= 0; i--) {
+        var key = shiftDateKey(todayKey, -i)
+        out.push({ day: key, secs: totalFor(days, key) })
+    }
+    return out
+}
+
+// Oldest -> newest list of { month, secs } for the `count` calendar months
+// ending with todayKey's month. A month's total is its folded record plus any
+// of its days still held at full resolution.
+function monthlyTotals(days, months, todayKey, count) {
+    var first = shiftMonthKey(monthKey(todayKey), -(count - 1))
+    var sums = {}
+    var out = []
+    for (var i = 0; i < count; i++) {
+        var key = shiftMonthKey(first, i)
+        sums[key] = out.length
+        out.push({ month: key, secs: totalFor(months, key) })
+    }
+    for (var day in days) {
+        if (_has(days, day) && days[day] && _has(sums, monthKey(day))) {
+            out[sums[monthKey(day)]].secs += days[day].total || 0
+        }
+    }
+    return out
+}
+
+// Per-app usage summed over the last `count` days (today included).
+function appsForRange(days, todayKey, count) {
+    var sums = {}
+    var order = []
+    for (var i = 0; i < count; i++) {
+        var key = shiftDateKey(todayKey, -i)
+        if (_has(days, key)) {
+            _accumulate(sums, order, days[key])
+        }
+    }
+    return _finishApps(sums, order)
+}
+
+// Per-app usage summed over the last `count` calendar months.
+function appsForMonths(days, months, todayKey, count) {
+    var first = shiftMonthKey(monthKey(todayKey), -(count - 1))
+    var sums = {}
+    var order = []
+    for (var m in months) {
+        if (_has(months, m) && m >= first) {
+            _accumulate(sums, order, months[m])
+        }
+    }
+    for (var d in days) {
+        if (_has(days, d) && monthKey(d) >= first) {
+            _accumulate(sums, order, days[d])
+        }
+    }
+    return _finishApps(sums, order)
+}
+
+function _period(period) {
+    return _has(PERIODS, period) ? PERIODS[period] : PERIODS.today
+}
+
+// Apps for a period name ("today", "week", "month", "year").
+function appsForPeriod(days, months, todayKey, period) {
+    var p = _period(period)
+    return p.months ? appsForMonths(days, months, todayKey, p.months)
+                    : appsForRange(days, todayKey, p.days)
+}
+
+// Adds the per-category seconds of one record into `map` ({ categoryId: secs }).
+function _addParts(map, record, categories) {
+    if (!record || !record.apps) {
+        return
+    }
+    for (var appKey in record.apps) {
+        if (_has(record.apps, appKey)) {
+            var id = categoryOf(categories, appKey)
+            map[id] = (_has(map, id) ? map[id] : 0) + (record.apps[appKey].secs || 0)
+        }
+    }
+}
+
+// Everything the Reports tab shows for a period:
+//   bars:    oldest -> newest [{ key, secs, parts }]; key is a day key, or a month
+//            key for "year". parts is the bar split by category, biggest first
+//            (stack order, bottom to top): [{ id, secs }]
+//   unit:    "hour" (period "today": 24 bars, hour 0..23, key "0".."23") |
+//            "day" | "month", what one bar is
+//   total:   sum of the bars
+//   average: per bar that has any usage (0 when none)
+//   apps:    see appsForPeriod
+//   screen:  { on, locked, off, tracked } seconds, see screenForPeriod
+//   groups:  [{ id, secs, fraction }] categories of the period, biggest first, at
+//            most MAX_GROUPS; smaller ones are merged into "other". fraction is
+//            of the total. The bars' parts use the same ids.
+var MAX_GROUPS = 5
+
+function report(days, months, todayKey, period, categories) {
+    var p = _period(period)
+    var hourly = p.days === 1
+    var bars = []
+    var maps = []
+    var i
+    if (hourly) {
+        var today = _has(days, todayKey) ? days[todayKey] : null
+        for (i = 0; i < 24; i++) {
+            var hourApps = today && today.hours && _has(today.hours, String(i)) ? today.hours[String(i)] : {}
+            var hourMap = {}
+            var hourSecs = 0
+            for (var hk in hourApps) {
+                if (_has(hourApps, hk)) {
+                    var hid = categoryOf(categories, hk)
+                    hourMap[hid] = (_has(hourMap, hid) ? hourMap[hid] : 0) + hourApps[hk]
+                    hourSecs += hourApps[hk]
+                }
+            }
+            bars.push({ key: String(i), secs: hourSecs })
+            maps.push(hourMap)
+        }
+    } else if (p.months) {
+        var m = monthlyTotals(days, months, todayKey, p.months)
+        var slot = {}
+        for (i = 0; i < m.length; i++) {
+            bars.push({ key: m[i].month, secs: m[i].secs })
+            var map = {}
+            _addParts(map, months[m[i].month], categories)
+            maps.push(map)
+            slot[m[i].month] = i
+        }
+        for (var day in days) {
+            if (_has(days, day) && _has(slot, monthKey(day))) {
+                _addParts(maps[slot[monthKey(day)]], days[day], categories)
+            }
+        }
+    } else {
+        var d = dailyTotals(days, todayKey, p.days)
+        for (i = 0; i < d.length; i++) {
+            bars.push({ key: d[i].day, secs: d[i].secs })
+            var dayMap = {}
+            _addParts(dayMap, days[d[i].day], categories)
+            maps.push(dayMap)
+        }
+    }
+
+    var total = 0
+    var active = 0
+    var sums = {}
+    for (i = 0; i < bars.length; i++) {
+        total += bars[i].secs
+        if (bars[i].secs >= 1) {
+            active++
+        }
+        for (var id in maps[i]) {
+            if (_has(maps[i], id)) {
+                sums[id] = (_has(sums, id) ? sums[id] : 0) + maps[i][id]
+            }
+        }
+    }
+    if (hourly) {
+        // Time recorded before the hourly split existed has no hour. The
+        // totals and groups of the day come from the day itself.
+        total = totalFor(days, todayKey)
+        sums = {}
+        _addParts(sums, _has(days, todayKey) ? days[todayKey] : null, categories)
+    }
+
+    // The biggest MAX_GROUPS categories keep their own colour; the rest (and
+    // "other" itself) share "other". Ties go by display order.
+    var ranked = []
+    for (var gid in sums) {
+        if (_has(sums, gid) && gid !== "other" && sums[gid] >= 1) {
+            ranked.push(gid)
+        }
+    }
+    ranked.sort(function (a, b) {
+        return (sums[b] - sums[a]) || (CATEGORY_IDS.indexOf(a) - CATEGORY_IDS.indexOf(b))
+    })
+    var shown = ranked.slice(0, MAX_GROUPS)
+    var groupOf = function (cid) {
+        return shown.indexOf(cid) >= 0 ? cid : "other"
+    }
+    var groupSecs = {}
+    for (var cid in sums) {
+        if (_has(sums, cid)) {
+            groupSecs[groupOf(cid)] = (_has(groupSecs, groupOf(cid)) ? groupSecs[groupOf(cid)] : 0) + sums[cid]
+        }
+    }
+    var order = shown.slice()
+    if (_has(groupSecs, "other") && groupSecs.other >= 1) {
+        order.push("other")
+    }
+    // Shares are of the time of all applications, which is the total unless
+    // several were counted at once (then it is more, and shares still add up to 1).
+    var appTime = 0
+    for (var sid in sums) {
+        if (_has(sums, sid)) {
+            appTime += sums[sid]
+        }
+    }
+    var groups = []
+    for (var g = 0; g < order.length; g++) {
+        groups.push({ id: order[g], secs: groupSecs[order[g]], fraction: appTime > 0 ? groupSecs[order[g]] / appTime : 0 })
+    }
+
+    for (i = 0; i < bars.length; i++) {
+        var barSecs = {}
+        for (var pid in maps[i]) {
+            if (_has(maps[i], pid)) {
+                var gk = groupOf(pid)
+                barSecs[gk] = (_has(barSecs, gk) ? barSecs[gk] : 0) + maps[i][pid]
+            }
+        }
+        var parts = []
+        for (var o = 0; o < order.length; o++) {
+            if (_has(barSecs, order[o]) && barSecs[order[o]] > 0) {
+                parts.push({ id: order[o], secs: barSecs[order[o]] })
+            }
+        }
+        // With several applications counted at once the parts can add up to more
+        // than the bar; they are then drawn as shares of it.
+        var partsSum = 0
+        for (var q = 0; q < parts.length; q++) {
+            partsSum += parts[q].secs
+        }
+        if (partsSum > bars[i].secs + 0.5 && bars[i].secs > 0) {
+            for (q = 0; q < parts.length; q++) {
+                parts[q].secs = parts[q].secs / partsSum * bars[i].secs
+            }
+        }
+        bars[i].parts = parts
+    }
+
+    return {
+        bars: bars,
+        unit: hourly ? "hour" : (p.months ? "month" : "day"),
+        total: total,
+        average: active > 0 ? total / active : 0,
+        apps: appsForPeriod(days, months, todayKey, period),
+        groups: groups,
+        screen: screenForPeriod(days, months, todayKey, period)
+    }
+}
+
+// Interprets the output of LOCK_COMMAND.
+function parseLockOutput(text) {
+    return /\b(true|yes)\b/.test(String(text === undefined || text === null ? "" : text).toLowerCase())
+}
+
+// Pie / donut helpers ---------------------------------------------------------
+
+// Turns a sorted app list (see appsForRange) into at most `maxSlices` slices.
+// When there are more apps than slices the smallest ones are merged into a
+// single "other" slice (flagged `other: true`, localized by the caller).
+// `fraction` is the slice's share of the total (the fractions add up to 1).
+function pieSlices(apps, maxSlices) {
+    var total = 0
+    for (var i = 0; i < apps.length; i++) {
+        total += apps[i].secs
+    }
+    if (!(total > 0)) {
+        return []
+    }
+    var max = Math.max(2, maxSlices)
+    var shown = apps.length > max ? max - 1 : apps.length
+    var out = []
+    for (var j = 0; j < shown; j++) {
+        out.push({
+            key: apps[j].key,
+            name: apps[j].name,
+            secs: apps[j].secs,
+            fraction: apps[j].secs / total,
+            other: false
+        })
+    }
+    if (apps.length > shown) {
+        var rest = 0
+        for (var k = shown; k < apps.length; k++) {
+            rest += apps[k].secs
+        }
+        out.push({ key: "__other__", name: "", secs: rest, fraction: rest / total, other: true })
+    }
+    return out
+}
+
+// Index of the slice under `fraction` (0 = 12 o'clock, growing clockwise,
+// range [0, 1)), or -1 when outside or when there are no slices.
+function pieSliceAt(slices, fraction) {
+    if (!(fraction >= 0 && fraction < 1) || slices.length === 0) {
+        return -1
+    }
+    var cum = 0
+    for (var i = 0; i < slices.length; i++) {
+        cum += slices[i].fraction
+        if (fraction < cum) {
+            return i
+        }
+    }
+    return slices.length - 1 // rounding at the very end of the circle
+}

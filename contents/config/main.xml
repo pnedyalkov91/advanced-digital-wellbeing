@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+    <kcfgfile name=""/>
+
+    <group name="General">
+        <entry name="retentionMonths" type="Int">
+            <label>Number of months of usage history to keep</label>
+            <default>12</default>
+            <min>12</min>
+            <max>60</max>
+        </entry>
+        <entry name="dashboardLayout" type="String">
+            <label>Order of the sections on the Dashboard tab (JSON list), empty for the default</label>
+            <default></default>
+        </entry>
+        <entry name="reportsLayout" type="String">
+            <label>Order of the sections on the Reports tab (JSON list), empty for the default</label>
+            <default></default>
+        </entry>
+        <entry name="countMode" type="String">
+            <label>Which applications are counted: focused, visible, audio or all</label>
+            <default>focused</default>
+        </entry>
+        <entry name="lockCheckSeconds" type="Int">
+            <label>How often to check whether the screen is locked, in seconds</label>
+            <default>10</default>
+            <min>2</min>
+            <max>60</max>
+        </entry>
+        <entry name="showTotalInCompact" type="Bool">
+            <label>Show today's total next to the icon in a horizontal panel</label>
+            <default>true</default>
+        </entry>
+        <entry name="usageData" type="String">
+            <label>Recorded daily usage, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+        <entry name="timers" type="String">
+            <label>Daily limits for applications and categories, or their schedules with an end time, stored as JSON</label>
+            <default>[]</default>
+        </entry>
+        <entry name="timerState" type="String">
+            <label>Which timer notifications were already sent today, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+        <entry name="timerWarnMinutes" type="Int">
+            <label>Minutes before a timer or the screen goal ends to warn; 0 turns the warning off</label>
+            <default>5</default>
+            <min>0</min>
+            <max>60</max>
+        </entry>
+        <entry name="screenGoalSecs" type="Int">
+            <label>Daily screen time goal in seconds; 0 means no goal</label>
+            <default>0</default>
+            <min>0</min>
+            <max>86400</max>
+        </entry>
+        <entry name="screenGoalBaseSecs" type="Double">
+            <label>Screen time already used when the goal was set, in seconds (internal)</label>
+            <default>0</default>
+        </entry>
+        <entry name="screenGoalBaseDay" type="String">
+            <label>Day the goal was set, as YYYY-MM-DD (internal)</label>
+            <default></default>
+        </entry>
+        <entry name="screenGoalSchedule" type="String">
+            <label>Days and hours the screen goal runs on, stored as JSON; it ends at the end hour. Empty means a daily amount of time instead</label>
+            <default></default>
+        </entry>
+        <entry name="screenGoalState" type="String">
+            <label>Which screen goal notifications were already sent today, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+        <entry name="knownApps" type="String">
+            <label>Applications seen so far, for the settings dialog, stored as JSON (internal)</label>
+            <default>[]</default>
+        </entry>
+        <entry name="lastSeen" type="Double">
+            <label>When the widget last recorded usage, ms since epoch (internal)</label>
+            <default>0</default>
+        </entry>
+        <entry name="appCategories" type="String">
+            <label>Category of each recorded application, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+        <entry name="usageMonths" type="String">
+            <label>Recorded monthly usage of older days, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+    </group>
+</kcfg>
