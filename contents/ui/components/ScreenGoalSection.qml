@@ -72,6 +72,23 @@ ColumnLayout {
         }
     }
 
+    // What the tooltip of the goal card says
+    function tipText() {
+        var lines = []
+        if (scheduled) {
+            lines.push(scheduleText)
+            lines.push(active ? i18n("Running now, %1 left", durationText(status.remaining)) : i18n("Not running now"))
+        } else {
+            lines.push(i18n("Goal: %1 of screen time a day", durationText(status.limit)))
+            if (showProgress) {
+                lines.push(i18n("Used: %1", durationText(status.used)))
+                lines.push(status.level === "over" ? i18n("Over the goal by %1", durationText(status.used - status.limit)) : i18n("Left: %1", durationText(status.remaining)))
+                lines.push(i18n("Counted since the goal was set or last reset"))
+            }
+        }
+        return lines.join("\n")
+    }
+
     function durationText(secs) {
         return Fmt.formatDuration(secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"));
     }
@@ -212,6 +229,14 @@ ColumnLayout {
                 spacing: Kirigami.Units.smallSpacing
                 Layout.fillWidth: true
 
+                // The details, while the pointer is over the goal (not its buttons)
+                HoverHandler {
+                    id: infoHover
+                }
+                PlasmaComponents3.ToolTip.text: section.tipText()
+                PlasmaComponents3.ToolTip.visible: infoHover.hovered
+                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+
                 RowLayout {
                     Layout.fillWidth: true
 
@@ -260,6 +285,9 @@ ColumnLayout {
                 icon.name: "view-refresh"
                 display: QQC2.AbstractButton.IconOnly
                 text: i18n("Reset goal")
+                PlasmaComponents3.ToolTip.text: text
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                 onClicked: section.store.resetGoal()
             }
 
@@ -267,6 +295,9 @@ ColumnLayout {
                 icon.name: "document-edit"
                 display: QQC2.AbstractButton.IconOnly
                 text: i18n("Edit goal")
+                PlasmaComponents3.ToolTip.text: text
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                 onClicked: {
                     // On the settings page the editor opens and closes with this button
                     if (section.liveEditing && section.editing) {
@@ -281,6 +312,9 @@ ColumnLayout {
                 icon.name: "edit-delete"
                 display: QQC2.AbstractButton.IconOnly
                 text: i18n("Delete goal")
+                PlasmaComponents3.ToolTip.text: text
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                 onClicked: section.store.clearGoal()
             }
         }

@@ -58,6 +58,28 @@ ColumnLayout {
         return n < 10 ? "0" + n : "" + n
     }
 
+    // What the tooltip of a day says: the date, its screen time and its five most
+    // used applications
+    function tipFor(key, secs) {
+        if (key === "") {
+            return ""
+        }
+        var lines = [Qt.formatDate(Usage.parseDateKey(key), Locale.LongFormat)]
+        if (secs < 1) {
+            lines.push(i18n("No usage recorded"))
+            return lines.join("\n")
+        }
+        lines.push(i18n("Screen time: %1", durationText(secs)))
+        var apps = Usage.appsForRange(store.records, key, 1).slice(0, 5)
+        if (apps.length > 0) {
+            lines.push(i18n("Top applications:"))
+        }
+        for (var i = 0; i < apps.length; i++) {
+            lines.push((apps[i].name || apps[i].key) + ": " + durationText(apps[i].secs))
+        }
+        return lines.join("\n")
+    }
+
     // A day's donut as DayRing takes it
     function ringSpec(key) {
         var apps = Usage.appsForRange(store.records, key, 1)
@@ -184,6 +206,12 @@ ColumnLayout {
         }
     }
     Component.onCompleted: refresh()
+
+    // ── Title ────────────────────────────────────────────────────
+    PlasmaComponents3.Label {
+        text: i18n("Calendar")
+        font.bold: true
+    }
 
     // ── Month ────────────────────────────────────────────────────
     RowLayout {
@@ -330,10 +358,8 @@ ColumnLayout {
 
                         PlasmaComponents3.ToolTip.visible: containsMouse && cell.key !== "" && !cell.future
                         PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        PlasmaComponents3.ToolTip.text: cell.key !== ""
-                            ? Qt.formatDate(Usage.parseDateKey(cell.key), Locale.LongFormat) + "\n"
-                              + (cell.secs >= 1 ? view.durationText(cell.secs) : i18n("No usage recorded"))
-                            : ""
+                        // Built only while it is shown
+                        PlasmaComponents3.ToolTip.text: containsMouse ? view.tipFor(cell.key, cell.secs) : ""
                     }
                 }
             }

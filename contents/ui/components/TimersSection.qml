@@ -271,6 +271,23 @@ ColumnLayout {
             readonly property var status: modelData.status
             readonly property color levelColor: status.level === "over" ? Kirigami.Theme.negativeTextColor : status.level === "warn" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.highlightColor
 
+            // What the tooltip of the timer says
+            function tipText() {
+                var lines = [section.targetName(timer) + " (" + (timer.kind === "category" ? i18n("category") : i18n("application")) + ")"]
+                if (timer.schedule) {
+                    lines.push(modelData.scheduleText)
+                    lines.push(modelData.active ? i18n("Running now, %1 left", section.durationText(status.remaining)) : i18n("Not running now"))
+                } else {
+                    lines.push(i18n("Limit: %1 a day", section.durationText(status.limit)))
+                    if (section.showProgress) {
+                        lines.push(i18n("Used: %1", section.durationText(status.used)))
+                        lines.push(status.level === "over" ? i18n("Over the limit by %1", section.durationText(status.used - status.limit)) : i18n("Left: %1", section.durationText(status.remaining)))
+                        lines.push(i18n("Counted since the timer was set or last reset"))
+                    }
+                }
+                return lines.join("\n")
+            }
+
             Layout.fillWidth: true
             implicitHeight: cardContent.implicitHeight + Kirigami.Units.largeSpacing * 2
             radius: Kirigami.Units.largeSpacing
@@ -296,6 +313,14 @@ ColumnLayout {
                 ColumnLayout {
                     spacing: Kirigami.Units.smallSpacing
                     Layout.fillWidth: true
+
+                    // The details, while the pointer is over the timer (not its buttons)
+                    HoverHandler {
+                        id: infoHover
+                    }
+                    PlasmaComponents3.ToolTip.text: card.tipText()
+                    PlasmaComponents3.ToolTip.visible: infoHover.hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
 
                     RowLayout {
                         Layout.fillWidth: true
@@ -345,6 +370,9 @@ ColumnLayout {
                     icon.name: "view-refresh"
                     display: QQC2.AbstractButton.IconOnly
                     text: i18n("Reset timer")
+                    PlasmaComponents3.ToolTip.text: text
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: section.store.resetTimer(card.timer.id)
                 }
 
@@ -352,6 +380,9 @@ ColumnLayout {
                     icon.name: "document-edit"
                     display: QQC2.AbstractButton.IconOnly
                     text: i18n("Edit timer")
+                    PlasmaComponents3.ToolTip.text: text
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: {
                         // On the settings page the editor opens and closes with this button
                         if (section.liveEditing && section.editing && section.editId === card.timer.id) {
@@ -366,6 +397,9 @@ ColumnLayout {
                     icon.name: "edit-delete"
                     display: QQC2.AbstractButton.IconOnly
                     text: i18n("Delete timer")
+                    PlasmaComponents3.ToolTip.text: text
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                     onClicked: {
                         if (section.editing && section.editId === card.timer.id) {
                             section.editing = false;
