@@ -6,7 +6,8 @@ import "js/usage.js" as Usage
 import "components"
 
 // Popup content, laid out like the Advanced Weather Widget's FullView:
-// header row, three-column hero, pill tab bar, lazily built tab pages.
+// header row, pill tab bar, lazily built tab pages. The hero (total and donut
+// chart) is the first section of each page.
 Item {
     id: full
 
@@ -96,19 +97,6 @@ Item {
 
         Item {
             Layout.preferredHeight: 8
-        }
-
-        // ── Hero ──────────────────────────────────────────────────────
-        HeroSection {
-            visible: !full.cfg || full.cfg.showHero
-            store: full.store
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 6.7)
-        }
-
-        Item {
-            visible: !full.cfg || full.cfg.showHero
-            Layout.preferredHeight: 12
         }
 
         // ── Tab bar (only worth showing with more than one tab) ───────

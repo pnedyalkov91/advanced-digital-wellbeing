@@ -6,9 +6,8 @@ import "js/usage.js" as Usage
 import "js/layout.js" as Sections
 import "components"
 
-// "Dashboard" tab: today's screen time, the goal and timers, today's top
-// categories, a few top apps and a calendar. The hero above already shows today's
-// total and split. Full history is in Reports.
+// "Dashboard" tab: today's screen time with its donut chart, the goal and timers,
+// today's top categories, a few top apps and a calendar. Full history is in Reports.
 //
 // The sections can be rearranged (see ReorderableSections).
 // Emits showReports() when the user asks for the full list, and showDay(key) for a
@@ -31,6 +30,9 @@ Item {
     }
 
     // Usage.report() for today, and its top apps
+    property real todaySecs: 0
+    property real yesterdaySecs: 0
+    property var todayApps: []
     property var groups: []
     property var screen: ({
             on: 0,
@@ -48,10 +50,13 @@ Item {
             return;
         }
         var today = Usage.report(store.records, store.months, store.todayKey, "today", store.categories);
+        todaySecs = today.total;
+        yesterdaySecs = Usage.totalFor(store.records, Usage.shiftDateKey(store.todayKey, -1));
+        todayApps = today.apps;
         groups = today.groups;
         screen = today.screen;
         hourBars = today.bars;
-        topApps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today").slice(0, view.topAppsCount);
+        topApps = today.apps.slice(0, view.topAppsCount);
     }
 
     Connections {
@@ -70,7 +75,22 @@ Item {
     }
     Component.onCompleted: refresh()
 
+    DurationFormat {
+        id: fmtDuration
+    }
+
     // ── The sections ─────────────────────────────────────────────
+    Component {
+        id: heroSection
+
+        HeroSection {
+            apps: view.todayApps
+            totalSecs: view.todaySecs
+            title: i18n("Screen time today")
+            compareText: view.yesterdaySecs >= 1 ? i18n("Yesterday: %1", fmtDuration.text(view.yesterdaySecs)) : ""
+        }
+    }
+
     Component {
         id: screenSection
 
@@ -118,7 +138,6 @@ Item {
             UsageBarChart {
                 bars: view.hourBars
                 unit: "hour"
-                period: "today"
                 highlightIndex: new Date().getHours()
                 Layout.fillWidth: true
                 Layout.preferredHeight: Kirigami.Units.gridUnit * 6
@@ -191,6 +210,12 @@ Item {
 
         // A section with nothing to show is hidden (listed only in edit mode)
         sectionDefs: [
+            {
+                id: "hero",
+                title: i18n("Total and donut chart"),
+                shown: !view.store || !view.store.config || view.store.config.showHero,
+                content: heroSection
+            },
             {
                 id: "screen",
                 title: i18n("Screen today"),

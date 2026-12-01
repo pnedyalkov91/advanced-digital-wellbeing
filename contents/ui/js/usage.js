@@ -10,12 +10,15 @@
 // `screen` ({ on, locked, off } seconds) splits the day by what the screen was
 // doing: on = unlocked, locked, off = the computer was off, asleep or the
 // session was not running (no ticks). Time before tracking began is not counted.
-// `hours` (seconds per app for each hour of the day, local time) is only kept
-// for the last HOURLY_KEEP days; older days keep just the daily totals.
+// `hours` (seconds per app for each hour of the day, local time) is kept for
+// the last HOURLY_KEEP days; older days keep just the daily totals.
 //
 // Days older than DAILY_KEEP are folded into one record per month (same shape,
-// keyed "YYYY-MM"), so the year report needs far less storage than daily data.
+// keyed "YYYY-MM"), so very old history needs far less storage than daily data.
 // A day lives either in the daily records or in its month record, never both.
+//
+// Storage is split by age (see splitArchive): the last RECENT_DAYS days are written
+// often, older days are an archive that is only rewritten when it changes.
 
 // Windows that can show up as "active" but are not applications the user uses.
 var IGNORED_APPS = [
@@ -34,13 +37,21 @@ var IGNORED_APPS = [
 var LOCK_COMMAND = "busctl --user call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver GetActive 2>/dev/null"
     + " || loginctl show-session \"$XDG_SESSION_ID\" -p LockedHint --value 2>/dev/null"
 
-// Days that keep the per-hour split (for the Today timeline).
-var HOURLY_KEEP = 7
+// Days that keep the per-hour split, so any recent day can be opened down to its
+// hours in Reports. As long as the days themselves (a year and a leap day).
+var HOURLY_KEEP = 366
 
-// Days kept at full resolution. Must be >= the longest daily report (30 days).
-var DAILY_KEEP = 35
+// Days kept at full resolution, so every day of the current calendar year can be
+// opened from the Year, Month and Week reports.
+var DAILY_KEEP = 366
 
-// Report periods: bars are days for "week" / "month", calendar months for "year".
+// Days (today included) in the record that is written every few seconds. Older days
+// no longer change and are kept in the archive record, which is only rewritten when
+// it changes; writing a year of days every ten seconds would be wasteful.
+var RECENT_DAYS = 35
+
+// Rolling periods, only used for the app lists (see appsForPeriod). The Reports
+// tab uses calendar periods instead (see report).
 var PERIODS = {
     today: { days: 1 },
     week: { days: 7 },
@@ -1029,6 +1040,24 @@ function pruneMonths(months, retentionMonths, todayKey) {
     return dropped
 }
 
+// Splits the day records by age for storage: `recent` holds the last RECENT_DAYS days
+// (today included), which change all the time, `archive` the older ones, which do not.
+function splitArchive(days, todayKey) {
+    var cutoff = shiftDateKey(todayKey, -(RECENT_DAYS - 1))
+    var recent = {}
+    var archive = {}
+    for (var k in days) {
+        if (_has(days, k)) {
+            if (k < cutoff) {
+                archive[k] = days[k]
+            } else {
+                recent[k] = days[k]
+            }
+        }
+    }
+    return { recent: recent, archive: archive, cutoff: cutoff }
+}
+
 // Reports ---------------------------------------------------------------------
 
 // Adds the apps of one record into the running sums used by the report helpers.
@@ -1153,88 +1182,230 @@ function _addParts(map, record, categories) {
     }
 }
 
-// Everything the Reports tab shows for a period:
-//   bars:    oldest -> newest [{ key, secs, parts }]; key is a day key, or a month
-//            key for "year". parts is the bar split by category, biggest first
-//            (stack order, bottom to top): [{ id, secs }]
-//   unit:    "hour" (period "today": 24 bars, hour 0..23, key "0".."23") |
-//            "day" | "month", what one bar is
-//   total:   sum of the bars
-//   average: per bar that has any usage (0 when none)
-//   apps:    see appsForPeriod
-//   screen:  { on, locked, off, tracked } seconds, see screenForPeriod
+// Calendar periods -------------------------------------------------------------
+//
+// The Reports tab shows whole calendar units around an anchor day: a day (24 hours),
+// a week (Monday to Sunday, 7 days), a month (its weeks) or a year (its 12 months, or
+// its weeks). Weeks are ISO 8601 weeks: they start on Monday, and week 1 is the
+// week with the year's first Thursday.
+
+// Monday of the week that contains `key`.
+function weekStartKey(key) {
+    var d = parseDateKey(key)
+    return dateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - (d.getDay() + 6) % 7).getTime())
+}
+
+function _utcDay(y, m, d) {
+    return Math.round(Date.UTC(y, m, d) / 86400000)
+}
+
+// ISO week of a day: { year, week }. The year can differ from the day's own at
+// the turn of the year (1 Jan 2027 is in week 53 of 2026).
+function isoWeek(key) {
+    var d = parseDateKey(key)
+    var thursday = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3 - (d.getDay() + 6) % 7)
+    var year = thursday.getFullYear()
+    var jan4 = new Date(year, 0, 4)
+    var firstMonday = _utcDay(year, 0, 4 - (jan4.getDay() + 6) % 7)
+    var week = 1 + Math.floor((_utcDay(year, thursday.getMonth(), thursday.getDate()) - firstMonday) / 7)
+    return { year: year, week: week }
+}
+
+// Last day of the month that contains `key`.
+function monthEndKey(key) {
+    var d = parseDateKey(key)
+    return dateKey(new Date(d.getFullYear(), d.getMonth() + 1, 0).getTime())
+}
+
+// `key` moved by whole months; a day that the month does not have (31st, 29th)
+// becomes its last day.
+function shiftDateByMonths(key, deltaMonths) {
+    var d = parseDateKey(key)
+    var target = new Date(d.getFullYear(), d.getMonth() + deltaMonths, 1)
+    var last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate()
+    return dateKey(new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last)).getTime())
+}
+
+// First and last day (inclusive keys) of the calendar period around `anchor`.
+// `period` is "today" (one day), "week", "month" or "year".
+function periodRange(period, anchor) {
+    if (period === "week") {
+        var start = weekStartKey(anchor)
+        return { start: start, end: shiftDateKey(start, 6) }
+    }
+    if (period === "month") {
+        return { start: monthKey(anchor) + "-01", end: monthEndKey(anchor) }
+    }
+    if (period === "year") {
+        var y = String(anchor).slice(0, 4)
+        return { start: y + "-01-01", end: y + "-12-31" }
+    }
+    return { start: anchor, end: anchor }
+}
+
+// The anchor of the previous (delta -1) or next (+1) period: the same day, a week or
+// a month or a year on.
+function shiftPeriod(period, anchor, delta) {
+    if (period === "week") {
+        return shiftDateKey(anchor, 7 * delta)
+    }
+    if (period === "month") {
+        return shiftDateByMonths(anchor, delta)
+    }
+    if (period === "year") {
+        return shiftDateByMonths(anchor, 12 * delta)
+    }
+    return shiftDateKey(anchor, delta)
+}
+
+// The weeks that touch the day range [start, end], as bar slots. A week at either
+// end only counts its days inside the range: `key` and `from` are its first day in
+// the range, `to` its last. `week` is the ISO week number.
+function _weekSlots(start, end) {
+    var slots = []
+    var ws = weekStartKey(start)
+    while (ws <= end) {
+        var we = shiftDateKey(ws, 6)
+        var from = ws < start ? start : ws
+        slots.push({
+            id: ws,
+            key: from,
+            from: from,
+            to: we > end ? end : we,
+            week: isoWeek(ws).week
+        })
+        ws = shiftDateKey(ws, 7)
+    }
+    return slots
+}
+
+// Everything the Reports tab shows for a calendar period around `anchorKey` (the
+// day itself when empty):
+//   bars:    every slot of the period, oldest -> newest, empty ones included:
+//            [{ key, secs, parts, from?, to?, week? }]. parts is the bar split by
+//            category, biggest first (stack order, bottom to top): [{ id, secs }].
+//            key is what the bar opens when drilled into: an hour "0".."23", a
+//            day key, a month key "YYYY-MM", or for a week its first day in the
+//            period; from / to are the days a week bar counts, week its number.
+//   unit:    "hour" (period "today": 24 bars) | "day" (period "week": 7 bars) |
+//            "week" (period "month": its weeks; period "year" grouped by "week":
+//            its 52 or 53 weeks) | "month" (period "year": 12 bars), what a bar is
+//   range:   { start, end } day keys of the period
+//   total:   everything in the period, also what only has a month record
+//   average: per day with usage (period "week" / "month"), per month with usage
+//            ("year"); 0 for a day. averageUnit says which: "day" | "month" | "none"
+//   apps:    the applications of the period, biggest first (see _finishApps)
+//   screen:  { on, locked, off, tracked } seconds
 //   groups:  [{ id, secs, fraction, apps }] categories of the period, biggest first, at
 //            most MAX_GROUPS; smaller ones are merged into "other". fraction is
 //            of the total. The bars' parts use the same ids.
+//   todayIndex: the bar that holds the present moment, -1 when the period does not
+//   detail:  false when part of the period is only known as a month total (or a day
+//            has no hourly split), so the bars are incomplete
+// `yearBy` ("month" | "week") picks what the bars of period "year" are.
 var MAX_GROUPS = 5
 
-function report(days, months, todayKey, period, categories) {
-    var p = _period(period)
-    var hourly = p.days === 1
-    var bars = []
-    var maps = []
+function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
+    var anchor = anchorKey ? anchorKey : todayKey
+    var kind = period === "week" || period === "month" || period === "year" ? period : "today"
+    var range = periodRange(kind, anchor)
+    var byWeek = kind === "month" || (kind === "year" && yearBy === "week")
+    var unit = kind === "today" ? "hour" : (kind === "week" ? "day" : (byWeek ? "week" : "month"))
     var i
-    if (hourly) {
-        var today = _has(days, todayKey) ? days[todayKey] : null
+    var k
+
+    // The records of the period: days, and for a month or a year the month records
+    // of days that were folded away.
+    var dayRecs = []
+    for (k in days) {
+        if (_has(days, k) && days[k] && k >= range.start && k <= range.end) {
+            dayRecs.push({ key: k, rec: days[k] })
+        }
+    }
+    var foldedRecs = []
+    if (kind === "month" || kind === "year") {
+        for (k in months) {
+            if (_has(months, k) && months[k] && k >= monthKey(range.start) && k <= monthKey(range.end)) {
+                foldedRecs.push({ key: k, rec: months[k] })
+            }
+        }
+    }
+    var recs = dayRecs.concat(foldedRecs)
+
+    // The slots (bars) and where each record goes
+    var slots = []
+    var slotOf = {}
+    if (unit === "hour") {
         for (i = 0; i < 24; i++) {
-            var hourApps = today && today.hours && _has(today.hours, String(i)) ? today.hours[String(i)] : {}
-            var hourMap = {}
-            var hourSecs = 0
-            for (var hk in hourApps) {
-                if (_has(hourApps, hk)) {
-                    var hid = categoryOf(categories, hk)
-                    hourMap[hid] = (_has(hourMap, hid) ? hourMap[hid] : 0) + hourApps[hk]
-                    hourSecs += hourApps[hk]
-                }
-            }
-            bars.push({ key: String(i), secs: hourSecs })
-            maps.push(hourMap)
+            slots.push({ id: String(i), key: String(i) })
         }
-    } else if (p.months) {
-        var m = monthlyTotals(days, months, todayKey, p.months)
-        var slot = {}
-        for (i = 0; i < m.length; i++) {
-            bars.push({ key: m[i].month, secs: m[i].secs })
-            var map = {}
-            _addParts(map, months[m[i].month], categories)
-            maps.push(map)
-            slot[m[i].month] = i
+    } else if (unit === "day") {
+        for (i = 0; i < 7; i++) {
+            slots.push({ id: shiftDateKey(range.start, i), key: shiftDateKey(range.start, i) })
         }
-        for (var day in days) {
-            if (_has(days, day) && _has(slot, monthKey(day))) {
-                _addParts(maps[slot[monthKey(day)]], days[day], categories)
-            }
-        }
+    } else if (unit === "week") {
+        slots = _weekSlots(range.start, range.end)
     } else {
-        var d = dailyTotals(days, todayKey, p.days)
-        for (i = 0; i < d.length; i++) {
-            bars.push({ key: d[i].day, secs: d[i].secs })
-            var dayMap = {}
-            _addParts(dayMap, days[d[i].day], categories)
-            maps.push(dayMap)
+        for (i = 1; i <= 12; i++) {
+            var mk = range.start.slice(0, 4) + "-" + _pad2(i)
+            slots.push({ id: mk, key: mk })
         }
+    }
+    for (i = 0; i < slots.length; i++) {
+        slots[i].secs = 0
+        slots[i].map = {}
+        slotOf[slots[i].id] = i
+    }
+    var slotIdFor = function (key) {
+        return unit === "day" ? key : (unit === "week" ? weekStartKey(key) : monthKey(key))
     }
 
     var total = 0
-    var active = 0
     var sums = {}
-    for (i = 0; i < bars.length; i++) {
-        total += bars[i].secs
-        if (bars[i].secs >= 1) {
-            active++
+    var screen = { on: 0, locked: 0, off: 0 }
+    var coarse = false
+    var j
+    for (j = 0; j < recs.length; j++) {
+        var rec = recs[j].rec
+        total += rec.total || 0
+        _addParts(sums, rec, categories)
+        _addScreen(screen, rec)
+        if (unit === "hour") {
+            continue
         }
-        for (var id in maps[i]) {
-            if (_has(maps[i], id)) {
-                sums[id] = (_has(sums, id) ? sums[id] : 0) + maps[i][id]
-            }
+        // Days go to their week or month; a month record only has a place in the
+        // bars of a year grouped by month
+        var isFolded = j >= dayRecs.length
+        if (isFolded && unit !== "month") {
+            coarse = true
+            continue
+        }
+        var slot = slots[slotOf[isFolded ? recs[j].key : slotIdFor(recs[j].key)]]
+        if (slot) {
+            slot.secs += rec.total || 0
+            _addParts(slot.map, rec, categories)
         }
     }
-    if (hourly) {
-        // Time recorded before the hourly split existed has no hour. The
-        // totals and groups of the day come from the day itself.
-        total = totalFor(days, todayKey)
-        sums = {}
-        _addParts(sums, _has(days, todayKey) ? days[todayKey] : null, categories)
+    if (unit === "hour") {
+        var day = _has(days, anchor) ? days[anchor] : null
+        var hasHours = false
+        for (i = 0; i < 24; i++) {
+            var hourApps = day && day.hours && _has(day.hours, String(i)) ? day.hours[String(i)] : {}
+            for (var hk in hourApps) {
+                if (_has(hourApps, hk)) {
+                    var hid = categoryOf(categories, hk)
+                    slots[i].map[hid] = (_has(slots[i].map, hid) ? slots[i].map[hid] : 0) + hourApps[hk]
+                    slots[i].secs += hourApps[hk]
+                    hasHours = true
+                }
+            }
+        }
+        // The day may be older than the hourly split, or only have a month record
+        coarse = total >= 1 && !hasHours
+    } else if (unit === "day" || unit === "week") {
+        // A day or a week of days that are only known as a month total has no bars
+        var touchesFolded = _has(months, monthKey(range.start)) || _has(months, monthKey(range.end))
+        coarse = coarse || (touchesFolded && _noDays(days, range.start, range.end))
     }
 
     // The biggest MAX_GROUPS categories keep their own colour; the rest (and
@@ -1270,8 +1441,13 @@ function report(days, months, todayKey, period, categories) {
             appTime += sums[sid]
         }
     }
-    // The applications of each group, biggest first (appsForPeriod is sorted)
-    var periodApps = appsForPeriod(days, months, todayKey, period)
+    // The applications of the period (biggest first) and of each group
+    var appSums = {}
+    var appOrder = []
+    for (j = 0; j < recs.length; j++) {
+        _accumulate(appSums, appOrder, recs[j].rec)
+    }
+    var periodApps = _finishApps(appSums, appOrder)
     var groupApps = {}
     for (var ai = 0; ai < periodApps.length; ai++) {
         var gOfApp = groupOf(categoryOf(categories, periodApps[ai].key))
@@ -1290,12 +1466,14 @@ function report(days, months, todayKey, period, categories) {
         })
     }
 
-    for (i = 0; i < bars.length; i++) {
+    // The bars, each split by group
+    var bars = []
+    for (i = 0; i < slots.length; i++) {
         var barSecs = {}
-        for (var pid in maps[i]) {
-            if (_has(maps[i], pid)) {
+        for (var pid in slots[i].map) {
+            if (_has(slots[i].map, pid)) {
                 var gk = groupOf(pid)
-                barSecs[gk] = (_has(barSecs, gk) ? barSecs[gk] : 0) + maps[i][pid]
+                barSecs[gk] = (_has(barSecs, gk) ? barSecs[gk] : 0) + slots[i].map[pid]
             }
         }
         var parts = []
@@ -1307,26 +1485,88 @@ function report(days, months, todayKey, period, categories) {
         // With several applications counted at once the parts can add up to more
         // than the bar; they are then drawn as shares of it.
         var partsSum = 0
-        for (var q = 0; q < parts.length; q++) {
+        var q
+        for (q = 0; q < parts.length; q++) {
             partsSum += parts[q].secs
         }
-        if (partsSum > bars[i].secs + 0.5 && bars[i].secs > 0) {
+        if (partsSum > slots[i].secs + 0.5 && slots[i].secs > 0) {
             for (q = 0; q < parts.length; q++) {
-                parts[q].secs = parts[q].secs / partsSum * bars[i].secs
+                parts[q].secs = parts[q].secs / partsSum * slots[i].secs
             }
         }
-        bars[i].parts = parts
+        var bar = { key: slots[i].key, secs: slots[i].secs, parts: parts }
+        if (unit === "week") {
+            bar.from = slots[i].from
+            bar.to = slots[i].to
+            bar.week = slots[i].week
+        }
+        bars.push(bar)
     }
 
+    // The bar that holds the present moment
+    var todayIndex = -1
+    if (todayKey >= range.start && todayKey <= range.end) {
+        if (unit === "hour") {
+            todayIndex = new Date().getHours()
+        } else if (_has(slotOf, slotIdFor(todayKey))) {
+            todayIndex = slotOf[slotIdFor(todayKey)]
+        }
+    }
+
+    // The average: per day with usage, or per month with usage in a year
+    var average = 0
+    var averageUnit = "none"
+    var active = 0
+    var j2
+    if (kind === "year") {
+        var monthSecs = {}
+        for (j2 = 0; j2 < recs.length; j2++) {
+            var mkey = monthKey(recs[j2].key)
+            monthSecs[mkey] = (_has(monthSecs, mkey) ? monthSecs[mkey] : 0) + (recs[j2].rec.total || 0)
+        }
+        for (var ms in monthSecs) {
+            if (_has(monthSecs, ms) && monthSecs[ms] >= 1) {
+                active++
+            }
+        }
+        average = active > 0 ? total / active : 0
+        averageUnit = "month"
+    } else if (kind !== "today") {
+        var daySecs = 0
+        for (j2 = 0; j2 < dayRecs.length; j2++) {
+            if ((dayRecs[j2].rec.total || 0) >= 1) {
+                active++
+                daySecs += dayRecs[j2].rec.total
+            }
+        }
+        average = active > 0 ? daySecs / active : 0
+        averageUnit = "day"
+    }
+
+    screen.tracked = screen.on + screen.locked + screen.off
     return {
         bars: bars,
-        unit: hourly ? "hour" : (p.months ? "month" : "day"),
+        unit: unit,
+        range: range,
         total: total,
-        average: active > 0 ? total / active : 0,
+        average: average,
+        averageUnit: averageUnit,
         apps: periodApps,
         groups: groups,
-        screen: screenForPeriod(days, months, todayKey, period)
+        screen: screen,
+        todayIndex: todayIndex,
+        detail: !coarse
     }
+}
+
+// True when none of the days from `start` to `end` has a daily record.
+function _noDays(days, start, end) {
+    for (var k in days) {
+        if (_has(days, k) && days[k] && k >= start && k <= end) {
+            return false
+        }
+    }
+    return true
 }
 
 // Interprets the output of LOCK_COMMAND.

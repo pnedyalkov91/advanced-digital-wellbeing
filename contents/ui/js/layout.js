@@ -4,12 +4,13 @@
 // user's saved order is a JSON array of ids in the config ("dashboardLayout" and
 // "reportsLayout").
 
-var DASHBOARD_ORDER = ["screen", "goal", "timers", "categories", "hours", "top", "calendar"]
-var REPORTS_ORDER = ["summary", "screen", "categories", "chart", "apps"]
+var DASHBOARD_ORDER = ["hero", "screen", "goal", "timers", "categories", "hours", "top", "calendar"]
+var REPORTS_ORDER = ["hero", "screen", "categories", "chart", "apps"]
 
 // The saved order made complete and valid: unknown ids (a section that was removed,
-// like the old "now") and repeats are dropped, and sections the saved order does not
-// know (added by a newer version) go to the end.
+// like the old "now" and "summary") and repeats are dropped, and a section the saved
+// order does not know (added by a newer version, like "hero") goes right after the
+// section that comes before it in the default order, or first when none does.
 function mergeOrder(saved, defaults) {
     var base = defaults || DASHBOARD_ORDER
     var list = []
@@ -29,7 +30,8 @@ function mergeOrder(saved, defaults) {
     }
     for (var j = 0; j < base.length; j++) {
         if (out.indexOf(base[j]) < 0) {
-            out.push(base[j])
+            var at = j > 0 ? out.indexOf(base[j - 1]) + 1 : 0
+            out.splice(at, 0, base[j])
         }
     }
     return out

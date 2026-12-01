@@ -10,7 +10,9 @@ import "../js/usage.js" as Usage
 // `todaySecs`, `todayKey` and `revision`.
 //
 // Days older than Usage.DAILY_KEEP are folded into per-month records, which are
-// kept for `retentionMonths` months.
+// kept for `retentionMonths` months. The days themselves are saved in two parts:
+// the last Usage.RECENT_DAYS in `usageData` (rewritten every few seconds) and the
+// older ones in `usageArchive` (rewritten only when they change).
 Item {
     id: store
     visible: false
@@ -61,6 +63,11 @@ Item {
     property bool popupPinned: false
 
     property bool _dirty: false
+    // Days older than Usage.RECENT_DAYS are written to their own config entry, only
+    // when they changed: the first day not in the archive when it was last written,
+    // and whether it changed since (a day moved in, or the time off was filed on one)
+    property string _archiveCutoff: ""
+    property bool _archiveDirty: false
     property bool _monthsDirty: false
     property bool _categoriesDirty: false
     property bool _displayDirty: false
@@ -74,10 +81,12 @@ Item {
     function _maintain(key) {
         if (Usage.foldOldDays(records, months, Usage.DAILY_KEEP, key)) {
             _dirty = true
+            _archiveDirty = true
             _monthsDirty = true
         }
         if (Usage.pruneHours(records, Usage.HOURLY_KEEP, key)) {
             _dirty = true
+            _archiveDirty = true
         }
         if (Usage.pruneMonths(months, retentionMonths, key)) {
             _monthsDirty = true
@@ -85,7 +94,9 @@ Item {
     }
 
     function load() {
-        records = Usage.parseStored(config ? config.usageData : "{}")
+        // Recent days and the archive are one set of records in memory; they are
+        // told apart again when written (see flush)
+        records = Object.assign({}, Usage.parseStored(config ? config.usageArchive : "{}"), Usage.parseStored(config ? config.usageData : "{}"))
         months = Usage.parseStored(config ? config.usageMonths : "{}")
         categories = Usage.parseStored(config ? config.appCategories : "{}")
         timers = Usage.parseTimers(config ? config.timers : "[]")
@@ -101,6 +112,7 @@ Item {
         if (lastSeen > 0 && now - lastSeen > 5000) {
             Usage.addOffTime(records, lastSeen, now)
             _dirty = true
+            _archiveDirty = true
         }
         lastSeen = now
         _maintain(todayKey)
@@ -347,6 +359,7 @@ Item {
     function addOff(startMs, endMs) {
         Usage.addOffTime(records, startMs, endMs)
         _dirty = true
+        _archiveDirty = true
         _displayDirty = true
     }
 
@@ -381,8 +394,16 @@ Item {
                 _monthsDirty = false
             }
             if (_dirty) {
+                var parts = Usage.splitArchive(records, todayKey)
+                // The archive first, like the months: a day in both copies after a
+                // crash is the same day (the recent copy wins when loading)
+                if (_archiveDirty || parts.cutoff !== _archiveCutoff) {
+                    config.usageArchive = JSON.stringify(parts.archive)
+                    _archiveCutoff = parts.cutoff
+                    _archiveDirty = false
+                }
                 config.lastSeen = lastSeen
-                config.usageData = JSON.stringify(records)
+                config.usageData = JSON.stringify(parts.recent)
                 _dirty = false
             }
         } catch (e) {
@@ -395,6 +416,7 @@ Item {
         months = {}
         todaySecs = 0
         _dirty = true
+        _archiveDirty = true
         _monthsDirty = true
         revision++
         flush()

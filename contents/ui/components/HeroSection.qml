@@ -5,22 +5,27 @@ import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
 
 // Three-column hero, laid out like the weather widget's:
-//   LEFT   today's total, caption, yesterday
-//   CENTRE donut chart of today's usage by app
+//   LEFT   total, caption, a comparison line
+//   CENTRE donut chart of the usage by app
 //   RIGHT  legend (doubles as hover target for the donut)
+//
+// A section of the Dashboard (today) and of Reports (the period shown there); the
+// owner hands over what to show:
+//   apps:        [{ key, name, secs }] biggest first, as Usage.report() returns them
+//   totalSecs:   the big number
+//   title:       caption under it
+//   compareText: small line under the caption (yesterday, the average); may be empty
 Item {
-    DurationFormat {
-        id: fmtDuration
-    }
-
     id: hero
 
-    property var store: null
+    property var apps: []
+    property real totalSecs: 0
+    property string title: ""
+    property string compareText: ""
 
-    // Derived from the store by refresh(): today's applications, biggest first
-    property var todayApps: []
-    property int appCount: 0
-    property real yesterdaySecs: 0
+    readonly property int appCount: apps.length
+
+    implicitHeight: Math.round(Kirigami.Units.gridUnit * 6.7)
 
     // Slice highlighted by the pointer, on the donut or in the legend (-1 = none)
     property int activeIndex: -1
@@ -29,13 +34,9 @@ Item {
 
     // Slices with their colour: the biggest apps get the usual donut colours in
     // order, the merged "other" slice is muted (the calendar days use the same).
-    readonly property var slices: Usage.donutSlices(todayApps, otherColor)
+    readonly property var slices: Usage.donutSlices(apps, otherColor)
 
     readonly property real sideWidth: Math.max(0, (hero.width - pie.width) / 2 - Kirigami.Units.largeSpacing)
-
-    function durationText(secs) {
-        return fmtDuration.text(secs);
-    }
 
     function percentText(fraction) {
         return fraction < 0.01 ? "<1%" : Math.round(fraction * 100) + "%";
@@ -45,32 +46,13 @@ Item {
         return slice.other ? i18n("Other") : slice.name;
     }
 
-    function refresh() {
-        if (!store) {
-            return;
-        }
-        var apps = Usage.appsForRange(store.records, store.todayKey, 1);
-        todayApps = apps;
-        appCount = apps.length;
-        yesterdaySecs = Usage.totalFor(store.records, Usage.shiftDateKey(store.todayKey, -1));
-    }
-
     onSlicesChanged: {
         if (activeIndex >= slices.length) {
             activeIndex = -1;
         }
     }
 
-    Connections {
-        target: hero.store
-        function onRevisionChanged() {
-            hero.refresh();
-        }
-    }
-
-    Component.onCompleted: refresh()
-
-    // LEFT - total + caption + yesterday
+    // LEFT - total + caption + comparison
     ColumnLayout {
         id: leftColumn
         anchors {
@@ -81,16 +63,16 @@ Item {
         spacing: 1
 
         DurationLabel {
-            seconds: hero.store ? hero.store.todaySecs : 0
+            seconds: hero.totalSecs
             font.pixelSize: Math.round(Kirigami.Units.gridUnit * 2.8)
             font.bold: true
-            minimumPixelSize: 26
+            minimumPixelSize: 14
             fontSizeMode: Text.HorizontalFit
             Layout.maximumWidth: leftColumn.width
         }
 
         PlasmaComponents3.Label {
-            text: i18n("Screen time today")
+            text: hero.title
             font.bold: true
             font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.25)
             wrapMode: Text.WordWrap
@@ -98,10 +80,12 @@ Item {
         }
 
         PlasmaComponents3.Label {
-            visible: hero.yesterdaySecs >= 1
-            text: i18n("Yesterday: %1", hero.durationText(hero.yesterdaySecs))
+            visible: hero.compareText !== ""
+            text: hero.compareText
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
+            wrapMode: Text.WordWrap
+            maximumLineCount: 2
             elide: Text.ElideRight
             Layout.fillWidth: true
         }

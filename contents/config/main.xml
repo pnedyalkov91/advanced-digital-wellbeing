@@ -42,7 +42,7 @@
             <default>dashboard</default>
         </entry>
         <entry name="showHero" type="Bool">
-            <label>Show today's total and the donut chart at the top of the popup</label>
+            <label>Show the total and the donut chart as the first section of the Dashboard and Reports</label>
             <default>true</default>
         </entry>
         <entry name="topAppsCount" type="Int">
@@ -161,6 +161,10 @@
         </entry>
         <entry name="appCategories" type="String">
             <label>Category of each recorded application, stored as JSON (internal)</label>
+            <default>{}</default>
+        </entry>
+        <entry name="usageArchive" type="String">
+            <label>Recorded daily usage of days older than the last few weeks, stored as JSON (internal)</label>
             <default>{}</default>
         </entry>
         <entry name="usageMonths" type="String">

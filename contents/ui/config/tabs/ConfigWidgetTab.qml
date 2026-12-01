@@ -29,8 +29,8 @@ Kirigami.FormLayout {
     }
 
     PlasmaComponents3.Switch {
-        Kirigami.FormData.label: i18n("Header:")
-        text: i18n("Show today's total and the donut chart")
+        Kirigami.FormData.label: i18n("Donut chart:")
+        text: i18n("Show the total and the donut chart on the Dashboard and in Reports")
         checked: tab.configRoot.cfg_showHero
         onToggled: tab.configRoot.cfg_showHero = checked
     }
