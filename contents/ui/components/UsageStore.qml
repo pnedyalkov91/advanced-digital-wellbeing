@@ -400,9 +400,9 @@ Item {
         flush()
     }
 
-    // Throttle view refreshes so lists don't rebuild every second.
+    // Views refresh once a second at most (the tracker ticks every second).
     Timer {
-        interval: 3000
+        interval: 1000
         repeat: true
         running: true
         onTriggered: {
@@ -415,7 +415,7 @@ Item {
 
     // Persist at most twice a minute.
     Timer {
-        interval: 30000
+        interval: 10000
         repeat: true
         running: true
         onTriggered: store.flush()

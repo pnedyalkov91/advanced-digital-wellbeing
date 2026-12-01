@@ -1163,7 +1163,7 @@ function _addParts(map, record, categories) {
 //   average: per bar that has any usage (0 when none)
 //   apps:    see appsForPeriod
 //   screen:  { on, locked, off, tracked } seconds, see screenForPeriod
-//   groups:  [{ id, secs, fraction }] categories of the period, biggest first, at
+//   groups:  [{ id, secs, fraction, apps }] categories of the period, biggest first, at
 //            most MAX_GROUPS; smaller ones are merged into "other". fraction is
 //            of the total. The bars' parts use the same ids.
 var MAX_GROUPS = 5
@@ -1270,9 +1270,24 @@ function report(days, months, todayKey, period, categories) {
             appTime += sums[sid]
         }
     }
+    // The applications of each group, biggest first (appsForPeriod is sorted)
+    var periodApps = appsForPeriod(days, months, todayKey, period)
+    var groupApps = {}
+    for (var ai = 0; ai < periodApps.length; ai++) {
+        var gOfApp = groupOf(categoryOf(categories, periodApps[ai].key))
+        if (!_has(groupApps, gOfApp)) {
+            groupApps[gOfApp] = []
+        }
+        groupApps[gOfApp].push({ key: periodApps[ai].key, name: periodApps[ai].name, secs: periodApps[ai].secs })
+    }
     var groups = []
     for (var g = 0; g < order.length; g++) {
-        groups.push({ id: order[g], secs: groupSecs[order[g]], fraction: appTime > 0 ? groupSecs[order[g]] / appTime : 0 })
+        groups.push({
+            id: order[g],
+            secs: groupSecs[order[g]],
+            fraction: appTime > 0 ? groupSecs[order[g]] / appTime : 0,
+            apps: _has(groupApps, order[g]) ? groupApps[order[g]] : []
+        })
     }
 
     for (i = 0; i < bars.length; i++) {
@@ -1308,7 +1323,7 @@ function report(days, months, todayKey, period, categories) {
         unit: hourly ? "hour" : (p.months ? "month" : "day"),
         total: total,
         average: active > 0 ? total / active : 0,
-        apps: appsForPeriod(days, months, todayKey, period),
+        apps: periodApps,
         groups: groups,
         screen: screenForPeriod(days, months, todayKey, period)
     }

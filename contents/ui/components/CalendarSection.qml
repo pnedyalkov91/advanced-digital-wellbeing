@@ -351,15 +351,36 @@ ColumnLayout {
                     MouseArea {
                         id: area
                         anchors.fill: parent
-                        enabled: cell.clickable
+                        // Every day shows its tooltip, but only days with something
+                        // recorded can be opened
                         hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: view.dayPicked(cell.key)
+                        cursorShape: cell.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: {
+                            if (cell.clickable) {
+                                view.dayPicked(cell.key)
+                            }
+                        }
 
-                        PlasmaComponents3.ToolTip.visible: containsMouse && cell.key !== "" && !cell.future
+                        // The text is made when the pointer enters (not by a binding on
+                        // containsMouse): a tooltip that opens before its text is set
+                        // shows an empty box. It is kept after the pointer leaves, so
+                        // the tooltip does not turn empty while it fades out.
+                        property string tipText: ""
+                        onEntered: tipText = view.tipFor(cell.key, cell.secs)
+
+                        Connections {
+                            target: cell
+                            function onSecsChanged() {
+                                // Today keeps growing while the pointer rests on it
+                                if (area.containsMouse) {
+                                    area.tipText = view.tipFor(cell.key, cell.secs)
+                                }
+                            }
+                        }
+
+                        PlasmaComponents3.ToolTip.visible: containsMouse && tipText !== "" && cell.key !== "" && !cell.future
                         PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
-                        // Built only while it is shown
-                        PlasmaComponents3.ToolTip.text: containsMouse ? view.tipFor(cell.key, cell.secs) : ""
+                        PlasmaComponents3.ToolTip.text: tipText
                     }
                 }
             }

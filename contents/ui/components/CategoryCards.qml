@@ -3,12 +3,12 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
-// "Most used app categories": up to three cards, each with the category icon,
-// its name and the time spent. "Other" is left out while there is anything
-// better to show.
-//   groups: [{ id, secs }] as returned by Usage.report(), biggest first
-ColumnLayout {
-    id: cards
+// "Most used app categories": one card with up to three rows, each with the
+// category's colour, its name, the applications that make it up (as many as fit)
+// and the time spent. "Other" is left out while there is anything better to show.
+//   groups: [{ id, secs, apps: [{ name }] }] as returned by Usage.report(), biggest first
+Rectangle {
+    id: card
 
     property var groups: []
 
@@ -17,62 +17,97 @@ ColumnLayout {
         return (named.length > 0 ? named : groups).slice(0, 3)
     }
 
+    // The applications of a group, as the text under its name
+    function appsText(group) {
+        return (group.apps || []).map(a => a.name || a.key).join(", ")
+    }
+
     visible: topGroups.length > 0
-    spacing: Kirigami.Units.smallSpacing
+    implicitHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
+    radius: Kirigami.Units.gridUnit
+    color: Qt.alpha(Kirigami.Theme.textColor, 0.07)
 
     CategoryNames {
         id: names
     }
 
-    PlasmaComponents3.Label {
-        text: i18n("Most used categories")
-        font.bold: true
-    }
+    ColumnLayout {
+        id: content
+        anchors {
+            fill: parent
+            margins: Kirigami.Units.largeSpacing
+        }
+        spacing: 0
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: Kirigami.Units.smallSpacing
+        PlasmaComponents3.Label {
+            text: i18n("Most used app categories")
+            font.bold: true
+            opacity: 0.75
+            Layout.fillWidth: true
+            Layout.bottomMargin: Kirigami.Units.smallSpacing
+        }
 
         Repeater {
-            model: cards.topGroups
+            model: card.topGroups
 
-            delegate: Rectangle {
-                id: card
+            delegate: ColumnLayout {
+                id: entry
 
+                required property int index
                 required property var modelData
 
                 Layout.fillWidth: true
-                // Equal widths whatever the contents
-                Layout.preferredWidth: 1
-                implicitHeight: content.implicitHeight + Kirigami.Units.largeSpacing * 2
-                radius: Kirigami.Units.largeSpacing
-                color: Qt.alpha(Kirigami.Theme.textColor, 0.07)
+                spacing: 0
 
-                ColumnLayout {
-                    id: content
-                    anchors {
-                        fill: parent
-                        margins: Kirigami.Units.largeSpacing
+                // A thin line between the rows
+                Rectangle {
+                    visible: entry.index > 0
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Kirigami.Units.largeSpacing
+                    Layout.bottomMargin: Kirigami.Units.largeSpacing
+                    spacing: Kirigami.Units.largeSpacing
+
+                    // The category's colour, as in the charts
+                    Rectangle {
+                        Layout.preferredWidth: Math.round(Kirigami.Units.smallSpacing * 1.5)
+                        Layout.fillHeight: true
+                        radius: width / 2
+                        color: names.color(entry.modelData.id)
                     }
-                    spacing: 2
 
-                    Kirigami.Icon {
-                        source: names.icon(card.modelData.id)
-                        Layout.preferredWidth: Kirigami.Units.iconSizes.medium
-                        Layout.preferredHeight: Kirigami.Units.iconSizes.medium
-                    }
-
-                    PlasmaComponents3.Label {
-                        text: names.label(card.modelData.id)
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        opacity: 0.75
-                        elide: Text.ElideRight
+                    ColumnLayout {
+                        spacing: 0
                         Layout.fillWidth: true
+
+                        PlasmaComponents3.Label {
+                            text: names.label(entry.modelData.id)
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+                        }
+
+                        PlasmaComponents3.Label {
+                            visible: text !== ""
+                            text: card.appsText(entry.modelData)
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            opacity: 0.65
+                            elide: Text.ElideRight
+                            maximumLineCount: 1
+                            Layout.fillWidth: true
+                        }
                     }
 
                     DurationLabel {
-                        seconds: card.modelData.secs
+                        seconds: entry.modelData.secs
                         font.bold: true
+                        font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
+                        Layout.alignment: Qt.AlignVCenter
                     }
                 }
             }

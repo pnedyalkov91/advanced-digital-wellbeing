@@ -25,6 +25,11 @@ ColumnLayout {
 
     // [{ timer, status, active, scheduleText, endText }] for the timers in the store
     property var rows: []
+    // The ids of those timers, in order. The cards are made from this list and
+    // each one looks up its row, so the list only changes when a timer is added,
+    // removed or moved: refreshing the numbers every second keeps the cards (and
+    // the tooltip being shown over their buttons) instead of rebuilding them.
+    property var order: []
 
     // True on the settings page: edits go to the store as they are made and the
     // dialog's Apply button saves them (its Cancel discards them), so the editor
@@ -35,9 +40,9 @@ ColumnLayout {
 
     // Where the editor goes among the cards: after the row of the timer being edited,
     // or after all of them (a new timer, or no editor)
-    readonly property int editRow: editing && editId !== "" ? rows.findIndex(r => r.timer.id === editId) : -1
-    readonly property var rowsBefore: editRow >= 0 ? rows.slice(0, editRow + 1) : rows
-    readonly property var rowsAfter: editRow >= 0 ? rows.slice(editRow + 1) : []
+    readonly property int editRow: editing && editId !== "" ? order.indexOf(editId) : -1
+    readonly property var idsBefore: editRow >= 0 ? order.slice(0, editRow + 1) : order
+    readonly property var idsAfter: editRow >= 0 ? order.slice(editRow + 1) : []
 
     // Editor state. editId is "" for a new timer.
     property bool editing: false
@@ -108,7 +113,17 @@ ColumnLayout {
                 endText: t.schedule ? scheduleFormat.endText(t.schedule) : ""
             });
         }
+        var ids = out.map(r => r.timer.id);
+        // Cards of removed timers go first, while their rows still exist
+        var kept = order.filter(id => ids.indexOf(id) >= 0);
+        if (kept.length !== order.length) {
+            order = kept;
+        }
         rows = out;
+        // Then the cards of new timers, and any change of order
+        if (ids.join("|") !== order.join("|")) {
+            order = ids;
+        }
     }
 
     function targetName(timer) {
@@ -265,18 +280,23 @@ ColumnLayout {
         Rectangle {
             id: card
 
-            required property var modelData
+            // The timer's id; its row is looked up in the section's rows
+            required property string modelData
 
-            readonly property var timer: modelData.timer
-            readonly property var status: modelData.status
+            // (refresh() removes the cards of removed timers before the rows go, and
+            // makes the cards of new ones after the rows are there)
+            readonly property var row: section.rows.find(r => r.timer.id === modelData)
+
+            readonly property var timer: row.timer
+            readonly property var status: row.status
             readonly property color levelColor: status.level === "over" ? Kirigami.Theme.negativeTextColor : status.level === "warn" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.highlightColor
 
             // What the tooltip of the timer says
             function tipText() {
                 var lines = [section.targetName(timer) + " (" + (timer.kind === "category" ? i18n("category") : i18n("application")) + ")"]
                 if (timer.schedule) {
-                    lines.push(modelData.scheduleText)
-                    lines.push(modelData.active ? i18n("Running now, %1 left", section.durationText(status.remaining)) : i18n("Not running now"))
+                    lines.push(row.scheduleText)
+                    lines.push(row.active ? i18n("Running now, %1 left", section.durationText(status.remaining)) : i18n("Not running now"))
                 } else {
                     lines.push(i18n("Limit: %1 a day", section.durationText(status.limit)))
                     if (section.showProgress) {
@@ -293,7 +313,7 @@ ColumnLayout {
             radius: Kirigami.Units.largeSpacing
             color: Qt.alpha(Kirigami.Theme.textColor, 0.07)
             // A timer outside its schedule is not running right now
-            opacity: modelData.active || !section.showProgress ? 1 : 0.6
+            opacity: row.active || !section.showProgress ? 1 : 0.6
 
             RowLayout {
                 id: cardContent
@@ -332,7 +352,7 @@ ColumnLayout {
                         }
 
                         PlasmaComponents3.Label {
-                            text: card.timer.schedule ? (card.modelData.active ? i18n("Ends at %1", card.modelData.endText) : i18n("Until %1", card.modelData.endText)) : !section.showProgress ? i18n("Limit %1", section.durationText(card.status.limit)) : card.status.level === "over" ? i18n("Limit reached") : i18n("%1 of %2", section.durationText(card.status.used), section.durationText(card.status.limit))
+                            text: card.timer.schedule ? (card.row.active ? i18n("Ends at %1", card.row.endText) : i18n("Until %1", card.row.endText)) : !section.showProgress ? i18n("Limit %1", section.durationText(card.status.limit)) : card.status.level === "over" ? i18n("Limit reached") : i18n("%1 of %2", section.durationText(card.status.used), section.durationText(card.status.limit))
                             color: card.status.level === "ok" || !section.showProgress ? Kirigami.Theme.textColor : card.levelColor
                             font.pointSize: Kirigami.Theme.smallFont.pointSize
                         }
@@ -355,7 +375,7 @@ ColumnLayout {
 
                     PlasmaComponents3.Label {
                         visible: !!card.timer.schedule
-                        text: card.modelData.scheduleText
+                        text: card.row.scheduleText
                         elide: Text.ElideRight
                         opacity: 0.75
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -412,7 +432,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: section.rowsBefore
+        model: section.idsBefore
         delegate: cardDelegate
     }
 
@@ -588,7 +608,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: section.rowsAfter
+        model: section.idsAfter
         delegate: cardDelegate
     }
 }
