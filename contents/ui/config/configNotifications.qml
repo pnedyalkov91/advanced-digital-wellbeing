@@ -53,26 +53,46 @@ KCM.SimpleKCM {
         cfg_notificationTexts = cfg_notificationTextsDefault
     }
 
-    Kirigami.FormLayout {
-        PlasmaComponents3.Switch {
-            id: masterSwitch
-            Kirigami.FormData.label: i18n("Notifications:")
-            text: checked ? i18n("On") : i18n("Off")
-            checked: page.cfg_notificationsEnabled
-            onToggled: page.cfg_notificationsEnabled = checked
+    ConfigGrid {
+        width: page.availableWidth
+        SectionHeader {
+            title: i18n("Notifications")
         }
 
-        PlasmaComponents3.SpinBox {
-            Kirigami.FormData.label: i18n("Warn before the end (minutes, 0 = no warning):")
+        FormRow {
+            label: i18n("Notifications:")
+
+            LabeledSwitch {
+                id: masterSwitch
+                text: checked ? i18n("On") : i18n("Off")
+                checked: page.cfg_notificationsEnabled
+                onToggled: page.cfg_notificationsEnabled = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Warn before the end (minutes):")
+            labelOnTop: true
             enabled: masterSwitch.checked
-            from: 0
-            to: 60
-            value: page.cfg_timerWarnMinutes
-            onValueModified: page.cfg_timerWarnMinutes = value
+
+            PlasmaComponents3.SpinBox {
+                from: 0
+                to: 60
+                value: page.cfg_timerWarnMinutes
+                onValueModified: page.cfg_timerWarnMinutes = value
+            }
+
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: i18n("0 means no warning.")
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+            }
         }
 
         PlasmaComponents3.Label {
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            Layout.fillWidth: true
             wrapMode: Text.WordWrap
             text: i18n("In a message you can use {name} (the application, category or \"Screen time\"), {used} (time used today), {limit} (the limit or goal), {left} (time left) and {end} (the end time of a schedule). Leave a field empty to use the default.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -80,126 +100,180 @@ KCM.SimpleKCM {
         }
 
         // ── Timers ───────────────────────────────────────────────
-        Item {
-            Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18n("Timers")
+        SectionHeader {
+            title: i18n("Timers")
         }
 
-        PlasmaComponents3.Switch {
-            id: timerWarnSwitch
-            Kirigami.FormData.label: i18n("Almost out of time:")
-            text: i18n("Notify shortly before the end")
+        FormRow {
+            label: i18n("Almost out of time:")
             enabled: masterSwitch.checked
-            checked: page.cfg_notifyTimerWarn
-            onToggled: page.cfg_notifyTimerWarn = checked
+
+            LabeledSwitch {
+                id: timerWarnSwitch
+                text: i18n("Notify shortly before the end")
+                checked: page.cfg_notifyTimerWarn
+                onToggled: page.cfg_notifyTimerWarn = checked
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Daily limit:")
+        FormRow {
+            label: i18n("Daily limit:")
+            labelOnTop: true
             enabled: masterSwitch.checked && timerWarnSwitch.checked
-            settings: page
-            messageKey: "timerWarn"
-            sample: page.timerSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "timerWarn"
+                sample: page.timerSample
+                Layout.fillWidth: true
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Schedule:")
+        FormRow {
+            label: i18n("Schedule:")
+            labelOnTop: true
             enabled: masterSwitch.checked && timerWarnSwitch.checked
-            settings: page
-            messageKey: "timerWarnScheduled"
-            sample: page.timerSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "timerWarnScheduled"
+                sample: page.timerSample
+                Layout.fillWidth: true
+            }
         }
 
-        PlasmaComponents3.Switch {
-            id: timerOverSwitch
-            Kirigami.FormData.label: i18n("Limit reached:")
-            text: i18n("Notify when the limit is reached")
+        FormRow {
+            label: i18n("Limit reached:")
             enabled: masterSwitch.checked
-            checked: page.cfg_notifyTimerOver
-            onToggled: page.cfg_notifyTimerOver = checked
+
+            LabeledSwitch {
+                id: timerOverSwitch
+                text: i18n("Notify when the limit is reached")
+                checked: page.cfg_notifyTimerOver
+                onToggled: page.cfg_notifyTimerOver = checked
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Daily limit:")
+        FormRow {
+            label: i18n("Daily limit:")
+            labelOnTop: true
             enabled: masterSwitch.checked && timerOverSwitch.checked
-            settings: page
-            messageKey: "timerOver"
-            sample: page.timerSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "timerOver"
+                sample: page.timerSample
+                Layout.fillWidth: true
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Schedule:")
+        FormRow {
+            label: i18n("Schedule:")
+            labelOnTop: true
             enabled: masterSwitch.checked && timerOverSwitch.checked
-            settings: page
-            messageKey: "timerOverScheduled"
-            sample: page.timerSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "timerOverScheduled"
+                sample: page.timerSample
+                Layout.fillWidth: true
+            }
         }
 
         // ── Screen goal ──────────────────────────────────────────
-        Item {
-            Kirigami.FormData.isSection: true
-            Kirigami.FormData.label: i18n("Screen goal")
+        SectionHeader {
+            title: i18n("Screen goal")
         }
 
-        PlasmaComponents3.Switch {
-            id: goalWarnSwitch
-            Kirigami.FormData.label: i18n("Almost at the goal:")
-            text: i18n("Notify shortly before the end")
+        FormRow {
+            label: i18n("Almost at the goal:")
             enabled: masterSwitch.checked
-            checked: page.cfg_notifyGoalWarn
-            onToggled: page.cfg_notifyGoalWarn = checked
+
+            LabeledSwitch {
+                id: goalWarnSwitch
+                text: i18n("Notify shortly before the end")
+                checked: page.cfg_notifyGoalWarn
+                onToggled: page.cfg_notifyGoalWarn = checked
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Daily goal:")
+        FormRow {
+            label: i18n("Daily goal:")
+            labelOnTop: true
             enabled: masterSwitch.checked && goalWarnSwitch.checked
-            settings: page
-            messageKey: "goalWarn"
-            sample: page.goalSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "goalWarn"
+                sample: page.goalSample
+                Layout.fillWidth: true
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Schedule:")
+        FormRow {
+            label: i18n("Schedule:")
+            labelOnTop: true
             enabled: masterSwitch.checked && goalWarnSwitch.checked
-            settings: page
-            messageKey: "goalWarnScheduled"
-            sample: page.goalSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "goalWarnScheduled"
+                sample: page.goalSample
+                Layout.fillWidth: true
+            }
         }
 
-        PlasmaComponents3.Switch {
-            id: goalOverSwitch
-            Kirigami.FormData.label: i18n("Goal reached:")
-            text: i18n("Notify when the goal is reached")
+        FormRow {
+            label: i18n("Goal reached:")
             enabled: masterSwitch.checked
-            checked: page.cfg_notifyGoalOver
-            onToggled: page.cfg_notifyGoalOver = checked
+
+            LabeledSwitch {
+                id: goalOverSwitch
+                text: i18n("Notify when the goal is reached")
+                checked: page.cfg_notifyGoalOver
+                onToggled: page.cfg_notifyGoalOver = checked
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Daily goal:")
+        FormRow {
+            label: i18n("Daily goal:")
+            labelOnTop: true
             enabled: masterSwitch.checked && goalOverSwitch.checked
-            settings: page
-            messageKey: "goalOver"
-            sample: page.goalSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "goalOver"
+                sample: page.goalSample
+                Layout.fillWidth: true
+            }
         }
 
-        MessageEditor {
-            Kirigami.FormData.label: i18n("Schedule:")
+        FormRow {
+            label: i18n("Schedule:")
+            labelOnTop: true
             enabled: masterSwitch.checked && goalOverSwitch.checked
-            settings: page
-            messageKey: "goalOverScheduled"
-            sample: page.goalSample
+
+            MessageEditor {
+                settings: page
+                messageKey: "goalOverScheduled"
+                sample: page.goalSample
+                Layout.fillWidth: true
+            }
         }
 
         // ── Reset ────────────────────────────────────────────────
-        Item {
-            Kirigami.FormData.isSection: true
+        SectionHeader {
+            title: i18n("Reset")
         }
 
-        PlasmaComponents3.Button {
-            text: i18n("Reset all to default")
-            icon.name: "edit-undo"
-            onClicked: page.resetAll()
+        FormRow {
+            label: i18n("Notifications:")
+
+            PlasmaComponents3.Button {
+                text: i18n("Reset all to default")
+                icon.name: "edit-undo"
+                onClicked: page.resetAll()
+            }
         }
     }
 }

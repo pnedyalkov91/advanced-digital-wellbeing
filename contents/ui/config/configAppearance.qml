@@ -74,6 +74,7 @@ KCM.SimpleKCM {
     }
 
     ColumnLayout {
+        width: root.availableWidth
         spacing: Kirigami.Units.largeSpacing
 
         ConfigPanelTab {

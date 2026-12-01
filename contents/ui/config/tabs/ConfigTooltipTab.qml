@@ -2,41 +2,65 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
+import ".."
 
 // Appearance > Tooltip: what the tooltip over the panel icon says.
-Kirigami.FormLayout {
+ConfigGrid {
     id: tab
 
     // The settings page (configAppearance) that owns the cfg_ values
     required property var configRoot
 
-    PlasmaComponents3.Switch {
-        id: enabledBox
-        Kirigami.FormData.label: i18n("Tooltip:")
-        text: i18n("Show a tooltip over the icon")
-        checked: tab.configRoot.cfg_tooltipEnabled
-        onToggled: tab.configRoot.cfg_tooltipEnabled = checked
+    SectionHeader {
+        title: i18n("Tooltip")
     }
 
-    PlasmaComponents3.Switch {
-        Kirigami.FormData.label: i18n("Show:")
-        enabled: enabledBox.checked
-        text: i18n("Today's total")
-        checked: tab.configRoot.cfg_tooltipShowTotal
-        onToggled: tab.configRoot.cfg_tooltipShowTotal = checked
+    FormRow {
+        label: i18n("Tooltip:")
+
+        LabeledSwitch {
+            id: enabledSwitch
+            text: checked ? i18n("Shown over the icon") : i18n("Disabled")
+            checked: tab.configRoot.cfg_tooltipEnabled
+            onToggled: tab.configRoot.cfg_tooltipEnabled = checked
+        }
     }
 
-    PlasmaComponents3.Switch {
-        enabled: enabledBox.checked
-        text: i18n("How far the screen goal is")
-        checked: tab.configRoot.cfg_tooltipShowGoal
-        onToggled: tab.configRoot.cfg_tooltipShowGoal = checked
+    SectionHeader {
+        title: i18n("Content")
+        visible: enabledSwitch.checked
     }
 
-    PlasmaComponents3.Switch {
-        enabled: enabledBox.checked
-        text: i18n("The application used most today")
-        checked: tab.configRoot.cfg_tooltipShowTopApp
-        onToggled: tab.configRoot.cfg_tooltipShowTopApp = checked
+    FormRow {
+        visible: enabledSwitch.checked
+        label: i18n("Today's total:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Shown") : i18n("Hidden")
+            checked: tab.configRoot.cfg_tooltipShowTotal
+            onToggled: tab.configRoot.cfg_tooltipShowTotal = checked
+        }
+    }
+
+    FormRow {
+        visible: enabledSwitch.checked
+        label: i18n("Screen goal:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Show how far the goal is") : i18n("Hidden")
+            checked: tab.configRoot.cfg_tooltipShowGoal
+            onToggled: tab.configRoot.cfg_tooltipShowGoal = checked
+        }
+    }
+
+    FormRow {
+        visible: enabledSwitch.checked
+        label: i18n("Most used application:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Shown") : i18n("Hidden")
+            checked: tab.configRoot.cfg_tooltipShowTopApp
+            onToggled: tab.configRoot.cfg_tooltipShowTopApp = checked
+        }
     }
 }

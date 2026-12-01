@@ -2,45 +2,62 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
+import ".."
 
 // Appearance > Misc: smaller things in the popup, and the order of its sections.
-Kirigami.FormLayout {
+ConfigGrid {
     id: tab
 
     // The settings page (configAppearance) that owns the cfg_ values
     required property var configRoot
 
-    PlasmaComponents3.Switch {
-        Kirigami.FormData.label: i18n("Popup header:")
-        text: i18n("Say when counting is paused because the screen is locked")
-        checked: tab.configRoot.cfg_showLockedHint
-        onToggled: tab.configRoot.cfg_showLockedHint = checked
+    SectionHeader {
+        title: i18n("Popup header")
     }
 
-    PlasmaComponents3.Switch {
-        text: i18n("Show the button that rearranges the sections")
-        checked: tab.configRoot.cfg_showEditButton
-        onToggled: tab.configRoot.cfg_showEditButton = checked
+    FormRow {
+        label: i18n("Locked screen:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Say that counting is paused") : i18n("Hidden")
+            checked: tab.configRoot.cfg_showLockedHint
+            onToggled: tab.configRoot.cfg_showLockedHint = checked
+        }
     }
 
-    Item {
-        Kirigami.FormData.isSection: true
-        Kirigami.FormData.label: i18n("Order of the sections")
+    FormRow {
+        label: i18n("Rearrange button:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Shown") : i18n("Hidden")
+            checked: tab.configRoot.cfg_showEditButton
+            onToggled: tab.configRoot.cfg_showEditButton = checked
+        }
     }
 
-    PlasmaComponents3.Button {
-        Kirigami.FormData.label: i18n("Dashboard:")
-        text: i18n("Reset to the default order")
-        icon.name: "edit-undo"
-        enabled: tab.configRoot.cfg_dashboardLayout !== ""
-        onClicked: tab.configRoot.cfg_dashboardLayout = ""
+    SectionHeader {
+        title: i18n("Order of the sections")
     }
 
-    PlasmaComponents3.Button {
-        Kirigami.FormData.label: i18n("Reports:")
-        text: i18n("Reset to the default order")
-        icon.name: "edit-undo"
-        enabled: tab.configRoot.cfg_reportsLayout !== ""
-        onClicked: tab.configRoot.cfg_reportsLayout = ""
+    FormRow {
+        label: i18n("Dashboard:")
+
+        PlasmaComponents3.Button {
+            text: i18n("Reset to the default order")
+            icon.name: "edit-undo"
+            enabled: tab.configRoot.cfg_dashboardLayout !== ""
+            onClicked: tab.configRoot.cfg_dashboardLayout = ""
+        }
+    }
+
+    FormRow {
+        label: i18n("Reports:")
+
+        PlasmaComponents3.Button {
+            text: i18n("Reset to the default order")
+            icon.name: "edit-undo"
+            enabled: tab.configRoot.cfg_reportsLayout !== ""
+            onClicked: tab.configRoot.cfg_reportsLayout = ""
+        }
     }
 }
