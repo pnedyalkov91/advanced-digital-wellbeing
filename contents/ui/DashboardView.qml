@@ -40,6 +40,8 @@ Item {
         })
     property var hourBars: []
     property var topApps: []
+    // How many applications the "Top applications" section lists (a setting)
+    readonly property int topAppsCount: store && store.config && store.config.topAppsCount > 0 ? store.config.topAppsCount : 3
 
     function refresh() {
         if (!store) {
@@ -49,7 +51,7 @@ Item {
         groups = today.groups;
         screen = today.screen;
         hourBars = today.bars;
-        topApps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today").slice(0, 3);
+        topApps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today").slice(0, view.topAppsCount);
     }
 
     Connections {

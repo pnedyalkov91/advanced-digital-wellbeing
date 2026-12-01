@@ -9,6 +9,7 @@ MouseArea {
     property real seconds: 0
     property bool showTotal: true
     property bool vertical: false
+    property string iconName: "preferences-system-time"
 
     readonly property bool showLabel: showTotal && !vertical
 
@@ -28,7 +29,8 @@ MouseArea {
         spacing: Kirigami.Units.smallSpacing
 
         Kirigami.Icon {
-            source: "preferences-system-time"
+            source: compact.iconName
+            fallback: "preferences-system-time"
             active: compact.containsMouse
             Layout.fillHeight: true
             Layout.preferredWidth: compact.height

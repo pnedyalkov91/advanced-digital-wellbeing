@@ -1,6 +1,7 @@
 import QtQuick
 import org.kde.notification
 import "../js/usage.js" as Usage
+import "../js/notifications.js" as Notify
 
 // Watches the timers and the daily screen goal and sends a desktop notification
 // when one is about to end (store.timerWarnMinutes before; 0 = never) and when
@@ -59,47 +60,48 @@ Item {
         return timer.kind === "category" ? categoryNames.label(timer.target) : timer.name;
     }
 
-    function notify(kind, timer, status) {
-        var name = targetName(timer);
-        if (timer.schedule) {
-            var end = scheduleFormat.endText(timer.schedule);
-            if (kind === "over") {
-                note.title = i18n("%1: time is up", name);
-                note.text = i18n("The time for %1 ended at %2.", name, end);
-            } else {
-                note.title = i18n("%1: ending soon", name);
-                note.text = i18n("Ends at %1, in %2.", end, durationText(status.remaining));
-            }
-        } else if (kind === "over") {
-            note.title = i18n("Time limit reached");
-            note.text = i18n("You have used %1 for %2 today.", name, durationText(timer.limitSecs));
-        } else {
-            note.title = i18n("%1: almost out of time", name);
-            note.text = i18n("%1 left of today's %2 limit.", durationText(status.remaining), durationText(timer.limitSecs));
+    NotificationTexts {
+        id: messages
+    }
+
+    // Sends one message, unless the notifications or this kind of message are
+    // turned off in the settings. The title and text are the user's own or the
+    // default, with the values put in.
+    function send(key, values, icon) {
+        var cfg = store.config;
+        var flag = messages.kinds.find(k => k.key === key).flag;
+        if (cfg && (cfg.notificationsEnabled === false || cfg[flag] === false)) {
+            return;
         }
-        note.iconName = timer.kind === "category" ? categoryNames.icon(timer.target) : timer.target;
+        var message = messages.resolve(cfg ? cfg.notificationTexts : "", key);
+        note.title = Notify.fill(message.title, values);
+        note.text = Notify.fill(message.text, values);
+        note.iconName = icon;
         note.sendEvent();
     }
 
+    function notify(kind, timer, status) {
+        var values = {
+            name: targetName(timer),
+            used: durationText(status.used),
+            limit: durationText(timer.limitSecs),
+            left: durationText(status.remaining),
+            end: timer.schedule ? scheduleFormat.endText(timer.schedule) : ""
+        };
+        var key = "timer" + (kind === "over" ? "Over" : "Warn") + (timer.schedule ? "Scheduled" : "");
+        send(key, values, timer.kind === "category" ? categoryNames.icon(timer.target) : timer.target);
+    }
+
     function notifyGoal(kind, status) {
-        if (store.goalSchedule) {
-            var end = scheduleFormat.endText(store.goalSchedule);
-            if (kind === "over") {
-                note.title = i18n("Screen time goal ended");
-                note.text = i18n("Your screen time goal ended at %1.", end);
-            } else {
-                note.title = i18n("Screen time: goal ending soon");
-                note.text = i18n("Your screen time goal ends at %1, in %2.", end, durationText(status.remaining));
-            }
-        } else if (kind === "over") {
-            note.title = i18n("Screen time goal reached");
-            note.text = i18n("You have spent %1 on screen today, your goal was %2.", durationText(status.used), durationText(status.limit));
-        } else {
-            note.title = i18n("Screen time: almost at your goal");
-            note.text = i18n("%1 left of today's %2 screen time goal.", durationText(status.remaining), durationText(status.limit));
-        }
-        note.iconName = "preferences-system-time";
-        note.sendEvent();
+        var values = {
+            name: i18n("Screen time"),
+            used: durationText(status.used),
+            limit: durationText(status.limit),
+            left: durationText(status.remaining),
+            end: store.goalSchedule ? scheduleFormat.endText(store.goalSchedule) : ""
+        };
+        var key = "goal" + (kind === "over" ? "Over" : "Warn") + (store.goalSchedule ? "Scheduled" : "");
+        send(key, values, "preferences-system-time");
     }
 
     function checkGoal() {

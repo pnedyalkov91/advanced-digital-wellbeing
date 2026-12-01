@@ -33,6 +33,60 @@
             <label>Show today's total next to the icon in a horizontal panel</label>
             <default>true</default>
         </entry>
+        <entry name="panelIcon" type="String">
+            <label>Name of the icon shown in the panel</label>
+            <default>preferences-system-time</default>
+        </entry>
+        <entry name="defaultTab" type="String">
+            <label>Tab the popup opens on: dashboard or reports</label>
+            <default>dashboard</default>
+        </entry>
+        <entry name="showHero" type="Bool">
+            <label>Show today's total and the donut chart at the top of the popup</label>
+            <default>true</default>
+        </entry>
+        <entry name="topAppsCount" type="Int">
+            <label>How many applications the Dashboard lists</label>
+            <default>3</default>
+            <min>1</min>
+            <max>10</max>
+        </entry>
+        <entry name="popupWidth" type="Int">
+            <label>Width of the popup, in grid units</label>
+            <default>30</default>
+            <min>26</min>
+            <max>60</max>
+        </entry>
+        <entry name="popupHeight" type="Int">
+            <label>Height of the popup, in grid units</label>
+            <default>35</default>
+            <min>30</min>
+            <max>60</max>
+        </entry>
+        <entry name="showLockedHint" type="Bool">
+            <label>Say in the popup's header when counting is paused because the screen is locked</label>
+            <default>true</default>
+        </entry>
+        <entry name="showEditButton" type="Bool">
+            <label>Show the button that rearranges the sections in the popup's header</label>
+            <default>true</default>
+        </entry>
+        <entry name="tooltipEnabled" type="Bool">
+            <label>Show a tooltip when the pointer is over the panel icon</label>
+            <default>true</default>
+        </entry>
+        <entry name="tooltipShowTotal" type="Bool">
+            <label>Tooltip: today's total</label>
+            <default>true</default>
+        </entry>
+        <entry name="tooltipShowGoal" type="Bool">
+            <label>Tooltip: how far the screen goal is</label>
+            <default>false</default>
+        </entry>
+        <entry name="tooltipShowTopApp" type="Bool">
+            <label>Tooltip: the application used most today</label>
+            <default>false</default>
+        </entry>
         <entry name="usageData" type="String">
             <label>Recorded daily usage, stored as JSON (internal)</label>
             <default>{}</default>
@@ -50,6 +104,30 @@
             <default>5</default>
             <min>0</min>
             <max>60</max>
+        </entry>
+        <entry name="notificationsEnabled" type="Bool">
+            <label>Send notifications for timers and the screen goal</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyTimerWarn" type="Bool">
+            <label>Notify shortly before a timer ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyTimerOver" type="Bool">
+            <label>Notify when a timer's limit is reached</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyGoalWarn" type="Bool">
+            <label>Notify shortly before the screen goal ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyGoalOver" type="Bool">
+            <label>Notify when the screen goal is reached</label>
+            <default>true</default>
+        </entry>
+        <entry name="notificationTexts" type="String">
+            <label>The user's own notification titles and texts, stored as JSON; a message not in it uses the default</label>
+            <default>{}</default>
         </entry>
         <entry name="screenGoalSecs" type="Int">
             <label>Daily screen time goal in seconds; 0 means no goal</label>

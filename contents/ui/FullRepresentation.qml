@@ -27,7 +27,10 @@ Item {
     ]
     readonly property int tabDashboard: 0
     readonly property int tabReports: 1
-    property int activeTab: tabDashboard
+    // The popup's settings (Appearance page); the store hands out the configuration
+    readonly property var cfg: store ? store.config : null
+    // Opens on the tab chosen in the settings; later it follows the user
+    property int activeTab: cfg && cfg.defaultTab === "reports" ? tabReports : tabDashboard
     // A day picked in the calendar before the Reports page was built; shown once it is
     property string pendingDay: ""
     // The sections of the shown tab can be rearranged while this is on; it ends
@@ -37,8 +40,8 @@ Item {
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 26
     Layout.minimumHeight: Kirigami.Units.gridUnit * 30
-    Layout.preferredWidth: Kirigami.Units.gridUnit * 30
-    Layout.preferredHeight: Kirigami.Units.gridUnit * 35
+    Layout.preferredWidth: Kirigami.Units.gridUnit * (cfg && cfg.popupWidth > 0 ? cfg.popupWidth : 30)
+    Layout.preferredHeight: Kirigami.Units.gridUnit * (cfg && cfg.popupHeight > 0 ? cfg.popupHeight : 35)
     clip: true
 
     ColumnLayout {
@@ -71,7 +74,7 @@ Item {
             }
 
             PlasmaComponents3.Label {
-                visible: full.tracker !== null && full.tracker.locked
+                visible: full.tracker !== null && full.tracker.locked && (!full.cfg || full.cfg.showLockedHint)
                 text: i18n("Paused while the screen is locked")
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 opacity: 0.75
@@ -79,6 +82,7 @@ Item {
 
             // Turns the shown tab into edit mode: move its sections around
             PlasmaComponents3.ToolButton {
+                visible: !full.cfg || full.cfg.showEditButton || full.editMode
                 icon.name: "edit-entry"
                 checkable: true
                 checked: full.editMode
@@ -96,12 +100,14 @@ Item {
 
         // ── Hero ──────────────────────────────────────────────────────
         HeroSection {
+            visible: !full.cfg || full.cfg.showHero
             store: full.store
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 6.7)
         }
 
         Item {
+            visible: !full.cfg || full.cfg.showHero
             Layout.preferredHeight: 12
         }
 

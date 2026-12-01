@@ -76,7 +76,7 @@ ColumnLayout {
         days = next;
     }
 
-    PlasmaComponents3.CheckBox {
+    PlasmaComponents3.Switch {
         text: i18n("Only on a schedule")
         checked: editor.scheduled
         onToggled: editor.scheduled = checked
