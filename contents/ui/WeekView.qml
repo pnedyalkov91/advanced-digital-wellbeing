@@ -85,7 +85,7 @@ Item {
                 }
 
                 PlasmaComponents3.Label {
-                    text: i18n("Applications")
+                    text: i18n("Most used applications")
                     font.bold: true
                     bottomPadding: Kirigami.Units.smallSpacing
                 }

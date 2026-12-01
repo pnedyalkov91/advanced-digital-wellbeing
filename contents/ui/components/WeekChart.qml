@@ -3,10 +3,13 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
-import "../js/formatters.js" as Fmt
 
 // Seven bars, oldest to newest. `days` is [{ day: "YYYY-MM-DD", secs }].
 Item {
+    DurationFormat {
+        id: fmtDuration
+    }
+
     id: chart
 
     property var days: []
@@ -59,7 +62,7 @@ Item {
 
                     PlasmaComponents3.ToolTip {
                         visible: hover.hovered
-                        text: column.weekday + ": " + Fmt.formatDuration(column.modelData.secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"))
+                        text: column.weekday + ": " + fmtDuration.text(column.modelData.secs)
                     }
                 }
 

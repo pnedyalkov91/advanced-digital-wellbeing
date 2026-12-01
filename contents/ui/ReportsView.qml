@@ -185,11 +185,6 @@ Item {
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 Layout.fillWidth: true
             }
-
-            CategoryLegend {
-                groups: view.report.groups
-                Layout.fillWidth: true
-            }
         }
     }
 
@@ -200,7 +195,7 @@ Item {
             spacing: 0
 
             PlasmaComponents3.Label {
-                text: i18n("Applications")
+                text: i18n("Most used applications")
                 font.bold: true
                 bottomPadding: Kirigami.Units.smallSpacing
             }
@@ -308,7 +303,7 @@ Item {
                 },
                 {
                     id: "apps",
-                    title: i18n("Applications"),
+                    title: i18n("Most used applications"),
                     shown: true,
                     content: appsSection
                 }

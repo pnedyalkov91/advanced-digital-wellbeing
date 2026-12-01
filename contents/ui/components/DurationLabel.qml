@@ -1,10 +1,14 @@
 import QtQuick
 import org.kde.plasma.components as PlasmaComponents3
-import "../js/formatters.js" as Fmt
 
-// A label that shows a number of seconds as "2h 5m", "5m" or "42s".
+// A label that shows a number of seconds in words: "2 hours 5 minutes", "5 minutes"
+// or "42 seconds" (see DurationFormat).
 PlasmaComponents3.Label {
     property real seconds: 0
 
-    text: Fmt.formatDuration(seconds, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"))
+    DurationFormat {
+        id: format
+    }
+
+    text: format.text(seconds)
 }

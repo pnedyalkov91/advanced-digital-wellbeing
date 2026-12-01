@@ -1,7 +1,6 @@
 import QtQuick
 import org.kde.notification
 import "../js/usage.js" as Usage
-import "../js/formatters.js" as Fmt
 
 // Watches the timers and the daily screen goal and sends a desktop notification
 // when one is about to end (store.timerWarnMinutes before; 0 = never) and when
@@ -16,6 +15,10 @@ import "../js/formatters.js" as Fmt
 //
 // Timers and the goal only notify: nothing is blocked or closed.
 Item {
+    DurationFormat {
+        id: fmtDuration
+    }
+
     id: engine
     visible: false
 
@@ -49,7 +52,7 @@ Item {
     }
 
     function durationText(secs) {
-        return Fmt.formatDuration(secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"));
+        return fmtDuration.text(secs);
     }
 
     function targetName(timer) {

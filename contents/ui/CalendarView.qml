@@ -4,7 +4,6 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "js/usage.js" as Usage
-import "js/formatters.js" as Fmt
 import "components"
 
 // "Calendar" tab: one month at a time, a ring for each day with an arc for its
@@ -16,6 +15,10 @@ import "components"
 // Full daily records are only kept for a while (see Usage.DAILY_KEEP); older days
 // are left empty and only add to the month's total.
 Item {
+    DurationFormat {
+        id: fmtDuration
+    }
+
     id: view
 
     property var store: null
@@ -49,7 +52,7 @@ Item {
     }
 
     function durationText(secs) {
-        return Fmt.formatDuration(secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"));
+        return fmtDuration.text(secs);
     }
 
     function pad2(n) {

@@ -4,7 +4,6 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
-import "../js/formatters.js" as Fmt
 
 // Daily limits for applications and categories: a card per timer with its
 // progress, and an inline editor (a dialog would fight with the popup). A timer is
@@ -17,6 +16,10 @@ import "../js/formatters.js" as Fmt
 // an adapter with the same members (see configTimers.qml); the settings page has
 // no usage to show, so it sets showProgress to false.
 ColumnLayout {
+    DurationFormat {
+        id: fmtDuration
+    }
+
     id: section
 
     property var store: null
@@ -83,7 +86,7 @@ ColumnLayout {
     }
 
     function durationText(secs) {
-        return Fmt.formatDuration(secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"));
+        return fmtDuration.text(secs);
     }
 
     function refresh() {
@@ -556,7 +559,7 @@ ColumnLayout {
                 }
 
                 PlasmaComponents3.Label {
-                    text: i18nc("Abbreviation for hours, e.g. 2h 5m", "h")
+                    text: i18nc("Unit next to the hours box of a limit", "hours")
                 }
 
                 PlasmaComponents3.SpinBox {
@@ -567,7 +570,7 @@ ColumnLayout {
                 }
 
                 PlasmaComponents3.Label {
-                    text: i18nc("Abbreviation for minutes, e.g. 2h 5m", "m")
+                    text: i18nc("Unit next to the minutes box of a limit", "minutes")
                 }
             }
 

@@ -3,7 +3,6 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
-import "../js/formatters.js" as Fmt
 
 // One bar per day or month, oldest to newest, each stacked by app category in
 // the category's colour (biggest at the bottom). The label of the last bar
@@ -15,6 +14,10 @@ import "../js/formatters.js" as Fmt
 //   period: "today" | "week" | "month" | "year", decides how bars are labelled
 //   highlightIndex: bar drawn emphasised (default: the last one; for hours, the current hour)
 Item {
+    DurationFormat {
+        id: fmtDuration
+    }
+
     id: chart
 
     property var bars: []
@@ -44,6 +47,11 @@ Item {
         return unit === "hour" ? index % labelEvery === 0 : (bars.length - 1 - index) % labelEvery === 0;
     }
 
+    // Stands in for a bar that is gone while its column is being removed
+    function emptyBar() {
+        return { key: unit === "month" ? "2000-01" : (unit === "hour" ? "0" : "2000-01-01"), secs: 0, parts: [] }
+    }
+
     function barDate(key) {
         return unit === "month" ? Usage.parseMonthKey(key) : Usage.parseDateKey(key);
     }
@@ -60,7 +68,7 @@ Item {
     }
 
     function durationText(secs) {
-        return Fmt.formatDuration(secs, i18nc("Abbreviation for hours, e.g. 2h 5m", "h"), i18nc("Abbreviation for minutes, e.g. 2h 5m", "m"), i18nc("Abbreviation for seconds, e.g. 45s", "s"));
+        return fmtDuration.text(secs);
     }
 
     // Date, total and the split by category, newest part last
@@ -87,14 +95,18 @@ Item {
         anchors.fill: parent
         spacing: chart.narrow ? 2 : Kirigami.Units.smallSpacing
 
+        // The model is the number of bars, not the bars: the bars are a new array
+        // on every refresh, which would rebuild every column (and hide the tooltip
+        // being shown) once a second. Each column reads its bar by position.
         Repeater {
-            model: chart.bars
+            model: chart.bars.length
 
             delegate: ColumnLayout {
                 id: column
 
-                required property var modelData
                 required property int index
+
+                readonly property var modelData: chart.bars[index] !== undefined ? chart.bars[index] : chart.emptyBar()
 
                 readonly property bool isLast: index === chart.highlightIndex
                 readonly property bool labelled: chart.isLabelled(index)
@@ -124,10 +136,16 @@ Item {
                             anchors.fill: parent
 
                             Repeater {
-                                model: (column.modelData.parts || []).slice().reverse()
+                                model: (column.modelData.parts || []).length
 
                                 delegate: Rectangle {
-                                    required property var modelData
+                                    required property int index
+
+                                    // Biggest part last (Column lays out top to bottom)
+                                    readonly property var modelData: {
+                                        var parts = column.modelData.parts || []
+                                        return parts[parts.length - 1 - index] || { id: "other", secs: 0 }
+                                    }
 
                                     width: parent.width
                                     height: column.modelData.secs > 0 ? bar.fullHeight * modelData.secs / column.modelData.secs : 0
