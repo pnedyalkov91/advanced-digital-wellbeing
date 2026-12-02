@@ -7,8 +7,8 @@ import "../js/usage.js" as Usage
 // A donut chart with its details, for one group of the Dashboard or Reports, in three
 // columns: on the left the most used item (name and time; the slice under the pointer
 // while there is one), the donut in the middle, and on the right what each slice is
-// and its share. Pointing at a slice (or at its row) shows its share and name in the
-// hole.
+// and its share. Pointing at a slice (or at its row) highlights it in the legend and
+// on the left.
 //
 //   mode:   "apps"       the slices are applications; give `apps` (as Usage.report()
 //                        returns them, biggest first)
@@ -79,6 +79,9 @@ Item {
             visible: donut.focusSlice !== null
             Layout.fillWidth: true
             Layout.preferredWidth: 1
+            // Not limited by what is inside: both sides stay equal, so the donut stays
+            // in the middle
+            Layout.maximumWidth: Number.POSITIVE_INFINITY
             Layout.alignment: Qt.AlignVCenter
             spacing: Kirigami.Units.smallSpacing
 
@@ -129,22 +132,22 @@ Item {
                 onSliceHovered: index => donut.activeIndex = index
             }
 
+            // The hole always says how many there are; what a slice is and its share
+            // are on the right (the row of the slice under the pointer is highlighted)
             ColumnLayout {
                 anchors.centerIn: parent
                 width: parent.width * 0.46
                 spacing: 0
 
                 PlasmaComponents3.Label {
-                    readonly property bool hasActive: donut.activeIndex >= 0 && donut.activeIndex < donut.slices.length
-                    text: hasActive ? donut.percentText(donut.slices[donut.activeIndex].fraction) : String(donut.itemCount)
+                    text: String(donut.itemCount)
                     font.bold: true
                     font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.8)
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 PlasmaComponents3.Label {
-                    readonly property bool hasActive: donut.activeIndex >= 0 && donut.activeIndex < donut.slices.length
-                    text: hasActive ? donut.sliceName(donut.slices[donut.activeIndex]) : (donut.byCategory ? i18np("category", "categories", donut.itemCount) : i18np("app", "apps", donut.itemCount))
+                    text: donut.byCategory ? i18np("category", "categories", donut.itemCount) : i18np("app", "apps", donut.itemCount)
                     opacity: 0.75
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
@@ -154,9 +157,14 @@ Item {
         }
 
         // ── Right: what each slice is, and its share ──────────────
+        // Two columns, name and share, side by side (the shares line up right after
+        // the longest name), the block at the right edge of the group
         ColumnLayout {
             Layout.fillWidth: true
             Layout.preferredWidth: 1
+            // Not limited by what is inside: both sides stay equal, so the donut stays
+            // in the middle
+            Layout.maximumWidth: Number.POSITIVE_INFINITY
             Layout.alignment: Qt.AlignVCenter
             spacing: Kirigami.Units.smallSpacing
 
@@ -168,51 +176,102 @@ Item {
                 Layout.fillWidth: true
             }
 
-            Repeater {
-                model: donut.slices
+            RowLayout {
+                visible: donut.slices.length > 0
+                spacing: Kirigami.Units.largeSpacing
+                Layout.fillWidth: true
+                // At the right edge of the group, not next to the donut
+                Layout.alignment: Qt.AlignRight
 
-                delegate: RowLayout {
-                    id: row
-
-                    required property var modelData
-                    required property int index
-
-                    Layout.fillWidth: true
+                // Colour and name (shrinks, eliding names, when the room is short)
+                ColumnLayout {
+                    id: nameColumn
                     spacing: Kirigami.Units.smallSpacing
-                    opacity: donut.activeIndex < 0 || donut.activeIndex === index ? 1.0 : 0.5
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: implicitWidth
+                    Layout.alignment: Qt.AlignTop
 
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: 140
+                    Repeater {
+                        model: donut.slices
+
+                        delegate: RowLayout {
+                            id: nameRow
+
+                            required property var modelData
+                            required property int index
+
+                            Layout.fillWidth: true
+                            spacing: Kirigami.Units.smallSpacing
+                            opacity: donut.activeIndex < 0 || donut.activeIndex === index ? 1.0 : 0.5
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 140
+                                }
+                            }
+
+                            Rectangle {
+                                Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.6)
+                                Layout.preferredHeight: Layout.preferredWidth
+                                Layout.alignment: Qt.AlignVCenter
+                                radius: width / 2
+                                color: nameRow.modelData.color
+                            }
+
+                            PlasmaComponents3.Label {
+                                text: donut.sliceName(nameRow.modelData)
+                                font.bold: donut.activeIndex === nameRow.index
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+
+                            HoverHandler {
+                                onHoveredChanged: {
+                                    if (hovered) {
+                                        donut.activeIndex = nameRow.index;
+                                    } else if (donut.activeIndex === nameRow.index) {
+                                        donut.activeIndex = -1;
+                                    }
+                                }
+                            }
                         }
                     }
+                }
 
-                    Rectangle {
-                        Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.6)
-                        Layout.preferredHeight: Layout.preferredWidth
-                        Layout.alignment: Qt.AlignVCenter
-                        radius: width / 2
-                        color: row.modelData.color
-                    }
+                // Share, one under the other
+                ColumnLayout {
+                    spacing: Kirigami.Units.smallSpacing
+                    Layout.alignment: Qt.AlignTop
 
-                    PlasmaComponents3.Label {
-                        text: donut.sliceName(row.modelData)
-                        font.bold: donut.activeIndex === row.index
-                        elide: Text.ElideRight
-                        Layout.fillWidth: true
-                    }
+                    Repeater {
+                        model: donut.slices
 
-                    PlasmaComponents3.Label {
-                        text: donut.percentText(row.modelData.fraction)
-                        font.bold: true
-                    }
+                        delegate: PlasmaComponents3.Label {
+                            id: shareLabel
 
-                    HoverHandler {
-                        onHoveredChanged: {
-                            if (hovered) {
-                                donut.activeIndex = row.index;
-                            } else if (donut.activeIndex === row.index) {
-                                donut.activeIndex = -1;
+                            required property var modelData
+                            required property int index
+
+                            text: donut.percentText(modelData.fraction)
+                            font.bold: true
+                            horizontalAlignment: Text.AlignRight
+                            Layout.alignment: Qt.AlignRight
+                            opacity: donut.activeIndex < 0 || donut.activeIndex === index ? 1.0 : 0.5
+
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 140
+                                }
+                            }
+
+                            HoverHandler {
+                                onHoveredChanged: {
+                                    if (hovered) {
+                                        donut.activeIndex = shareLabel.index;
+                                    } else if (donut.activeIndex === shareLabel.index) {
+                                        donut.activeIndex = -1;
+                                    }
+                                }
                             }
                         }
                     }

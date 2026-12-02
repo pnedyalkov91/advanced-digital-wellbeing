@@ -29,8 +29,8 @@ import "../js/graph.js" as Graph
 //            pointer through pointerMoved(index)
 //   drillable: a double click opens the slot: barActivated(key)
 //   barMode: the series are drawn as bars instead of lines: one bar per slot, the series
-//            stacked on top of each other (in their colours; a bar with a single
-//            series is rounded), with a dashed line and a
+//            stacked on top of each other (in their colours), with rounded ends like
+//            the bars of GNOME's Digital Wellbeing, with a dashed line and a
 //            pill for the average of the slots that have had usage, like the weekly
 //            charts of GNOME's and Samsung's screen time. The slot of the present
 //            moment (highlightIndex) and the one under the pointer are emphasised.
@@ -302,6 +302,43 @@ Item {
         return rest > 0 ? i18nc("@label chart axis, days and hours", "%1d %2h", d, rest) : i18nc("@label chart axis, days", "%1d", d);
     }
 
+    // The corners of the part of a rounded bar between heights `from` and `to` (measured
+    // from its top; the bar is w wide, h high, corners of radius r): down its left side,
+    // and up its right side. Along a rounded corner a point is taken every eighth of r.
+    function stripPoints(from, to, w, h, r) {
+        var steps = 8;
+        var ys = [from, to];
+        for (var k = 1; k < steps; k++) {
+            var top = r * k / steps;
+            var bottom = h - r + r * k / steps;
+            if (top > from && top < to) {
+                ys.push(top);
+            }
+            if (bottom > from && bottom < to && bottom > r) {
+                ys.push(bottom);
+            }
+        }
+        ys.sort((p, q) => p - q);
+        function inset(y) {
+            var d = -1;
+            if (y < r) {
+                d = r - y;
+            } else if (y > h - r) {
+                d = y - (h - r);
+            }
+            return d < 0 ? 0 : r - Math.sqrt(Math.max(0, r * r - d * d));
+        }
+        var left = [];
+        var right = [];
+        for (var i = 0; i < ys.length; i++) {
+            var x = inset(ys[i]);
+            left.push(Qt.point(x, ys[i]));
+            right.push(Qt.point(w - x, ys[i]));
+        }
+        right.reverse();
+        return left.concat(right);
+    }
+
     function indexAt(x) {
         return count > 0 ? Math.max(0, Math.min(count - 1, Math.floor((x - gutter) / step))) : -1;
     }
@@ -445,7 +482,10 @@ Item {
     }
 
     // ── Bars and the average (barMode) ──────────────────────────
-    // One bar per slot, a segment for each series stacked from the bottom.
+    // The outline of a bar is a rounded rectangle, like the bars of GNOME's Digital
+    // Wellbeing; each segment (one series) is the part of it between two heights. A
+    // segment is a polygon that follows the outline, so the corners are round whatever
+    // the segments are, even a sliver at the top thinner than the corner.
     Repeater {
         model: graph.barMode ? graph.series.length : 0
 
@@ -458,34 +498,51 @@ Item {
 
             model: graph.count
 
-            delegate: Item {
+            delegate: Shape {
                 id: segment
 
                 required property int index
 
                 readonly property real secs: segmentSet.line.values[index] || 0
                 readonly property real base: graph.bases[segmentSet.index] ? graph.bases[segmentSet.index][index] : 0
-                // Nothing above it in this slot
-                readonly property bool onTop: base + secs >= graph.totals[index] - 0.001
+                readonly property bool onBottom: base <= 0
                 readonly property bool emphasised: index === graph.highlightIndex || index === graph.hoverIndex
-                // Fills its slot, leaving a 2 px gap to the next bar
+
+                // The whole bar, in whole pixels so that the segments meet without a seam
+                readonly property real barTop: Math.round(graph.yOf(graph.totals[index]))
+                readonly property real barBottom: Math.round(graph.yOf(0))
+                readonly property real barHeight: Math.max(1, barBottom - barTop)
+                // The bar fills its slot, leaving a 2 px gap to the next bar
                 readonly property real barWidth: Math.max(2, graph.step - 2)
-                readonly property real topY: graph.yOf(base + secs)
-                readonly property real bottomY: graph.yOf(base)
+                readonly property real corner: Math.min(barWidth / 2, Math.round(Kirigami.Units.gridUnit * 0.35), barHeight / 2)
 
-                visible: secs > 0 && index <= graph.lastIndex && bottomY - topY >= 0.5
+                // This segment, from its top to its bottom, measured from the top of the bar
+                readonly property real fromY: Math.round(graph.yOf(base + secs)) - barTop
+                readonly property real toY: Math.round(graph.yOf(base)) - barTop
+
+                // The bars that are not the present one or the one under the pointer fade
+                // towards the background. The fade is mixed into an opaque colour, not
+                // an opacity, so segments that overlap by a hair do not show.
+                readonly property real strength: emphasised ? 1 : (graph.highlightIndex >= 0 || graph.hoverIndex >= 0 ? 0.55 : 0.85)
+                readonly property color fill: Qt.tint(Kirigami.Theme.backgroundColor, Qt.alpha(segmentSet.line.color, strength))
+
+                visible: secs > 0 && index <= graph.lastIndex && toY - fromY >= 1
                 x: graph.xOf(index) - barWidth / 2
-                y: topY
+                y: barTop
                 width: barWidth
-                height: Math.max(1, bottomY - topY)
-                opacity: emphasised ? 1 : (graph.highlightIndex >= 0 || graph.hoverIndex >= 0 ? 0.55 : 0.85)
+                height: barHeight
+                preferredRendererType: Shape.CurveRenderer
 
-                // Rounded when it is the only segment of its bar; the segments of a
-                // stack are square so they sit flush, without overlapping
-                Rectangle {
-                    anchors.fill: parent
-                    radius: segment.onTop && segment.base <= 0 ? Math.min(segment.barWidth / 2, segment.height / 2) : 0
-                    color: segmentSet.line.color
+                ShapePath {
+                    fillColor: segment.fill
+                    strokeColor: "transparent"
+                    strokeWidth: -1
+
+                    // Reaches half a pixel under the segment below it (drawn first), so no
+                    // line of background shows between them
+                    PathPolyline {
+                        path: graph.stripPoints(segment.fromY, segment.toY + (segment.onBottom ? 0 : 0.5), segment.barWidth, segment.barHeight, segment.corner)
+                    }
                 }
             }
         }
