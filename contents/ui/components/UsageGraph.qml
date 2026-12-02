@@ -61,7 +61,7 @@ Item {
     property bool showAverage: true
     // The labels under the plot; a stack shows them under its last graph only
     property bool showLabels: true
-    property real plotHeight: Math.round(Kirigami.Units.gridUnit * 3.8)
+    property real plotHeight: Math.round(Kirigami.Units.gridUnit * 7.5)
 
     signal pointerMoved(int index)
     signal barActivated(string key)
@@ -72,7 +72,7 @@ Item {
     // ── Layout ──────────────────────────────────────────────────
     // Width of the left gutter with the value labels; the same in every graph, so that
     // stacked graphs line up
-    readonly property real gutter: Math.round(Kirigami.Units.gridUnit * 3)
+    readonly property real gutter: Math.round(Kirigami.Units.gridUnit * 2.6)
     readonly property real plotWidth: Math.max(1, width - gutter)
     readonly property real step: count > 0 ? plotWidth / count : plotWidth
     readonly property real legendHeight: legend.height + Kirigami.Units.smallSpacing
@@ -456,7 +456,8 @@ Item {
                 // Nothing above it in this slot
                 readonly property bool onTop: base + secs >= graph.totals[index] - 0.001
                 readonly property bool emphasised: index === graph.highlightIndex || index === graph.hoverIndex
-                readonly property real barWidth: Math.max(2, Math.min(graph.step * 0.62, Kirigami.Units.gridUnit * 1.1))
+                // Fills its slot, leaving a 2 px gap to the next bar
+                readonly property real barWidth: Math.max(2, graph.step - 2)
                 readonly property real topY: graph.yOf(base + secs)
                 readonly property real bottomY: graph.yOf(base)
 
