@@ -9,9 +9,10 @@ import "js/layout.js" as Sections
 import "components"
 
 // "Reports" tab: pick a period (day, week, month, year), then see its total with the
-// donut chart, the screen state, the most used categories, a bar chart and the
-// applications used. Everything below the period picker scrolls together, and its
-// sections can be rearranged (see ReorderableSections).
+// donut charts, the screen state, the most used categories and the applications used,
+// each as a group with its own graph. Everything below the period picker scrolls
+// together, and its sections can be rearranged, removed and added again, and a graph
+// can be drawn as lines or as bars (see ReorderableSections).
 //
 // A period is a whole calendar unit around one day (the anchor): a day shows its 24
 // hours, a week its 7 days (Monday to Sunday), a month its weeks, a year its 12 months
@@ -26,7 +27,7 @@ Item {
     id: view
 
     property var store: null
-    // True while the sections are being rearranged (the pencil in the header)
+    // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
     // The day the periods are around, as a day key; empty means today (it then
     // follows the clock past midnight)
@@ -146,6 +147,10 @@ Item {
         id: fmtDuration
     }
 
+    // The slot under the pointer in any of the graphs, so that those on the page show
+    // the same one
+    property int graphHover: -1
+
     // Set while several things are changed at once, so the report is made once
     property bool _batch: false
 
@@ -234,11 +239,13 @@ Item {
     Component.onCompleted: refresh()
 
     // ── The sections ─────────────────────────────────────────────
+    // Screen, Categories and Applications are groups: a heading with a line, a donut
+    // chart, the list and a graph over the period. The graphs share the slots and the
+    // pointer. Double-click opens a slot.
     Component {
         id: heroSection
 
         HeroSection {
-            apps: view.report.apps
             totalSecs: view.report.total
             title: view.heroTitle
             compareText: view.heroCompare
@@ -248,91 +255,43 @@ Item {
     Component {
         id: screenSection
 
-        ScreenStats {
+        ScreenGroup {
             screen: view.report.screen
+            report: view.report
+            showGraph: view.showChart
+            drillable: !view.isDay
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
+            onBarActivated: key => view.drillInto(key)
         }
     }
 
     Component {
         id: categoriesSection
 
-        CategoryCards {
-            groups: view.report.groups
-        }
-    }
-
-    Component {
-        id: chartSection
-
-        ColumnLayout {
-            spacing: Kirigami.Units.largeSpacing
-
-            // A year can be read by month or by week
-            PillTabBar {
-                visible: view.period === "year"
-                model: [
-                    {
-                        label: i18n("By month")
-                    },
-                    {
-                        label: i18n("By week")
-                    }
-                ]
-                currentIndex: view.yearBy === "week" ? 1 : 0
-                onTabSelected: index => view.yearBy = index === 1 ? "week" : "month"
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 12
-                Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
-                Layout.alignment: Qt.AlignHCenter
-            }
-
-            UsageBarChart {
-                visible: view.showChart
-                bars: view.report.bars
-                unit: view.report.unit
-                highlightIndex: view.report.todayIndex
-                drillable: !view.isDay
-                onBarActivated: key => view.drillInto(key)
-                Layout.fillWidth: true
-                Layout.preferredHeight: Kirigami.Units.gridUnit * 7
-            }
-
-            PlasmaComponents3.Label {
-                visible: !view.report.detail
-                text: view.isDay ? i18n("The hourly split was not kept for this day.") : i18n("Part of this period is only known as a monthly total, so some bars are incomplete.")
-                wrapMode: Text.WordWrap
-                opacity: 0.75
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                Layout.fillWidth: true
-            }
+        CategoriesGroup {
+            title: i18n("Most used categories")
+            report: view.report
+            showGraph: view.showChart
+            drillable: !view.isDay
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
+            onBarActivated: key => view.drillInto(key)
         }
     }
 
     Component {
         id: appsSection
 
-        ColumnLayout {
-            spacing: 0
-
-            PlasmaComponents3.Label {
-                text: i18n("Most used applications")
-                font.bold: true
-                bottomPadding: Kirigami.Units.smallSpacing
-            }
-
-            AppUsageRows {
-                apps: view.report.apps
-                Layout.fillWidth: true
-            }
-
-            PlasmaExtras.PlaceholderMessage {
-                visible: view.report.apps.length === 0
-                iconName: "preferences-system-time"
-                text: i18n("No usage recorded yet")
-                explanation: i18n("Time spent in applications will appear here.")
-                Layout.fillWidth: true
-                Layout.topMargin: Kirigami.Units.gridUnit * 2
-                Layout.bottomMargin: Kirigami.Units.gridUnit * 2
-            }
+        AppsGroup {
+            title: i18n("Most used applications")
+            report: view.report
+            rows: view.report.apps
+            showGraph: view.showChart
+            drillable: !view.isDay
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
+            onBarActivated: key => view.drillInto(key)
         }
     }
 
@@ -385,6 +344,33 @@ Item {
             }
         }
 
+        // A year can be read by month or by week
+        PillTabBar {
+            visible: view.period === "year" && view.showChart
+            model: [
+                {
+                    label: i18n("By month")
+                },
+                {
+                    label: i18n("By week")
+                }
+            ]
+            currentIndex: view.yearBy === "week" ? 1 : 0
+            onTabSelected: index => view.yearBy = index === 1 ? "week" : "month"
+            Layout.preferredWidth: Kirigami.Units.gridUnit * 12
+            Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
+            Layout.alignment: Qt.AlignHCenter
+        }
+
+        PlasmaComponents3.Label {
+            visible: !view.report.detail
+            text: view.isDay ? i18n("The hourly split was not kept for this day.") : i18n("Part of this period is only known as a monthly total, so some bars are incomplete.")
+            wrapMode: Text.WordWrap
+            opacity: 0.75
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            Layout.fillWidth: true
+        }
+
         ReorderableSections {
             store: view.store
             editMode: view.editMode
@@ -398,7 +384,7 @@ Item {
             sectionDefs: [
                 {
                     id: "hero",
-                    title: i18n("Total and donut chart"),
+                    title: i18n("Total"),
                     shown: !view.store || !view.store.config || view.store.config.showHero,
                     content: heroSection
                 },
@@ -406,24 +392,21 @@ Item {
                     id: "screen",
                     title: i18n("Screen"),
                     shown: !!(view.report.screen && view.report.screen.tracked >= 1),
+                    graph: true,
                     content: screenSection
                 },
                 {
                     id: "categories",
                     title: i18n("Most used categories"),
                     shown: view.report.groups.length > 0,
+                    graph: true,
                     content: categoriesSection
-                },
-                {
-                    id: "chart",
-                    title: i18n("Usage chart"),
-                    shown: true,
-                    content: chartSection
                 },
                 {
                     id: "apps",
                     title: i18n("Most used applications"),
                     shown: true,
+                    graph: true,
                     content: appsSection
                 }
             ]

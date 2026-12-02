@@ -1,14 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
+import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
-import "js/usage.js" as Usage
 import "components"
 
-// Popup content, laid out like the Advanced Weather Widget's FullView:
-// header row, pill tab bar, lazily built tab pages. The hero (total and donut
-// chart) is the first section of each page.
-Item {
+// Popup content, built like the Plasma volume applet's (plasma-pa): a Representation
+// whose header (PlasmoidHeading) holds the tabs (PlasmaComponents3 TabBar), with the
+// lazily built tab pages below it. The total (hero) is the first section of each page.
+PlasmaExtras.Representation {
     id: full
 
     // Injected from main.qml
@@ -16,16 +16,6 @@ Item {
     property var tracker: null
 
     // Tabs, in display order. The StackLayout below keeps the same order.
-    readonly property var tabModel: [
-        {
-            id: "dashboard",
-            label: i18n("Dashboard")
-        },
-        {
-            id: "reports",
-            label: i18n("Reports")
-        }
-    ]
     readonly property int tabDashboard: 0
     readonly property int tabReports: 1
     // The popup's settings (Appearance page); the store hands out the configuration
@@ -34,8 +24,8 @@ Item {
     property int activeTab: cfg && cfg.defaultTab === "reports" ? tabReports : tabDashboard
     // A day picked in the calendar before the Reports page was built; shown once it is
     property string pendingDay: ""
-    // The sections of the shown tab can be rearranged while this is on; it ends
-    // when another tab is opened
+    // The sections of the shown tab can be edited while this is on (moved, removed,
+    // added, graphs drawn as lines or as bars); it ends when another tab is opened
     property bool editMode: false
     onActiveTabChanged: editMode = false
 
@@ -43,83 +33,90 @@ Item {
     Layout.minimumHeight: Kirigami.Units.gridUnit * 30
     Layout.preferredWidth: Kirigami.Units.gridUnit * (cfg && cfg.popupWidth > 0 ? cfg.popupWidth : 30)
     Layout.preferredHeight: Kirigami.Units.gridUnit * (cfg && cfg.popupHeight > 0 ? cfg.popupHeight : 35)
-    clip: true
 
-    ColumnLayout {
-        anchors {
-            fill: parent
-            topMargin: 14
-            leftMargin: 16
-            rightMargin: 16
-            bottomMargin: 8
-        }
-        spacing: 0
+    collapseMarginsHint: true
 
-        // ── Header: date on the left, pause hint on the right ─────────
+    // ── Header: the tabs, then the pause hint and the edit button ──
+    header: PlasmaExtras.PlasmoidHeading {
+        // Lets the tab bar touch the header's bottom border
+        bottomPadding: -bottomInset
+
         RowLayout {
-            Layout.fillWidth: true
+            anchors.fill: parent
             spacing: Kirigami.Units.smallSpacing
 
-            Kirigami.Icon {
-                source: "preferences-system-time"
-                Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                Layout.alignment: Qt.AlignVCenter
-            }
-
-            PlasmaComponents3.Label {
-                text: full.store ? Qt.formatDate(Usage.parseDateKey(full.store.todayKey), Locale.LongFormat) : ""
-                elide: Text.ElideRight
-                verticalAlignment: Text.AlignVCenter
+            PlasmaComponents3.TabBar {
+                id: tabBar
                 Layout.fillWidth: true
+                Layout.fillHeight: true
+
+                currentIndex: full.activeTab
+                // The user picks a tab. Not while the bar is being built: it may report
+                // its first tab before the saved one is applied.
+                property bool ready: false
+                Component.onCompleted: ready = true
+                onCurrentIndexChanged: {
+                    if (ready && currentIndex >= 0) {
+                        full.activeTab = currentIndex;
+                    }
+                }
+
+                PlasmaComponents3.TabButton {
+                    text: i18n("Dashboard")
+                }
+
+                PlasmaComponents3.TabButton {
+                    text: i18n("Reports")
+                }
             }
 
-            PlasmaComponents3.Label {
+            // Counting is paused while the screen is locked
+            Kirigami.Icon {
                 visible: full.tracker !== null && full.tracker.locked && (!full.cfg || full.cfg.showLockedHint)
-                text: i18n("Paused while the screen is locked")
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                opacity: 0.75
+                source: "system-lock-screen"
+                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                Layout.alignment: Qt.AlignVCenter
+
+                HoverHandler {
+                    id: lockedHover
+                }
+
+                PlasmaComponents3.ToolTip.text: i18n("Paused while the screen is locked")
+                PlasmaComponents3.ToolTip.visible: lockedHover.hovered
+                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
 
-            // Turns the shown tab into edit mode: move its sections around
+            // Turns the shown tab into edit mode: move, remove and add its sections
             PlasmaComponents3.ToolButton {
                 visible: !full.cfg || full.cfg.showEditButton || full.editMode
                 icon.name: "edit-entry"
                 checkable: true
                 checked: full.editMode
                 onToggled: full.editMode = checked
-                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium + Kirigami.Units.smallSpacing * 2
-                PlasmaComponents3.ToolTip.text: full.editMode ? i18n("Finish rearranging") : full.activeTab === full.tabDashboard ? i18n("Rearrange the Dashboard") : i18n("Rearrange the Reports")
+                PlasmaComponents3.ToolTip.text: full.editMode ? i18n("Finish editing") : full.activeTab === full.tabDashboard ? i18n("Edit the Dashboard") : i18n("Edit the Reports")
                 PlasmaComponents3.ToolTip.visible: hovered
                 PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
             }
         }
+    }
 
-        Item {
-            Layout.preferredHeight: 8
-        }
+    // ── Tab pages ─────────────────────────────────────────────────
+    // Each page is built by a Loader the first time its tab is shown and
+    // stays alive afterwards, so the popup opens with only the first page.
+    contentItem: Item {
+        implicitWidth: tabContent.implicitWidth
+        implicitHeight: tabContent.implicitHeight
 
-        // ── Tab bar (only worth showing with more than one tab) ───────
-        PillTabBar {
-            visible: full.tabModel.length > 1
-            model: full.tabModel
-            currentIndex: full.activeTab
-            onTabSelected: index => full.activeTab = index
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.9)
-        }
-
-        Item {
-            Layout.preferredHeight: 10
-        }
-
-        // ── Tab pages ─────────────────────────────────────────────────
-        // Each page is built by a Loader the first time its tab is shown and
-        // stays alive afterwards, so the popup opens with only the first page.
         StackLayout {
             id: tabContent
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+            anchors {
+                fill: parent
+                topMargin: Kirigami.Units.largeSpacing
+                leftMargin: 16
+                rightMargin: 16
+                bottomMargin: 8
+            }
             currentIndex: full.activeTab
 
             // Dashboard

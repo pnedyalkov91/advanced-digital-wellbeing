@@ -12,11 +12,11 @@
             <max>60</max>
         </entry>
         <entry name="dashboardLayout" type="String">
-            <label>Order of the sections on the Dashboard tab (JSON list), empty for the default</label>
+            <label>Layout of the Dashboard tab (JSON: the sections in order, the removed ones, and which graphs are bars), empty for the default</label>
             <default></default>
         </entry>
         <entry name="reportsLayout" type="String">
-            <label>Order of the sections on the Reports tab (JSON list), empty for the default</label>
+            <label>Layout of the Reports tab (JSON: the sections in order, the removed ones, and which graphs are bars), empty for the default</label>
             <default></default>
         </entry>
         <entry name="countMode" type="String">
@@ -42,7 +42,7 @@
             <default>dashboard</default>
         </entry>
         <entry name="showHero" type="Bool">
-            <label>Show the total and the donut chart as the first section of the Dashboard and Reports</label>
+            <label>Show the total as the first section of the Dashboard and Reports</label>
             <default>true</default>
         </entry>
         <entry name="topAppsCount" type="Int">
@@ -64,11 +64,11 @@
             <max>60</max>
         </entry>
         <entry name="showLockedHint" type="Bool">
-            <label>Say in the popup's header when counting is paused because the screen is locked</label>
+            <label>Show a lock icon in the popup's header when counting is paused because the screen is locked</label>
             <default>true</default>
         </entry>
         <entry name="showEditButton" type="Bool">
-            <label>Show the button that rearranges the sections in the popup's header</label>
+            <label>Show the button that edits the sections in the popup's header</label>
             <default>true</default>
         </entry>
         <entry name="tooltipEnabled" type="Bool">

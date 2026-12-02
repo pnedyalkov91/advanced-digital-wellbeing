@@ -177,14 +177,9 @@ ColumnLayout {
     }
 
     // ── Header ──────────────────────────────────────────────────────
-    RowLayout {
+    GroupHeader {
+        title: i18n("Screen goal")
         Layout.fillWidth: true
-
-        PlasmaComponents3.Label {
-            text: i18n("Screen goal")
-            font.bold: true
-            Layout.fillWidth: true
-        }
 
         PlasmaComponents3.ToolButton {
             visible: !section.hasGoal && !section.editing

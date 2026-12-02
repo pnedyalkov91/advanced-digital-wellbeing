@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
-// "Most used app categories": one card with up to five rows, each with the
+// The most used app categories: one card with up to five rows, each with the
 // category's colour, its name, the applications that make it up (as many as fit)
 // and the time spent. "Other" is left out while there is anything better to show.
 //   groups: [{ id, secs, apps: [{ name }] }] as returned by Usage.report(), biggest first
@@ -12,6 +12,9 @@ Rectangle {
 
     property var groups: []
     property int maxRows: 5
+    // A heading inside the card; empty (the default) for none, when the card sits under
+    // a group header
+    property string title: ""
 
     readonly property var topGroups: {
         var named = groups.filter(g => g.id !== "other")
@@ -41,9 +44,9 @@ Rectangle {
         spacing: 0
 
         PlasmaComponents3.Label {
-            text: i18n("Most used app categories")
+            visible: card.title !== ""
+            text: card.title
             font.bold: true
-            opacity: 0.75
             Layout.fillWidth: true
             Layout.bottomMargin: Kirigami.Units.smallSpacing
         }

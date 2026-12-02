@@ -11,7 +11,6 @@ Item {
     id: stats
 
     property var screen: ({ on: 0, locked: 0, off: 0, tracked: 0 })
-    property string title: i18n("Screen")
 
     readonly property real tracked: screen && screen.tracked ? screen.tracked : 0
     readonly property var parts: [
@@ -36,11 +35,6 @@ Item {
         id: content
         width: parent.width
         spacing: Kirigami.Units.smallSpacing
-
-        PlasmaComponents3.Label {
-            text: stats.title
-            font.bold: true
-        }
 
         // Proportion bar
         Rectangle {
@@ -67,51 +61,67 @@ Item {
             }
         }
 
+        // On / locked / off, side by side with a thin line between them
         RowLayout {
             Layout.fillWidth: true
-            spacing: Kirigami.Units.smallSpacing
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            spacing: 0
 
             Repeater {
                 model: stats.parts
 
-                delegate: ColumnLayout {
+                delegate: RowLayout {
                     id: cell
 
                     required property var modelData
+                    required property int index
 
                     Layout.fillWidth: true
                     Layout.preferredWidth: 1
                     spacing: 0
 
-                    RowLayout {
-                        spacing: Kirigami.Units.smallSpacing
+                    // The line between this cell and the one before it
+                    Rectangle {
+                        visible: cell.index > 0
+                        Layout.preferredWidth: 1
+                        Layout.fillHeight: true
+                        Layout.rightMargin: Kirigami.Units.largeSpacing
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+                    }
 
-                        Rectangle {
-                            Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.55)
-                            Layout.preferredHeight: Layout.preferredWidth
-                            Layout.alignment: Qt.AlignVCenter
-                            radius: width / 2
-                            color: cell.modelData.color
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 0
+
+                        RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            Rectangle {
+                                Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.55)
+                                Layout.preferredHeight: Layout.preferredWidth
+                                Layout.alignment: Qt.AlignVCenter
+                                radius: width / 2
+                                color: cell.modelData.color
+                            }
+
+                            PlasmaComponents3.Label {
+                                text: cell.modelData.label
+                                opacity: 0.75
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+                        }
+
+                        DurationLabel {
+                            seconds: stats.secsOf(cell.modelData.id)
+                            font.bold: true
+                            font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
                         }
 
                         PlasmaComponents3.Label {
-                            text: cell.modelData.label
-                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                            text: stats.percentText(stats.secsOf(cell.modelData.id))
                             opacity: 0.75
-                            elide: Text.ElideRight
-                            Layout.fillWidth: true
                         }
-                    }
-
-                    DurationLabel {
-                        seconds: stats.secsOf(cell.modelData.id)
-                        font.bold: true
-                    }
-
-                    PlasmaComponents3.Label {
-                        text: stats.percentText(stats.secsOf(cell.modelData.id))
-                        font.pointSize: Kirigami.Theme.smallFont.pointSize
-                        opacity: 0.75
                     }
                 }
             }

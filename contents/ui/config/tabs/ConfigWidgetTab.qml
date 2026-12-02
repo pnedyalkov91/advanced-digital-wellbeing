@@ -39,10 +39,10 @@ ConfigGrid {
     }
 
     FormRow {
-        label: i18n("Donut chart:")
+        label: i18n("Total:")
 
         LabeledSwitch {
-            text: checked ? i18n("Show the total and the donut chart on the Dashboard and in Reports") : i18n("Hidden")
+            text: checked ? i18n("Show the total at the top of the Dashboard and Reports") : i18n("Hidden")
             checked: tab.configRoot.cfg_showHero
             onToggled: tab.configRoot.cfg_showHero = checked
         }

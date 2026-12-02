@@ -2,64 +2,25 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
-import "../js/usage.js" as Usage
 
-// Three-column hero, laid out like the weather widget's:
-//   LEFT   total, caption, a comparison line
-//   CENTRE donut chart of the usage by app
-//   RIGHT  legend (doubles as hover target for the donut)
-//
-// A section of the Dashboard (today) and of Reports (the period shown there); the
-// owner hands over what to show:
-//   apps:        [{ key, name, secs }] biggest first, as Usage.report() returns them
+// The total at the top of the Dashboard (today) and of Reports (the period shown
+// there): the big number, a caption under it and a comparison line. The donut charts
+// are in the Categories and Applications groups (see DonutSection).
 //   totalSecs:   the big number
 //   title:       caption under it
 //   compareText: small line under the caption (yesterday, the average); may be empty
 Item {
     id: hero
 
-    property var apps: []
     property real totalSecs: 0
     property string title: ""
     property string compareText: ""
 
-    readonly property int appCount: apps.length
+    implicitHeight: column.implicitHeight
 
-    implicitHeight: Math.round(Kirigami.Units.gridUnit * 6.7)
-
-    // Slice highlighted by the pointer, on the donut or in the legend (-1 = none)
-    property int activeIndex: -1
-
-    readonly property color otherColor: Qt.alpha(Kirigami.Theme.textColor, 0.35)
-
-    // Slices with their colour: the biggest apps get the usual donut colours in
-    // order, the merged "other" slice is muted (the calendar days use the same).
-    readonly property var slices: Usage.donutSlices(apps, otherColor)
-
-    readonly property real sideWidth: Math.max(0, (hero.width - pie.width) / 2 - Kirigami.Units.largeSpacing)
-
-    function percentText(fraction) {
-        return fraction < 0.01 ? "<1%" : Math.round(fraction * 100) + "%";
-    }
-
-    function sliceName(slice) {
-        return slice.other ? i18n("Other") : slice.name;
-    }
-
-    onSlicesChanged: {
-        if (activeIndex >= slices.length) {
-            activeIndex = -1;
-        }
-    }
-
-    // LEFT - total + caption + comparison
     ColumnLayout {
-        id: leftColumn
-        anchors {
-            left: parent.left
-            verticalCenter: parent.verticalCenter
-        }
-        width: Math.min(Kirigami.Units.gridUnit * 9.5, hero.sideWidth)
+        id: column
+        width: parent.width
         spacing: 1
 
         DurationLabel {
@@ -68,7 +29,7 @@ Item {
             font.bold: true
             minimumPixelSize: 14
             fontSizeMode: Text.HorizontalFit
-            Layout.maximumWidth: leftColumn.width
+            Layout.maximumWidth: column.width
         }
 
         PlasmaComponents3.Label {
@@ -88,116 +49,6 @@ Item {
             maximumLineCount: 2
             elide: Text.ElideRight
             Layout.fillWidth: true
-        }
-    }
-
-    // CENTRE - donut
-    UsagePieChart {
-        id: pie
-        anchors.centerIn: parent
-        height: parent.height
-        width: height
-        slices: hero.slices
-        activeIndex: hero.activeIndex
-        onSliceHovered: index => hero.activeIndex = index
-    }
-
-    // Centre text inside the donut hole: the hovered slice, else the app count
-    ColumnLayout {
-        anchors.centerIn: pie
-        width: pie.width * 0.46
-        spacing: 0
-
-        PlasmaComponents3.Label {
-            readonly property bool hasActive: hero.activeIndex >= 0 && hero.activeIndex < hero.slices.length
-            text: hasActive ? hero.percentText(hero.slices[hero.activeIndex].fraction) : String(hero.appCount)
-            font.bold: true
-            font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.6)
-            Layout.alignment: Qt.AlignHCenter
-        }
-
-        PlasmaComponents3.Label {
-            readonly property bool hasActive: hero.activeIndex >= 0 && hero.activeIndex < hero.slices.length
-            text: hasActive ? hero.sliceName(hero.slices[hero.activeIndex]) : i18np("app", "apps", hero.appCount)
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            opacity: 0.75
-            elide: Text.ElideRight
-            horizontalAlignment: Text.AlignHCenter
-            Layout.fillWidth: true
-        }
-    }
-
-    // RIGHT - legend
-    ColumnLayout {
-        id: legend
-        anchors {
-            right: parent.right
-            verticalCenter: parent.verticalCenter
-        }
-        width: Math.min(Kirigami.Units.gridUnit * 10.5, hero.sideWidth)
-        spacing: Kirigami.Units.smallSpacing
-
-        PlasmaComponents3.Label {
-            visible: hero.slices.length === 0
-            text: i18n("No usage recorded yet")
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            opacity: 0.75
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignRight
-            Layout.fillWidth: true
-        }
-
-        Repeater {
-            model: hero.slices
-
-            delegate: RowLayout {
-                id: row
-
-                required property var modelData
-                required property int index
-
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-                opacity: hero.activeIndex < 0 || hero.activeIndex === index ? 1.0 : 0.5
-
-                Behavior on opacity {
-                    NumberAnimation {
-                        duration: 140
-                    }
-                }
-
-                Rectangle {
-                    Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.55)
-                    Layout.preferredHeight: Layout.preferredWidth
-                    Layout.alignment: Qt.AlignVCenter
-                    radius: width / 2
-                    color: row.modelData.color
-                }
-
-                PlasmaComponents3.Label {
-                    text: hero.sliceName(row.modelData)
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    font.bold: hero.activeIndex === row.index
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-
-                PlasmaComponents3.Label {
-                    text: hero.percentText(row.modelData.fraction)
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    opacity: 0.75
-                }
-
-                HoverHandler {
-                    onHoveredChanged: {
-                        if (hovered) {
-                            hero.activeIndex = row.index;
-                        } else if (hero.activeIndex === row.index) {
-                            hero.activeIndex = -1;
-                        }
-                    }
-                }
-            }
         }
     }
 }

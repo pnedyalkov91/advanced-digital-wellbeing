@@ -3,10 +3,13 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
+// One application of a list: icon, name, time and a bar for its share. A thin line
+// separates it from the row above it.
 PlasmaComponents3.ItemDelegate {
     id: delegate
 
     // Roles from the ListModel in FullRepresentation
+    required property int index
     required property string appKey
     required property string appName
     required property real secs
@@ -14,6 +17,22 @@ PlasmaComponents3.ItemDelegate {
 
     width: ListView.view ? ListView.view.width : implicitWidth
     hoverEnabled: false
+    topPadding: Kirigami.Units.largeSpacing
+    bottomPadding: Kirigami.Units.largeSpacing
+
+    // The line between this row and the one above it
+    Rectangle {
+        visible: delegate.index > 0
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            leftMargin: delegate.leftPadding
+            rightMargin: delegate.rightPadding
+        }
+        height: 1
+        color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
+    }
 
     contentItem: RowLayout {
         spacing: Kirigami.Units.largeSpacing
@@ -35,12 +54,15 @@ PlasmaComponents3.ItemDelegate {
 
                 PlasmaComponents3.Label {
                     text: delegate.appName
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
                     elide: Text.ElideRight
                     Layout.fillWidth: true
                 }
 
                 DurationLabel {
                     seconds: delegate.secs
+                    font.bold: true
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
                 }
             }
 

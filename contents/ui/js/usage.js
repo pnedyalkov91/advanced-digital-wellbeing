@@ -1299,11 +1299,17 @@ function _weekSlots(start, end) {
 //   groups:  [{ id, secs, fraction, apps }] categories of the period, biggest first, at
 //            most MAX_GROUPS; smaller ones are merged into "other". fraction is
 //            of the total. The bars' parts use the same ids.
+//   series:  the same slots as lines, one value (seconds) per bar for each series:
+//            { categories: [{ id, values }]  the groups above, same order,
+//              apps:       [{ key, name, values }]  the MAX_APP_SERIES biggest apps,
+//              screen:     [{ id, values }] | null  "on" / "locked" / "off", null for
+//                          a day: the screen state is only kept per day, not per hour }
 //   todayIndex: the bar that holds the present moment, -1 when the period does not
 //   detail:  false when part of the period is only known as a month total (or a day
 //            has no hourly split), so the bars are incomplete
 // `yearBy` ("month" | "week") picks what the bars of period "year" are.
 var MAX_GROUPS = 5
+var MAX_APP_SERIES = 5
 
 function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
     var anchor = anchorKey ? anchorKey : todayKey
@@ -1354,6 +1360,8 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
     for (i = 0; i < slots.length; i++) {
         slots[i].secs = 0
         slots[i].map = {}
+        slots[i].apps = {}
+        slots[i].screen = { on: 0, locked: 0, off: 0 }
         slotOf[slots[i].id] = i
     }
     var slotIdFor = function (key) {
@@ -1384,6 +1392,8 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
         if (slot) {
             slot.secs += rec.total || 0
             _addParts(slot.map, rec, categories)
+            _addAppSecs(slot.apps, rec)
+            _addScreen(slot.screen, rec)
         }
     }
     if (unit === "hour") {
@@ -1395,6 +1405,7 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
                 if (_has(hourApps, hk)) {
                     var hid = categoryOf(categories, hk)
                     slots[i].map[hid] = (_has(slots[i].map, hid) ? slots[i].map[hid] : 0) + hourApps[hk]
+                    slots[i].apps[hk] = (_has(slots[i].apps, hk) ? slots[i].apps[hk] : 0) + hourApps[hk]
                     slots[i].secs += hourApps[hk]
                     hasHours = true
                 }
@@ -1503,6 +1514,39 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
         bars.push(bar)
     }
 
+    // The slots as lines: the groups, the biggest apps, the screen states
+    var series = { categories: [], apps: [], screen: null }
+    for (var sg = 0; sg < order.length; sg++) {
+        var catValues = []
+        for (i = 0; i < bars.length; i++) {
+            var partSecs = 0
+            for (q = 0; q < bars[i].parts.length; q++) {
+                if (bars[i].parts[q].id === order[sg]) {
+                    partSecs = bars[i].parts[q].secs
+                }
+            }
+            catValues.push(partSecs)
+        }
+        series.categories.push({ id: order[sg], values: catValues })
+    }
+    for (var sa = 0; sa < periodApps.length && sa < MAX_APP_SERIES; sa++) {
+        var appValues = []
+        for (i = 0; i < slots.length; i++) {
+            appValues.push(_has(slots[i].apps, periodApps[sa].key) ? slots[i].apps[periodApps[sa].key] : 0)
+        }
+        series.apps.push({ key: periodApps[sa].key, name: periodApps[sa].name, values: appValues })
+    }
+    if (unit !== "hour") {
+        series.screen = []
+        for (var sk = 0; sk < SCREEN_KINDS.length; sk++) {
+            var screenValues = []
+            for (i = 0; i < slots.length; i++) {
+                screenValues.push(slots[i].screen[SCREEN_KINDS[sk]])
+            }
+            series.screen.push({ id: SCREEN_KINDS[sk], values: screenValues })
+        }
+    }
+
     // The bar that holds the present moment
     var todayIndex = -1
     if (todayKey >= range.start && todayKey <= range.end) {
@@ -1554,8 +1598,21 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
         apps: periodApps,
         groups: groups,
         screen: screen,
+        series: series,
         todayIndex: todayIndex,
         detail: !coarse
+    }
+}
+
+// Adds the seconds per application of one record into `map` (key -> seconds).
+function _addAppSecs(map, record) {
+    if (!record || !record.apps) {
+        return
+    }
+    for (var appKey in record.apps) {
+        if (_has(record.apps, appKey)) {
+            map[appKey] = (_has(map, appKey) ? map[appKey] : 0) + (record.apps[appKey].secs || 0)
+        }
     }
 }
 

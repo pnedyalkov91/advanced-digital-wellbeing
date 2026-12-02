@@ -5,19 +5,24 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/layout.js" as Sections
 
-// A scrolling page made of sections that the user can rearrange (the pencil in the
-// popup's header turns editMode on). Used by the Dashboard and Reports tabs.
+// A scrolling page made of sections that the user can edit (the pencil in the
+// popup's header turns editMode on): move them, remove the ones they do not want,
+// add them back, and choose how a graph is drawn. Used by the Dashboard and Reports.
 //
 // The owner describes the sections and answers editDone():
-//   sectionDefs   [{ id, title, shown, content }] in any order: `title` is the name
-//                 listed in edit mode, `shown` is false while the section has
-//                 nothing to show (it is then hidden, except in edit mode), and
-//                 `content` is the Component the section is built from
+//   sectionDefs   [{ id, title, shown, content, graph? }] in any order: `title` is the
+//                 name listed in edit mode, `shown` is false while the section has
+//                 nothing to show (it is then hidden, except in edit mode),
+//                 `content` is the Component the section is built from, and `graph`
+//                 is true for a section that can be drawn as lines or as bars (its
+//                 content then has a `graphStyle` property, set by the frame)
 //   defaultOrder  the ids in their default order (see layout.js)
-//   configKey     the config entry the order is saved in; empty is the default order
+//   configKey     the config entry the layout is saved in; empty is the default layout
 //
-// `order` is the order on screen; it is moved as the user drags, and what is saved
-// is written when a move is finished.
+// `order` holds the sections that are on the page, in the order on screen; it is moved
+// as the user drags. The sections the user removed are in `hidden` (listed at the end
+// of the page in edit mode, to be added again). Everything is written to the config
+// when a change is finished (see layout.js for what is saved).
 Item {
     id: host
 
@@ -34,8 +39,15 @@ Item {
     }
 
     property bool ready: false
-    property string orderKey: ""
-    readonly property bool isDefaultOrder: orderKey === defaultOrder.join("|")
+    // The ids removed from the page, and how each graph section is drawn: { id: style }
+    property var hidden: []
+    property var styles: ({})
+    // What is saved for the layout on screen; empty when it is the default layout
+    property string layoutText: ""
+    readonly property bool isDefaultLayout: layoutText === ""
+
+    // The sections that were removed, as their definitions
+    readonly property var removedDefs: hidden.map(sid => defOf(sid)).filter(d => d !== null)
 
     function defOf(sid) {
         for (var i = 0; i < sectionDefs.length; i++) {
@@ -46,20 +58,24 @@ Item {
         return null;
     }
 
-    function savedOrder() {
+    function savedLayout() {
         var cfg = store ? store.config : null;
         return cfg && configKey !== "" && cfg[configKey] !== undefined ? cfg[configKey] : "";
     }
 
-    function loadOrder() {
-        var ids = Sections.mergeOrder(savedOrder(), defaultOrder);
+    function loadLayout() {
+        var saved = Sections.parse(savedLayout());
+        var gone = Sections.validHidden(saved.hidden, defaultOrder);
+        var ids = Sections.mergeOrder(saved.order, defaultOrder, gone);
         order.clear();
         for (var i = 0; i < ids.length; i++) {
             order.append({
                 sid: ids[i]
             });
         }
-        orderKey = ids.join("|");
+        hidden = gone;
+        styles = saved.styles;
+        layoutText = Sections.serialize(ids, defaultOrder, gone, saved.styles);
     }
 
     function currentOrder() {
@@ -70,29 +86,73 @@ Item {
         return ids;
     }
 
-    function saveOrder() {
-        var ids = currentOrder();
-        orderKey = ids.join("|");
+    function saveLayout() {
+        layoutText = Sections.serialize(currentOrder(), defaultOrder, hidden, styles);
         if (store && store.config && configKey !== "") {
-            store.config[configKey] = Sections.serialize(ids, defaultOrder);
+            store.config[configKey] = layoutText;
         }
     }
 
-    function resetOrder() {
+    function resetLayout() {
         dragFrame = null;
+        hidden = [];
+        styles = ({});
         order.clear();
         for (var i = 0; i < defaultOrder.length; i++) {
             order.append({
                 sid: defaultOrder[i]
             });
         }
-        saveOrder();
+        saveLayout();
     }
 
     function moveSection(from, to) {
         if (from !== to && to >= 0 && to < order.count) {
             order.move(from, to, 1);
         }
+    }
+
+    // Takes a section off the page; it can be added again from the list at the end
+    function removeSection(index) {
+        if (index < 0 || index >= order.count) {
+            return;
+        }
+        var sid = order.get(index).sid;
+        dragFrame = null;
+        order.remove(index);
+        hidden = hidden.concat([sid]);
+        saveLayout();
+    }
+
+    // Puts a removed section back, at the end of the page, and scrolls to it
+    function addSection(sid) {
+        if (hidden.indexOf(sid) < 0) {
+            return;
+        }
+        hidden = hidden.filter(h => h !== sid);
+        order.append({
+            sid: sid
+        });
+        saveLayout();
+        // Once the layout has made room for it
+        revealId = sid;
+        reveal.restart();
+    }
+
+    // How a graph section is drawn: "lines" (the default) or "bars"
+    function styleOf(sid) {
+        return styles[sid] === "bars" ? "bars" : "lines";
+    }
+
+    function setStyle(sid, style) {
+        var next = Object.assign({}, styles);
+        if (style === "bars") {
+            next[sid] = "bars";
+        } else {
+            delete next[sid];
+        }
+        styles = next;
+        saveLayout();
     }
 
     // ── Dragging by the handle ───────────────────────────────────
@@ -152,7 +212,7 @@ Item {
         if (dragFrame) {
             dragFrame.dragging = false;
             dragFrame = null;
-            saveOrder();
+            saveLayout();
         }
     }
 
@@ -160,6 +220,15 @@ Item {
         id: unlock
         interval: 60
         onTriggered: host.reorderLocked = false
+    }
+
+    // Scrolls to a section that was just added
+    property string revealId: ""
+
+    Timer {
+        id: reveal
+        interval: 80
+        onTriggered: host.scrollTo(host.revealId)
     }
 
     // Near the top or bottom edge while dragging: scroll
@@ -197,7 +266,7 @@ Item {
 
     onStoreChanged: {
         if (ready) {
-            loadOrder();
+            loadLayout();
         }
     }
     onEditModeChanged: {
@@ -207,7 +276,7 @@ Item {
     }
     Component.onCompleted: {
         ready = true;
-        loadOrder();
+        loadLayout();
     }
 
     // A Flickable with the native ScrollBar instead of a styled ScrollView: the
@@ -244,7 +313,7 @@ Item {
                 spacing: Kirigami.Units.smallSpacing
 
                 PlasmaComponents3.Label {
-                    text: i18n("Drag a section by its handle, or use the arrows.")
+                    text: i18n("Drag a section by its handle, or use the arrows. Remove what you don't need; removed sections are listed at the end, to add again.")
                     wrapMode: Text.WordWrap
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: 0.8
@@ -254,8 +323,8 @@ Item {
                 PlasmaComponents3.Button {
                     text: i18n("Reset")
                     icon.name: "edit-undo"
-                    enabled: !host.isDefaultOrder
-                    onClicked: host.resetOrder()
+                    enabled: !host.isDefaultLayout
+                    onClicked: host.resetLayout()
                 }
 
                 PlasmaComponents3.Button {
@@ -285,13 +354,75 @@ Item {
                     editMode: host.editMode
                     canMoveUp: index > 0
                     canMoveDown: index < order.count - 1
+                    supportsStyle: def ? def.graph === true : false
+                    graphStyle: host.styleOf(sid)
 
                     onMoveRequested: delta => {
                         host.moveSection(index, index + delta);
-                        host.saveOrder();
+                        host.saveLayout();
                     }
+                    onRemoveRequested: host.removeSection(index)
+                    onStyleRequested: style => host.setStyle(sid, style)
                     onDragMoved: (pointerY, grabY) => host.dragMoved(frame, index, pointerY, grabY)
                     onDragFinished: host.dragFinished()
+                }
+            }
+
+            // ── Removed sections, to add again (edit mode) ───────────
+            ColumnLayout {
+                visible: host.editMode
+                spacing: Kirigami.Units.smallSpacing
+                Layout.fillWidth: true
+
+                PlasmaComponents3.Label {
+                    text: i18n("Removed sections")
+                    font.bold: true
+                    Layout.topMargin: Kirigami.Units.smallSpacing
+                }
+
+                PlasmaComponents3.Label {
+                    visible: host.removedDefs.length === 0
+                    text: i18n("Every section is on this page.")
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.7
+                    Layout.fillWidth: true
+                }
+
+                Repeater {
+                    model: host.removedDefs
+
+                    delegate: Rectangle {
+                        id: removed
+
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        implicitHeight: removedRow.implicitHeight + Kirigami.Units.smallSpacing * 2
+                        radius: Kirigami.Units.smallSpacing
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.07)
+
+                        RowLayout {
+                            id: removedRow
+                            anchors {
+                                fill: parent
+                                leftMargin: Kirigami.Units.largeSpacing
+                                rightMargin: Kirigami.Units.smallSpacing
+                            }
+                            spacing: Kirigami.Units.smallSpacing
+
+                            PlasmaComponents3.Label {
+                                text: removed.modelData.title
+                                elide: Text.ElideRight
+                                Layout.fillWidth: true
+                            }
+
+                            PlasmaComponents3.Button {
+                                text: i18n("Add")
+                                icon.name: "list-add"
+                                onClicked: host.addSection(removed.modelData.id)
+                            }
+                        }
+                    }
                 }
             }
         }

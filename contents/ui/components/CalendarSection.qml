@@ -208,9 +208,9 @@ ColumnLayout {
     Component.onCompleted: refresh()
 
     // ── Title ────────────────────────────────────────────────────
-    PlasmaComponents3.Label {
-        text: i18n("Calendar")
-        font.bold: true
+    GroupHeader {
+        title: i18n("Calendar")
+        Layout.fillWidth: true
     }
 
     // ── Month ────────────────────────────────────────────────────

@@ -3,12 +3,15 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
-// One section of the Dashboard. Normally just its content; in edit mode it also
-// has a bar with a handle to drag it, arrows to move it a step, and its name, and
-// the content is shown dimmed and cannot be used.
+// One section of the Dashboard or Reports. Normally just its content; in edit mode it
+// also has a bar with a handle to drag it, arrows to move it a step, a button to
+// remove it, and its name (a graph also has a switch between lines and bars), and the
+// content is shown dimmed and cannot be used.
 //
 // The owner places the frame in a ColumnLayout, reorders them, and answers
 //   moveRequested(delta)           an arrow was pressed (-1 up, +1 down)
+//   removeRequested()              the remove button was pressed
+//   styleRequested(style)          "lines" or "bars" was picked (graphs only)
 //   dragMoved(pointerY, grabY)     the handle is dragged: pointer position in the
 //                                  frame's parent, and where in the frame it grabbed
 //   dragFinished()                 the handle was let go
@@ -24,6 +27,10 @@ ColumnLayout {
     property bool shown: true
     property bool canMoveUp: true
     property bool canMoveDown: true
+    // A graph can be drawn as lines or as bars. The chosen one is handed to the
+    // content's `graphStyle` property.
+    property bool supportsStyle: false
+    property string graphStyle: "lines"
 
     // Set by the owner while this frame is dragged: the top of the frame follows
     // the pointer (a visual offset only; the layout keeps its place until the
@@ -32,13 +39,21 @@ ColumnLayout {
     property real dragTop: 0
 
     signal moveRequested(int delta)
+    signal removeRequested
+    signal styleRequested(string style)
     signal dragMoved(real pointerY, real grabY)
     signal dragFinished()
 
     visible: shown || editMode
     spacing: Kirigami.Units.smallSpacing
-    z: dragging ? 10 : 0
+    // Above the sections after it while dragged, and while the pointer is over it:
+    // the badge of a graph can be taller than the graph
+    z: dragging ? 10 : (frameHover.hovered ? 5 : 0)
     opacity: dragging ? 0.92 : 1
+
+    HoverHandler {
+        id: frameHover
+    }
 
     transform: Translate {
         y: frame.dragging ? frame.dragTop - frame.y : 0
@@ -49,75 +64,123 @@ ColumnLayout {
         id: bar
         visible: frame.editMode
         Layout.fillWidth: true
-        implicitHeight: barRow.implicitHeight + Kirigami.Units.smallSpacing * 2
+        implicitHeight: barContent.implicitHeight + Kirigami.Units.smallSpacing * 2
         radius: Kirigami.Units.smallSpacing
         color: frame.dragging ? Qt.alpha(Kirigami.Theme.highlightColor, 0.35)
                               : Qt.alpha(Kirigami.Theme.highlightColor, 0.18)
         border.width: 1
         border.color: Qt.alpha(Kirigami.Theme.highlightColor, 0.6)
 
-        RowLayout {
-            id: barRow
+        ColumnLayout {
+            id: barContent
             anchors {
                 fill: parent
                 leftMargin: Kirigami.Units.smallSpacing
                 rightMargin: Kirigami.Units.smallSpacing
             }
-            spacing: Kirigami.Units.smallSpacing
+            spacing: 0
 
-            // The handle: drag it up or down
-            Kirigami.Icon {
-                source: "handle-sort"
-                fallback: "transform-move"
-                Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
-                Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+            RowLayout {
+                id: barRow
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
 
-                MouseArea {
-                    id: grab
-                    anchors.fill: parent
-                    anchors.margins: -Kirigami.Units.smallSpacing
-                    cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                    preventStealing: true
+                // The handle: drag it up or down
+                Kirigami.Icon {
+                    source: "handle-sort"
+                    fallback: "transform-move"
+                    Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                    Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
 
-                    property real grabY: 0
+                    MouseArea {
+                        id: grab
+                        anchors.fill: parent
+                        anchors.margins: -Kirigami.Units.smallSpacing
+                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                        preventStealing: true
 
-                    onPressed: mouse => {
-                        grabY = mapToItem(frame, mouse.x, mouse.y).y
-                        frame.dragMoved(mapToItem(frame.parent, mouse.x, mouse.y).y, grabY)
-                    }
-                    onPositionChanged: mouse => {
-                        if (pressed) {
+                        property real grabY: 0
+
+                        onPressed: mouse => {
+                            grabY = mapToItem(frame, mouse.x, mouse.y).y
                             frame.dragMoved(mapToItem(frame.parent, mouse.x, mouse.y).y, grabY)
                         }
+                        onPositionChanged: mouse => {
+                            if (pressed) {
+                                frame.dragMoved(mapToItem(frame.parent, mouse.x, mouse.y).y, grabY)
+                            }
+                        }
+                        onReleased: frame.dragFinished()
+                        onCanceled: frame.dragFinished()
                     }
-                    onReleased: frame.dragFinished()
-                    onCanceled: frame.dragFinished()
+                }
+
+                PlasmaComponents3.Label {
+                    text: frame.title
+                    font.bold: true
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+
+                PlasmaComponents3.ToolButton {
+                    icon.name: "go-up"
+                    enabled: frame.canMoveUp
+                    onClicked: frame.moveRequested(-1)
+                    PlasmaComponents3.ToolTip.text: i18n("Move up")
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+
+                PlasmaComponents3.ToolButton {
+                    icon.name: "go-down"
+                    enabled: frame.canMoveDown
+                    onClicked: frame.moveRequested(1)
+                    PlasmaComponents3.ToolTip.text: i18n("Move down")
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                }
+
+                PlasmaComponents3.ToolButton {
+                    icon.name: "list-remove"
+                    onClicked: frame.removeRequested()
+                    PlasmaComponents3.ToolTip.text: i18n("Remove from this page")
+                    PlasmaComponents3.ToolTip.visible: hovered
+                    PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
                 }
             }
 
-            PlasmaComponents3.Label {
-                text: frame.title
-                font.bold: true
-                elide: Text.ElideRight
+            // A graph: lines or bars
+            RowLayout {
+                visible: frame.supportsStyle
                 Layout.fillWidth: true
-            }
+                Layout.bottomMargin: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.largeSpacing
 
-            PlasmaComponents3.ToolButton {
-                icon.name: "go-up"
-                enabled: frame.canMoveUp
-                onClicked: frame.moveRequested(-1)
-                PlasmaComponents3.ToolTip.text: i18n("Move up")
-                PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
-            }
+                PlasmaComponents3.Label {
+                    text: i18n("Drawn as")
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.8
+                    Layout.leftMargin: Kirigami.Units.smallSpacing
+                }
 
-            PlasmaComponents3.ToolButton {
-                icon.name: "go-down"
-                enabled: frame.canMoveDown
-                onClicked: frame.moveRequested(1)
-                PlasmaComponents3.ToolTip.text: i18n("Move down")
-                PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                PillTabBar {
+                    model: [
+                        {
+                            label: i18n("Lines")
+                        },
+                        {
+                            label: i18n("Bars")
+                        }
+                    ]
+                    currentIndex: frame.graphStyle === "bars" ? 1 : 0
+                    onTabSelected: index => frame.styleRequested(index === 1 ? "bars" : "lines")
+                    Layout.preferredWidth: Kirigami.Units.gridUnit * 9
+                    Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                }
             }
         }
     }
@@ -141,5 +204,14 @@ ColumnLayout {
         // The loaded item sizes itself by its own implicit size; a section that
         // hides itself (see its own visible) takes no room.
         Layout.preferredHeight: item && item.visible ? item.implicitHeight : 0
+    }
+
+    // How the graph is drawn, handed to the content
+    Binding {
+        target: loader.item
+        property: "graphStyle"
+        value: frame.graphStyle
+        when: frame.supportsStyle && loader.item !== null
+        restoreMode: Binding.RestoreNone
     }
 }

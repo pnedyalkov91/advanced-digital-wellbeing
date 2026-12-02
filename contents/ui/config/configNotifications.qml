@@ -44,13 +44,13 @@ KCM.SimpleKCM {
 
     // Everything on this page back to how it was when the widget was installed
     function resetAll() {
-        cfg_notificationsEnabled = cfg_notificationsEnabledDefault
-        cfg_notifyTimerWarn = cfg_notifyTimerWarnDefault
-        cfg_notifyTimerOver = cfg_notifyTimerOverDefault
-        cfg_notifyGoalWarn = cfg_notifyGoalWarnDefault
-        cfg_notifyGoalOver = cfg_notifyGoalOverDefault
-        cfg_timerWarnMinutes = cfg_timerWarnMinutesDefault
-        cfg_notificationTexts = cfg_notificationTextsDefault
+        cfg_notificationsEnabled = cfg_notificationsEnabledDefault;
+        cfg_notifyTimerWarn = cfg_notifyTimerWarnDefault;
+        cfg_notifyTimerOver = cfg_notifyTimerOverDefault;
+        cfg_notifyGoalWarn = cfg_notifyGoalWarnDefault;
+        cfg_notifyGoalOver = cfg_notifyGoalOverDefault;
+        cfg_timerWarnMinutes = cfg_timerWarnMinutesDefault;
+        cfg_notificationTexts = cfg_notificationTextsDefault;
     }
 
     ConfigGrid {

@@ -17,7 +17,7 @@ ConfigGrid {
         id: iconDialog
         onIconNameChanged: iconName => {
             if (iconName !== "") {
-                tab.configRoot.cfg_panelIcon = iconName
+                tab.configRoot.cfg_panelIcon = iconName;
             }
         }
     }

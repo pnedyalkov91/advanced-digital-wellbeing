@@ -6,10 +6,12 @@ import "js/usage.js" as Usage
 import "js/layout.js" as Sections
 import "components"
 
-// "Dashboard" tab: today's screen time with its donut chart, the goal and timers,
-// today's top categories, a few top apps and a calendar. Full history is in Reports.
+// "Dashboard" tab: today's screen time, the screen state, the goal and timers, groups
+// for today's categories and top applications (each with a donut chart, a list and a
+// graph by hour) and a calendar. Full history is in Reports.
 //
-// The sections can be rearranged (see ReorderableSections).
+// The sections can be rearranged, removed and added again, and a graph can be drawn
+// as lines or as bars (see ReorderableSections).
 // Emits showReports() when the user asks for the full list, and showDay(key) for a
 // day picked in the calendar.
 Item {
@@ -17,7 +19,7 @@ Item {
 
     // Injected from FullRepresentation
     property var store: null
-    // True while the sections are being rearranged (the pencil in the header)
+    // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
 
     signal showReports
@@ -40,7 +42,8 @@ Item {
             off: 0,
             tracked: 0
         })
-    property var hourBars: []
+    // The whole report, for the graphs
+    property var todayReport: null
     property var topApps: []
     // How many applications the "Top applications" section lists (a setting)
     readonly property int topAppsCount: store && store.config && store.config.topAppsCount > 0 ? store.config.topAppsCount : 3
@@ -55,7 +58,7 @@ Item {
         todayApps = today.apps;
         groups = today.groups;
         screen = today.screen;
-        hourBars = today.bars;
+        todayReport = today;
         topApps = today.apps.slice(0, view.topAppsCount);
     }
 
@@ -79,12 +82,18 @@ Item {
         id: fmtDuration
     }
 
+    // The hour under the pointer in any of the graphs, so that those on the page show
+    // the same one
+    property int graphHover: -1
+
     // ── The sections ─────────────────────────────────────────────
+    // Screen, Categories and Applications are groups: a heading with a line, a donut
+    // chart, the list and a graph by hour (the screen state is not kept per hour, so
+    // Screen has no graph)
     Component {
         id: heroSection
 
         HeroSection {
-            apps: view.todayApps
             totalSecs: view.todaySecs
             title: i18n("Screen time today")
             compareText: view.yesterdaySecs >= 1 ? i18n("Yesterday: %1", fmtDuration.text(view.yesterdaySecs)) : ""
@@ -94,9 +103,9 @@ Item {
     Component {
         id: screenSection
 
-        ScreenStats {
-            screen: view.screen
+        ScreenGroup {
             title: i18n("Screen today")
+            screen: view.screen
         }
     }
 
@@ -119,74 +128,25 @@ Item {
     Component {
         id: categoriesSection
 
-        CategoryCards {
-            groups: view.groups
+        CategoriesGroup {
+            title: i18n("Categories")
+            report: view.todayReport
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
         }
     }
 
     Component {
-        id: hoursSection
+        id: appsSection
 
-        ColumnLayout {
-            spacing: Kirigami.Units.smallSpacing
-
-            PlasmaComponents3.Label {
-                text: i18n("Today by hour")
-                font.bold: true
-            }
-
-            UsageBarChart {
-                bars: view.hourBars
-                unit: "hour"
-                highlightIndex: new Date().getHours()
-                Layout.fillWidth: true
-                Layout.preferredHeight: Kirigami.Units.gridUnit * 6
-            }
-        }
-    }
-
-    Component {
-        id: topSection
-
-        ColumnLayout {
-            spacing: 0
-
-            RowLayout {
-                visible: view.topApps.length > 0
-                Layout.fillWidth: true
-
-                PlasmaComponents3.Label {
-                    text: i18n("Top applications")
-                    font.bold: true
-                    Layout.fillWidth: true
-                }
-
-                PlasmaComponents3.ToolButton {
-                    text: i18n("See all")
-                    onClicked: view.showReports()
-                }
-            }
-
-            Repeater {
-                model: view.topApps
-
-                delegate: AppUsageDelegate {
-                    required property var modelData
-
-                    Layout.fillWidth: true
-                    appKey: modelData.key
-                    appName: modelData.name
-                    secs: modelData.secs
-                    fraction: modelData.fraction
-                }
-            }
-
-            PlasmaComponents3.Label {
-                visible: view.topApps.length === 0
-                text: i18n("No usage recorded yet")
-                opacity: 0.75
-                Layout.alignment: Qt.AlignHCenter
-            }
+        AppsGroup {
+            title: i18n("Top applications")
+            report: view.todayReport
+            rows: view.topApps
+            showSeeAll: true
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
+            onSeeAll: view.showReports()
         }
     }
 
@@ -212,7 +172,7 @@ Item {
         sectionDefs: [
             {
                 id: "hero",
-                title: i18n("Total and donut chart"),
+                title: i18n("Total"),
                 shown: !view.store || !view.store.config || view.store.config.showHero,
                 content: heroSection
             },
@@ -236,21 +196,17 @@ Item {
             },
             {
                 id: "categories",
-                title: i18n("Today by category"),
+                title: i18n("Categories"),
                 shown: view.groups.length > 0,
+                graph: true,
                 content: categoriesSection
             },
             {
-                id: "hours",
-                title: i18n("Today by hour"),
-                shown: view.groups.length > 0,
-                content: hoursSection
-            },
-            {
-                id: "top",
+                id: "apps",
                 title: i18n("Top applications"),
                 shown: true,
-                content: topSection
+                graph: true,
+                content: appsSection
             },
             {
                 id: "calendar",
