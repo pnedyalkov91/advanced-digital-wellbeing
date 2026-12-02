@@ -4,9 +4,11 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
 
-// A donut chart with its legend, for one group of the Dashboard or Reports: the donut
-// on the left, and on the right what each slice is and its share. Pointing at a slice
-// (or at its row) shows its share and name in the hole.
+// A donut chart with its details, for one group of the Dashboard or Reports, in three
+// columns: on the left the most used item (name and time; the slice under the pointer
+// while there is one), the donut in the middle, and on the right what each slice is
+// and its share. Pointing at a slice (or at its row) shows its share and name in the
+// hole.
 //
 //   mode:   "apps"       the slices are applications; give `apps` (as Usage.report()
 //                        returns them, biggest first)
@@ -25,7 +27,7 @@ Item {
     readonly property bool byCategory: mode === "categories"
     readonly property int itemCount: byCategory ? groups.length : apps.length
     readonly property color otherColor: Qt.alpha(Kirigami.Theme.textColor, 0.35)
-    readonly property real donutSize: Math.round(Kirigami.Units.gridUnit * 6.2)
+    readonly property real donutSize: Math.round(Kirigami.Units.gridUnit * 9.5)
 
     CategoryNames {
         id: names
@@ -49,6 +51,9 @@ Item {
 
     readonly property var slices: byCategory ? categorySlices() : Usage.donutSlices(apps, otherColor)
 
+    // The slice described on the left: the one under the pointer, else the biggest
+    readonly property var focusSlice: slices.length > 0 ? slices[activeIndex >= 0 && activeIndex < slices.length ? activeIndex : 0] : null
+
     function percentText(fraction) {
         return fraction < 0.01 ? "<1%" : Math.round(fraction * 100) + "%";
     }
@@ -67,9 +72,50 @@ Item {
 
     RowLayout {
         anchors.fill: parent
-        spacing: Kirigami.Units.gridUnit
+        spacing: Kirigami.Units.largeSpacing
 
-        // The donut, with its centre text
+        // ── Left: the most used one (or the one pointed at) ───────
+        ColumnLayout {
+            visible: donut.focusSlice !== null
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignVCenter
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents3.Label {
+                text: donut.activeIndex < 0 ? i18n("Most used") : (donut.byCategory ? i18n("Category") : i18n("Application"))
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+            }
+
+            RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+                Layout.fillWidth: true
+
+                Rectangle {
+                    Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.6)
+                    Layout.preferredHeight: Layout.preferredWidth
+                    Layout.alignment: Qt.AlignVCenter
+                    radius: width / 2
+                    color: donut.focusSlice ? donut.focusSlice.color : "transparent"
+                }
+
+                PlasmaComponents3.Label {
+                    text: donut.focusSlice ? donut.sliceName(donut.focusSlice) : ""
+                    font.bold: true
+                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.25)
+                    elide: Text.ElideRight
+                    Layout.fillWidth: true
+                }
+            }
+
+            DurationLabel {
+                seconds: donut.focusSlice ? donut.focusSlice.secs : 0
+                font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.15
+            }
+        }
+
+        // ── Middle: the donut, with its centre text ───────────────
         Item {
             Layout.preferredWidth: donut.donutSize
             Layout.preferredHeight: donut.donutSize
@@ -92,14 +138,13 @@ Item {
                     readonly property bool hasActive: donut.activeIndex >= 0 && donut.activeIndex < donut.slices.length
                     text: hasActive ? donut.percentText(donut.slices[donut.activeIndex].fraction) : String(donut.itemCount)
                     font.bold: true
-                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.6)
+                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.8)
                     Layout.alignment: Qt.AlignHCenter
                 }
 
                 PlasmaComponents3.Label {
                     readonly property bool hasActive: donut.activeIndex >= 0 && donut.activeIndex < donut.slices.length
                     text: hasActive ? donut.sliceName(donut.slices[donut.activeIndex]) : (donut.byCategory ? i18np("category", "categories", donut.itemCount) : i18np("app", "apps", donut.itemCount))
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: 0.75
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
@@ -108,9 +153,10 @@ Item {
             }
         }
 
-        // The legend: what each slice is, its time and its share
+        // ── Right: what each slice is, and its share ──────────────
         ColumnLayout {
             Layout.fillWidth: true
+            Layout.preferredWidth: 1
             Layout.alignment: Qt.AlignVCenter
             spacing: Kirigami.Units.smallSpacing
 
@@ -158,7 +204,7 @@ Item {
 
                     PlasmaComponents3.Label {
                         text: donut.percentText(row.modelData.fraction)
-                        opacity: 0.75
+                        font.bold: true
                     }
 
                     HoverHandler {

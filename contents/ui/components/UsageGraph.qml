@@ -59,6 +59,8 @@ Item {
     property bool drillable: false
     property bool barMode: false
     property bool showAverage: true
+    // Said before the entries of the legend ("Legend: Firefox, ..."); empty for none
+    property string legendLabel: i18n("Legend:")
     // The labels under the plot; a stack shows them under its last graph only
     property bool showLabels: true
     property real plotHeight: Math.round(Kirigami.Units.gridUnit * 7.5)
@@ -70,12 +72,13 @@ Item {
     readonly property bool hasStrip: stripValues !== null && stripValues !== undefined
 
     // ── Layout ──────────────────────────────────────────────────
-    // Width of the left gutter with the value labels; the same in every graph, so that
-    // stacked graphs line up
-    readonly property real gutter: Math.round(Kirigami.Units.gridUnit * 2.6)
+    // Width left of the plot. None: the value labels are drawn inside the plot, so the
+    // plot uses the full width.
+    readonly property real gutter: 0
     readonly property real plotWidth: Math.max(1, width - gutter)
     readonly property real step: count > 0 ? plotWidth / count : plotWidth
-    readonly property real legendHeight: legend.height + Kirigami.Units.smallSpacing
+    // Room between the legend and the plot (the top value label sits in it)
+    readonly property real legendHeight: legend.height + Math.round(Kirigami.Units.gridUnit * 1.2)
     readonly property real plotTop: legendHeight
     readonly property real stripGap: Kirigami.Units.largeSpacing
     readonly property real stripHeight: hasStrip ? Math.round(Kirigami.Units.gridUnit * 1.8) : 0
@@ -315,6 +318,13 @@ Item {
             font.bold: true
         }
 
+        PlasmaComponents3.Label {
+            visible: graph.legendLabel !== ""
+            text: graph.legendLabel
+            font.pointSize: graph.labelFont.pointSize
+            opacity: 0.6
+        }
+
         Repeater {
             model: graph.series
 
@@ -361,12 +371,14 @@ Item {
                 color: Qt.alpha(Kirigami.Theme.textColor, 0.14)
             }
 
+            // Inside the plot, at the left end of its line, so the plot can use the full
+            // width
             PlasmaComponents3.Label {
-                x: graph.gutter - width - Kirigami.Units.smallSpacing
-                y: tick.lineY - height / 2
+                x: graph.gutter + Kirigami.Units.smallSpacing
+                y: tick.lineY - height
                 text: graph.axisText(tick.modelData)
                 font.pointSize: graph.labelFont.pointSize
-                opacity: 0.7
+                opacity: 0.6
             }
         }
     }
@@ -533,7 +545,7 @@ Item {
     // ── Strip of bars (the total of each slot) ──────────────────
     PlasmaComponents3.Label {
         visible: graph.hasStrip && graph.stripLabel !== ""
-        x: graph.gutter - width - Kirigami.Units.smallSpacing
+        x: graph.gutter + Kirigami.Units.smallSpacing
         y: graph.stripTop + (graph.stripHeight - height) / 2
         text: graph.stripLabel
         font.pointSize: graph.labelFont.pointSize
