@@ -23,6 +23,8 @@ ColumnLayout {
     id: section
 
     property var store: null
+    // The AppIconCatalog of the store (the icons of the applications the timers limit)
+    readonly property var icons: store && store.appIcons ? store.appIcons : null
     // False on the settings page: show each timer's limit and schedule, not its progress
     property bool showProgress: true
 
@@ -236,7 +238,17 @@ ColumnLayout {
             section.refresh();
         }
     }
-    Component.onCompleted: refresh()
+    function loadIcons() {
+        if (icons) {
+            icons.load();
+        }
+    }
+    onIconsChanged: loadIcons()
+
+    Component.onCompleted: {
+        loadIcons();
+        refresh();
+    }
 
     // A schedule opens and closes with the clock, not with new usage
     Timer {
@@ -322,7 +334,7 @@ ColumnLayout {
                 spacing: Kirigami.Units.largeSpacing
 
                 Kirigami.Icon {
-                    source: card.timer.kind === "category" ? Usage.CATEGORY_ICONS[card.timer.target] || "applications-other" : card.timer.target
+                    source: card.timer.kind === "category" ? Usage.CATEGORY_ICONS[card.timer.target] || "applications-other" : (section.icons ? section.icons.iconFor(card.timer.target) : card.timer.target)
                     fallback: "application-x-executable"
                     Layout.preferredWidth: Kirigami.Units.iconSizes.medium
                     Layout.preferredHeight: Kirigami.Units.iconSizes.medium

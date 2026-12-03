@@ -243,6 +243,7 @@ Item {
             title: i18n("Most used applications")
             report: view.report
             rows: view.report.apps
+            icons: view.store ? view.store.appIcons : null
             showGraph: view.showChart
             drillable: !view.isDay
             hoverIndex: view.graphHover

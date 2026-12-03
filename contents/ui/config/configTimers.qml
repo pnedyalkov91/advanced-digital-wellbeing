@@ -31,11 +31,16 @@ KCM.SimpleKCM {
     property string cfg_screenGoalScheduleDefault: ""
     property string cfg_knownAppsDefault: "[]"
 
+    AppIconCatalog {
+        id: pageIcons
+    }
+
     // Looks like the widget's UsageStore to the two sections, but is backed by
     // the cfg_ values above. There is no usage here, so nothing shows progress.
     QtObject {
         id: adapter
 
+        readonly property var appIcons: pageIcons
         readonly property var records: ({})
         readonly property var months: ({})
         readonly property var categories: ({})

@@ -22,6 +22,8 @@ ColumnLayout {
     property var report: null
     property var rows: []
     property int pageSize: 5
+    // The AppIconCatalog (store.appIcons) that knows the icons of the applications
+    property var icons: null
     // How many rows are shown now
     property int shownRows: pageSize
     onPageSizeChanged: shownRows = pageSize
@@ -38,6 +40,14 @@ ColumnLayout {
     readonly property bool hasApps: report !== null && report.apps !== undefined && report.apps.length > 0
 
     spacing: Kirigami.Units.largeSpacing
+
+    function loadIcons() {
+        if (icons) {
+            icons.load();
+        }
+    }
+    onIconsChanged: loadIcons()
+    Component.onCompleted: loadIcons()
 
     GroupHeader {
         title: group.title
@@ -61,6 +71,7 @@ ColumnLayout {
     AppUsageRows {
         visible: group.hasApps
         apps: group.rows.slice(0, group.shownRows)
+        icons: group.icons
         Layout.fillWidth: true
     }
 

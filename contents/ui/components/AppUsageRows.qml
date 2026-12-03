@@ -9,6 +9,8 @@ ColumnLayout {
     id: rows
 
     property var apps: []
+    // The AppIconCatalog that knows the icons of the applications (null: use the ids)
+    property var icons: null
 
     spacing: 0
 
@@ -55,6 +57,7 @@ ColumnLayout {
         model: appModel
 
         delegate: AppUsageDelegate {
+            icons: rows.icons
             Layout.fillWidth: true
         }
     }

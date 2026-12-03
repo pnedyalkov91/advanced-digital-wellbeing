@@ -52,6 +52,12 @@ Item {
     // Bumped (throttled) whenever the records changed, so views know to refresh.
     property int revision: 0
 
+    // The icons of the applications (AppIconCatalog), read when a list asks for them
+    readonly property alias appIcons: appIconCatalog
+    AppIconCatalog {
+        id: appIconCatalog
+    }
+
     // True while this store is writing timers or the goal to the config. Each
     // key it writes emits a change signal at once, and the config then holds a
     // half-written state (the new goal secs with the old schedule, say); the

@@ -14,6 +14,8 @@ PlasmaComponents3.ItemDelegate {
     required property string appName
     required property real secs
     required property real fraction
+    // The AppIconCatalog that knows the icons of the applications (null: use the id)
+    property var icons: null
 
     width: ListView.view ? ListView.view.width : implicitWidth
     hoverEnabled: false
@@ -38,8 +40,9 @@ PlasmaComponents3.ItemDelegate {
         spacing: Kirigami.Units.largeSpacing
 
         Kirigami.Icon {
-            // The normalized desktop-file id doubles as the icon name for most apps.
-            source: delegate.appKey
+            // The icon of the application's launcher; the normalized desktop-file id
+            // doubles as the icon name only for some apps (and for some themes).
+            source: delegate.icons ? delegate.icons.iconFor(delegate.appKey) : delegate.appKey
             fallback: "application-x-executable"
             Layout.preferredWidth: Kirigami.Units.iconSizes.medium
             Layout.preferredHeight: Kirigami.Units.iconSizes.medium

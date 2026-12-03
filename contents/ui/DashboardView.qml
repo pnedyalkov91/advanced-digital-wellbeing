@@ -126,6 +126,7 @@ Item {
             report: view.todayReport
             rows: view.topApps
             pageSize: view.topAppsCount
+            icons: view.store ? view.store.appIcons : null
             showSeeAll: true
             hoverIndex: view.graphHover
             onPointerMoved: index => view.graphHover = index
