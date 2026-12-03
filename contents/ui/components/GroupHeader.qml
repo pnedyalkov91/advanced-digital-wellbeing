@@ -12,23 +12,28 @@ RowLayout {
     property string title: ""
     default property alias trailing: trailingRow.data
 
-    spacing: Kirigami.Units.largeSpacing
+    // The gaps are margins, so that nothing is left over when there is no button.
+    // (The row of buttons must not hide itself while it has no visible button: a
+    // child of a hidden item is hidden too, so a button that shows up later, such as
+    // "Add timer" after the editor was closed, would never be seen again.)
+    spacing: 0
 
     PlasmaComponents3.Label {
         text: header.title
         font.bold: true
+        Layout.rightMargin: Kirigami.Units.largeSpacing
     }
 
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 1
         Layout.alignment: Qt.AlignVCenter
+        Layout.rightMargin: trailingRow.implicitWidth > 0 ? Kirigami.Units.largeSpacing : 0
         color: Qt.alpha(Kirigami.Theme.textColor, 0.15)
     }
 
     RowLayout {
         id: trailingRow
-        visible: visibleChildren.length > 0
         spacing: Kirigami.Units.smallSpacing
     }
 }
