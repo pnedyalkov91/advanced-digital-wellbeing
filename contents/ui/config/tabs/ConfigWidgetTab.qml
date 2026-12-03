@@ -39,7 +39,7 @@ ConfigGrid {
     }
 
     FormRow {
-        label: i18n("Applications on the Dashboard:")
+        label: i18n("Applications first shown:")
 
         PlasmaComponents3.SpinBox {
             from: 1

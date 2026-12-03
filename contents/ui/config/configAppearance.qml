@@ -21,7 +21,7 @@ KCM.SimpleKCM {
     property string cfg_panelIcon: "preferences-system-time"
     // Widget
     property string cfg_defaultTab: "dashboard"
-    property int cfg_topAppsCount: 3
+    property int cfg_topAppsCount: 5
     property int cfg_popupWidth: 30
     property int cfg_popupHeight: 35
     // Tooltip
@@ -38,7 +38,7 @@ KCM.SimpleKCM {
     property bool cfg_showTotalInCompactDefault: true
     property string cfg_panelIconDefault: "preferences-system-time"
     property string cfg_defaultTabDefault: "dashboard"
-    property int cfg_topAppsCountDefault: 3
+    property int cfg_topAppsCountDefault: 5
     property int cfg_popupWidthDefault: 30
     property int cfg_popupHeightDefault: 35
     property bool cfg_tooltipEnabledDefault: true

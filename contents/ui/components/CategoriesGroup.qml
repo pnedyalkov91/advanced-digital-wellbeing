@@ -40,7 +40,7 @@ ColumnLayout {
     }
 
     CategoryCards {
-        groups: group.groups
+        groups: group.report && group.report.categoryList ? group.report.categoryList : group.groups
         Layout.fillWidth: true
     }
 

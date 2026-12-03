@@ -1297,6 +1297,8 @@ function _weekSlots(start, end) {
 //            ("year"); 0 for a day. averageUnit says which: "day" | "month" | "none"
 //   apps:    the applications of the period, biggest first (see _finishApps)
 //   screen:  { on, locked, off, tracked } seconds
+//   categoryList: [{ id, secs, fraction, apps }] every category of the period, biggest
+//            first and "other" last (groups merges the smaller ones)
 //   groups:  [{ id, secs, fraction, apps }] categories of the period, biggest first, at
 //            most MAX_GROUPS; smaller ones are merged into "other". fraction is
 //            of the total. The bars' parts use the same ids.
@@ -1480,6 +1482,30 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy, m
         })
     }
 
+    // Every category of the period, biggest first, for the list under the donut chart
+    // (which can show more than the groups of the charts): "other" goes last.
+    var categoryList = []
+    var listIds = ranked.slice()
+    if (_has(sums, "other") && sums.other >= 1) {
+        listIds.push("other")
+    }
+    var appsOfCategory = {}
+    for (var li = 0; li < periodApps.length; li++) {
+        var lc = categoryOf(categories, periodApps[li].key)
+        if (!_has(appsOfCategory, lc)) {
+            appsOfCategory[lc] = []
+        }
+        appsOfCategory[lc].push({ key: periodApps[li].key, name: periodApps[li].name, secs: periodApps[li].secs })
+    }
+    for (var lg = 0; lg < listIds.length; lg++) {
+        categoryList.push({
+            id: listIds[lg],
+            secs: sums[listIds[lg]],
+            fraction: appTime > 0 ? sums[listIds[lg]] / appTime : 0,
+            apps: _has(appsOfCategory, listIds[lg]) ? appsOfCategory[listIds[lg]] : []
+        })
+    }
+
     // The bars, each split by group
     var bars = []
     for (i = 0; i < slots.length; i++) {
@@ -1600,6 +1626,7 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy, m
         averageUnit: averageUnit,
         apps: periodApps,
         groups: groups,
+        categoryList: categoryList,
         screen: screen,
         series: series,
         todayIndex: todayIndex,

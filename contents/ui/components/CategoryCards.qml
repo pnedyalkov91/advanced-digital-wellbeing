@@ -3,23 +3,28 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
-// The most used app categories: one card with up to five rows, each with the
-// category's colour, its name, the applications that make it up (as many as fit)
-// and the time spent. "Other" is left out while there is anything better to show.
-//   groups: [{ id, secs, apps: [{ name }] }] as returned by Usage.report(), biggest first
+// The most used app categories: one card with the first five rows (a "Load more"
+// button adds five at a time), each with the category's colour, its name, the
+// applications that make it up (as many as fit) and the time spent. "Other" is left
+// out while there is anything better to show.
+//   groups: [{ id, secs, apps: [{ name }] }] biggest first, as in report.categoryList
 Rectangle {
     id: card
 
     property var groups: []
-    property int maxRows: 5
+    property int pageSize: 5
+    // How many rows are shown now
+    property int shownRows: pageSize
+    onPageSizeChanged: shownRows = pageSize
     // A heading inside the card; empty (the default) for none, when the card sits under
     // a group header
     property string title: ""
 
-    readonly property var topGroups: {
+    readonly property var allGroups: {
         var named = groups.filter(g => g.id !== "other")
-        return (named.length > 0 ? named : groups).slice(0, maxRows)
+        return named.length > 0 ? named : groups
     }
+    readonly property var topGroups: allGroups.slice(0, shownRows)
 
     // The applications of a group, as the text under its name
     function appsText(group) {
@@ -115,6 +120,14 @@ Rectangle {
                     }
                 }
             }
+        }
+
+        ShowMoreButton {
+            total: card.allGroups.length
+            shown: card.shownRows
+            pageSize: card.pageSize
+            onLoadMore: card.shownRows += card.pageSize
+            onShowLess: card.shownRows = card.pageSize
         }
     }
 }

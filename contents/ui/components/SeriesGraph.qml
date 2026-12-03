@@ -11,7 +11,7 @@ import org.kde.kirigami as Kirigami
 //                the user chose in edit mode
 //   hoverIndex / pointerMoved(index): the slot under the pointer, shared by the owner
 //                with the other graphs of the page so they show the same slot
-//   drillable / barActivated(key): a double click opens a slot
+//   drillable / barActivated(key): a click opens a slot
 UsageGraph {
     id: graph
 

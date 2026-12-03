@@ -44,7 +44,7 @@ Item {
     property var todayReport: null
     property var topApps: []
     // How many applications the "Top applications" section lists (a setting)
-    readonly property int topAppsCount: store && store.config && store.config.topAppsCount > 0 ? store.config.topAppsCount : 3
+    readonly property int topAppsCount: store && store.config && store.config.topAppsCount > 0 ? store.config.topAppsCount : 5
 
     function refresh() {
         if (!store) {
@@ -55,7 +55,7 @@ Item {
         groups = today.groups;
         screen = today.screen;
         todayReport = today;
-        topApps = today.apps.slice(0, view.topAppsCount);
+        topApps = today.apps;
     }
 
     Connections {
@@ -125,6 +125,7 @@ Item {
             title: i18n("Top applications")
             report: view.todayReport
             rows: view.topApps
+            pageSize: view.topAppsCount
             showSeeAll: true
             hoverIndex: view.graphHover
             onPointerMoved: index => view.graphHover = index

@@ -16,7 +16,7 @@ import "components"
 //
 // A period is a whole calendar unit around one day (the anchor): a day shows its 24
 // hours, a week its 7 days (Monday to Sunday), a month its days or its weeks, a year its 12 months
-// or its weeks. The arrows step to the previous or next one. Double-clicking a bar
+// or its weeks. The arrows step to the previous or next one. Clicking a bar
 // opens it as the next smaller period: year -> month -> week -> day -> hours. The
 // tabs go the other way: the same day, in a larger period.
 //
@@ -207,7 +207,7 @@ Item {
     // ── The sections ─────────────────────────────────────────────
     // Screen, Categories and Applications are groups: a heading with a line, a donut
     // chart, the list and a graph over the period. The graphs share the slots and the
-    // pointer. Double-click opens a slot.
+    // pointer. A click opens a slot.
     Component {
         id: screenSection
 

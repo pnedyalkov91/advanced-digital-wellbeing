@@ -42,8 +42,8 @@
             <default>dashboard</default>
         </entry>
         <entry name="topAppsCount" type="Int">
-            <label>How many applications the Dashboard lists</label>
-            <default>3</default>
+            <label>How many applications the Dashboard lists before "Load more"</label>
+            <default>5</default>
             <min>1</min>
             <max>10</max>
         </entry>

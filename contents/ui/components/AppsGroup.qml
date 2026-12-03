@@ -8,8 +8,9 @@ import org.kde.kirigami as Kirigami
 // application over the period as a graph.
 //
 //   report:     Usage.report() of the period (the donut and the graph)
-//   rows:       the applications the list shows, biggest first; the Dashboard lists
-//               only a few, Reports all of them
+//   rows:       all the applications of the period, biggest first; the list shows the
+//               first pageSize of them and a "Load more" button adds pageSize more
+//   pageSize:   how many rows the list starts with and each "Load more" adds
 //   showSeeAll: a "See all" button in the header, which emits seeAll()
 //   showGraph:  false when the period has no split to draw (see ReportsView.showChart)
 //   graphStyle: "lines" | "bars", set by the section frame from the edit mode choice
@@ -20,6 +21,10 @@ ColumnLayout {
     property string title: i18n("Applications")
     property var report: null
     property var rows: []
+    property int pageSize: 5
+    // How many rows are shown now
+    property int shownRows: pageSize
+    onPageSizeChanged: shownRows = pageSize
     property bool showSeeAll: false
     property bool showGraph: true
     property string graphStyle: "lines"
@@ -55,8 +60,17 @@ ColumnLayout {
 
     AppUsageRows {
         visible: group.hasApps
-        apps: group.rows
+        apps: group.rows.slice(0, group.shownRows)
         Layout.fillWidth: true
+    }
+
+    ShowMoreButton {
+        visible: group.hasApps && total > pageSize
+        total: group.rows.length
+        shown: group.shownRows
+        pageSize: group.pageSize
+        onLoadMore: group.shownRows += group.pageSize
+        onShowLess: group.shownRows = group.pageSize
     }
 
     PlasmaComponents3.Label {
