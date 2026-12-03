@@ -6,7 +6,7 @@ import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
 
 // A calendar section of the Dashboard: one month at a time, with a donut on each
-// day like the one in the hero (the day's applications, same colours). Clicking a
+// day like the one in the donut charts (the day's applications, same colours). Clicking a
 // day emits dayPicked(key) to show its report.
 //
 // Full daily records are only kept for a while (see Usage.DAILY_KEEP); older days

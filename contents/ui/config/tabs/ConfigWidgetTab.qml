@@ -39,16 +39,6 @@ ConfigGrid {
     }
 
     FormRow {
-        label: i18n("Total:")
-
-        LabeledSwitch {
-            text: checked ? i18n("Show the total at the top of the Dashboard and Reports") : i18n("Hidden")
-            checked: tab.configRoot.cfg_showHero
-            onToggled: tab.configRoot.cfg_showHero = checked
-        }
-    }
-
-    FormRow {
         label: i18n("Applications on the Dashboard:")
 
         PlasmaComponents3.SpinBox {

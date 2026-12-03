@@ -7,7 +7,7 @@ import "components"
 
 // Popup content, built like the Plasma volume applet's (plasma-pa): a Representation
 // whose header (PlasmoidHeading) holds the tabs (PlasmaComponents3 TabBar), with the
-// lazily built tab pages below it. The total (hero) is the first section of each page.
+// lazily built tab pages below it.
 PlasmaExtras.Representation {
     id: full
 

@@ -1,6 +1,6 @@
 import QtQuick
 
-// The hero's donut in small: a ring split into slices, clockwise from 12 o'clock,
+// A donut in small: a ring split into slices, clockwise from 12 o'clock,
 // with the same proportions as UsagePieChart (thickness is a share of the radius).
 // It is drawn on a Canvas because a calendar shows dozens of them, too many for
 // UsagePieChart's chart backends.

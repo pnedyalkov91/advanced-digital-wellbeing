@@ -8,14 +8,14 @@ import "js/usage.js" as Usage
 import "js/layout.js" as Sections
 import "components"
 
-// "Reports" tab: pick a period (day, week, month, year), then see its total with the
-// donut charts, the screen state, the most used categories and the applications used,
-// each as a group with its own graph. Everything below the period picker scrolls
+// "Reports" tab: pick a period (day, week, month, year), then see the screen state, the
+// most used categories and the applications used, each as a group with its own donut
+// chart and graph. Everything below the period picker scrolls
 // together, and its sections can be rearranged, removed and added again, and a graph
 // can be drawn as lines or as bars (see ReorderableSections).
 //
 // A period is a whole calendar unit around one day (the anchor): a day shows its 24
-// hours, a week its 7 days (Monday to Sunday), a month its weeks, a year its 12 months
+// hours, a week its 7 days (Monday to Sunday), a month its days or its weeks, a year its 12 months
 // or its weeks. The arrows step to the previous or next one. Double-clicking a bar
 // opens it as the next smaller period: year -> month -> week -> day -> hours. The
 // tabs go the other way: the same day, in a larger period.
@@ -34,6 +34,8 @@ Item {
     property string anchor: ""
     // What the bars of a year are: "month" or "week"
     property string yearBy: "month"
+    // What the bars of a month are: "day" or "week"
+    property string monthBy: "day"
 
     signal editDone
     signal showCalendar
@@ -85,14 +87,10 @@ Item {
     readonly property bool isDay: period === "today"
     // The day the periods are around
     readonly property string refKey: store ? (anchor !== "" ? anchor : store.todayKey) : ""
-    property real previousDaySecs: 0
     // The oldest day with a record: periods before it have nothing to show
     property string oldestDay: ""
     readonly property bool canGoPrevious: oldestDay !== "" && report.range.start !== "" && report.range.start > oldestDay
     readonly property bool canGoNext: store !== null && report.range.end !== "" && report.range.end < store.todayKey
-    // The period holds today
-    readonly property bool isCurrent: store !== null && report.range.start !== "" && store.todayKey >= report.range.start && store.todayKey <= report.range.end
-
     // A day with time but no hours (older than the hourly split) has no chart to draw
     readonly property bool showChart: !(isDay && !report.detail)
 
@@ -114,39 +112,6 @@ Item {
         return Qt.formatDate(first, Locale.LongFormat);
     }
 
-    // The hero's caption
-    readonly property string heroTitle: {
-        if (report.range.start === "") {
-            return "";
-        }
-        var first = Usage.parseDateKey(report.range.start);
-        if (period === "week") {
-            return isCurrent ? i18n("Screen time this week") : i18n("Screen time, week %1", Usage.isoWeek(report.range.start).week);
-        }
-        if (period === "month") {
-            return isCurrent ? i18n("Screen time this month") : i18n("Screen time in %1", Qt.locale().toString(first, "MMMM yyyy"));
-        }
-        if (period === "year") {
-            return isCurrent ? i18n("Screen time this year") : i18n("Screen time in %1", Qt.locale().toString(first, "yyyy"));
-        }
-        return anchor === "" ? i18n("Screen time today") : i18n("Screen time on %1", Qt.formatDate(first, "d MMM"));
-    }
-
-    // The line under it: the day before, or the average of the period
-    readonly property string heroCompare: {
-        if (isDay) {
-            return previousDaySecs >= 1 ? (anchor === "" ? i18n("Yesterday: %1", fmtDuration.text(previousDaySecs)) : i18n("Previous day: %1", fmtDuration.text(previousDaySecs))) : "";
-        }
-        if (report.average < 1) {
-            return "";
-        }
-        return report.averageUnit === "month" ? i18n("Monthly average: %1", fmtDuration.text(report.average)) : i18n("Daily average: %1", fmtDuration.text(report.average));
-    }
-
-    DurationFormat {
-        id: fmtDuration
-    }
-
     // The slot under the pointer in any of the graphs, so that those on the page show
     // the same one
     property int graphHover: -1
@@ -161,8 +126,7 @@ Item {
         // From `anchor` itself, not from refKey: this also runs from onAnchorChanged,
         // which can be called before refKey has been updated
         var day = anchor !== "" ? anchor : store.todayKey;
-        report = Usage.report(store.records, store.months, store.todayKey, period, store.categories, day, yearBy);
-        previousDaySecs = Usage.totalFor(store.records, Usage.shiftDateKey(day, -1));
+        report = Usage.report(store.records, store.months, store.todayKey, period, store.categories, day, yearBy, monthBy);
         var oldest = store.todayKey;
         for (var k in store.records) {
             if (Usage.has(store.records, k) && k < oldest) {
@@ -205,7 +169,8 @@ Item {
             target = report.unit === "month" ? 2 : 1;
             day = report.unit === "month" ? key + "-01" : key;
         } else if (period === "month") {
-            target = 1;
+            // A day of the month, or one of its weeks
+            target = report.unit === "day" ? 0 : 1;
         } else if (period === "week") {
             target = 0;
         }
@@ -231,6 +196,7 @@ Item {
     onPeriodChanged: refresh()
     onAnchorChanged: refresh()
     onYearByChanged: refresh()
+    onMonthByChanged: refresh()
     onVisibleChanged: {
         if (visible) {
             refresh();
@@ -242,16 +208,6 @@ Item {
     // Screen, Categories and Applications are groups: a heading with a line, a donut
     // chart, the list and a graph over the period. The graphs share the slots and the
     // pointer. Double-click opens a slot.
-    Component {
-        id: heroSection
-
-        HeroSection {
-            totalSecs: view.report.total
-            title: view.heroTitle
-            compareText: view.heroCompare
-        }
-    }
-
     Component {
         id: screenSection
 
@@ -344,10 +300,17 @@ Item {
             }
         }
 
-        // A year can be read by month or by week
+        // A month can be read by day or by week, a year by month or by week
         PillTabBar {
-            visible: view.period === "year" && view.showChart
-            model: [
+            visible: (view.period === "year" || view.period === "month") && view.showChart
+            model: view.period === "month" ? [
+                {
+                    label: i18n("By day")
+                },
+                {
+                    label: i18n("By week")
+                }
+            ] : [
                 {
                     label: i18n("By month")
                 },
@@ -355,8 +318,14 @@ Item {
                     label: i18n("By week")
                 }
             ]
-            currentIndex: view.yearBy === "week" ? 1 : 0
-            onTabSelected: index => view.yearBy = index === 1 ? "week" : "month"
+            currentIndex: view.period === "month" ? (view.monthBy === "week" ? 1 : 0) : (view.yearBy === "week" ? 1 : 0)
+            onTabSelected: index => {
+                if (view.period === "month") {
+                    view.monthBy = index === 1 ? "week" : "day";
+                } else {
+                    view.yearBy = index === 1 ? "week" : "month";
+                }
+            }
             Layout.preferredWidth: Kirigami.Units.gridUnit * 12
             Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
             Layout.alignment: Qt.AlignHCenter
@@ -382,12 +351,6 @@ Item {
 
             // A section with nothing to show is hidden (listed only in edit mode)
             sectionDefs: [
-                {
-                    id: "hero",
-                    title: i18n("Total"),
-                    shown: !view.store || !view.store.config || view.store.config.showHero,
-                    content: heroSection
-                },
                 {
                     id: "screen",
                     title: i18n("Screen"),

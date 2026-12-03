@@ -25,7 +25,6 @@ Item {
     property int activeIndex: -1
 
     readonly property bool byCategory: mode === "categories"
-    readonly property int itemCount: byCategory ? groups.length : apps.length
     readonly property color otherColor: Qt.alpha(Kirigami.Theme.textColor, 0.35)
     readonly property real donutSize: Math.round(Kirigami.Units.gridUnit * 9.5)
 
@@ -118,7 +117,7 @@ Item {
             }
         }
 
-        // ── Middle: the donut, with its centre text ───────────────
+        // ── Middle: the donut ─────────────────────────────────────
         Item {
             Layout.preferredWidth: donut.donutSize
             Layout.preferredHeight: donut.donutSize
@@ -130,29 +129,6 @@ Item {
                 slices: donut.slices
                 activeIndex: donut.activeIndex
                 onSliceHovered: index => donut.activeIndex = index
-            }
-
-            // The hole always says how many there are; what a slice is and its share
-            // are on the right (the row of the slice under the pointer is highlighted)
-            ColumnLayout {
-                anchors.centerIn: parent
-                width: parent.width * 0.46
-                spacing: 0
-
-                PlasmaComponents3.Label {
-                    text: String(donut.itemCount)
-                    font.bold: true
-                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.8)
-                    Layout.alignment: Qt.AlignHCenter
-                }
-
-                PlasmaComponents3.Label {
-                    text: donut.byCategory ? i18np("category", "categories", donut.itemCount) : i18np("app", "apps", donut.itemCount)
-                    opacity: 0.75
-                    elide: Text.ElideRight
-                    horizontalAlignment: Text.AlignHCenter
-                    Layout.fillWidth: true
-                }
             }
         }
 

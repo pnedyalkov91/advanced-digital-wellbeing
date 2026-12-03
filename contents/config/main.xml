@@ -41,10 +41,6 @@
             <label>Tab the popup opens on: dashboard or reports</label>
             <default>dashboard</default>
         </entry>
-        <entry name="showHero" type="Bool">
-            <label>Show the total as the first section of the Dashboard and Reports</label>
-            <default>true</default>
-        </entry>
         <entry name="topAppsCount" type="Int">
             <label>How many applications the Dashboard lists</label>
             <default>3</default>

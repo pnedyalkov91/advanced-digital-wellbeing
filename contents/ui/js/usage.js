@@ -916,7 +916,7 @@ function timerDue(status, sent, todayKey) {
 
 // Screen goal --------------------------------------------------------------------
 //
-// One daily limit on the whole day's screen time (the total shown in the hero),
+// One daily limit on the whole day's screen time (the day's total),
 // 0 = no goal. It can have a schedule too. It works like a timer without a
 // target: use timerStatus() and timerDue() with { limitSecs: goal } to get its
 // progress and notifications.
@@ -1287,9 +1287,10 @@ function _weekSlots(start, end) {
 //            key is what the bar opens when drilled into: an hour "0".."23", a
 //            day key, a month key "YYYY-MM", or for a week its first day in the
 //            period; from / to are the days a week bar counts, week its number.
-//   unit:    "hour" (period "today": 24 bars) | "day" (period "week": 7 bars) |
-//            "week" (period "month": its weeks; period "year" grouped by "week":
-//            its 52 or 53 weeks) | "month" (period "year": 12 bars), what a bar is
+//   unit:    "hour" (period "today": 24 bars) | "day" (period "week": 7 bars; period
+//            "month" grouped by "day": its 28 to 31 days) | "week" (period "month"
+//            grouped by "week": its weeks; period "year" grouped by "week": its 52
+//            or 53 weeks) | "month" (period "year": 12 bars), what a bar is
 //   range:   { start, end } day keys of the period
 //   total:   everything in the period, also what only has a month record
 //   average: per day with usage (period "week" / "month"), per month with usage
@@ -1307,16 +1308,17 @@ function _weekSlots(start, end) {
 //   todayIndex: the bar that holds the present moment, -1 when the period does not
 //   detail:  false when part of the period is only known as a month total (or a day
 //            has no hourly split), so the bars are incomplete
-// `yearBy` ("month" | "week") picks what the bars of period "year" are.
+// `yearBy` ("month" | "week") picks what the bars of period "year" are, `monthBy`
+// ("day" | "week"; "week" when not given) what the bars of period "month" are.
 var MAX_GROUPS = 5
 var MAX_APP_SERIES = 5
 
-function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
+function report(days, months, todayKey, period, categories, anchorKey, yearBy, monthBy) {
     var anchor = anchorKey ? anchorKey : todayKey
     var kind = period === "week" || period === "month" || period === "year" ? period : "today"
     var range = periodRange(kind, anchor)
-    var byWeek = kind === "month" || (kind === "year" && yearBy === "week")
-    var unit = kind === "today" ? "hour" : (kind === "week" ? "day" : (byWeek ? "week" : "month"))
+    var byWeek = (kind === "month" && monthBy !== "day") || (kind === "year" && yearBy === "week")
+    var unit = kind === "today" ? "hour" : (kind === "week" || kind === "month" && !byWeek ? "day" : (byWeek ? "week" : "month"))
     var i
     var k
 
@@ -1346,8 +1348,9 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy) {
             slots.push({ id: String(i), key: String(i) })
         }
     } else if (unit === "day") {
-        for (i = 0; i < 7; i++) {
-            slots.push({ id: shiftDateKey(range.start, i), key: shiftDateKey(range.start, i) })
+        // The 7 days of a week, or every day of a month
+        for (var dk = range.start; dk <= range.end; dk = shiftDateKey(dk, 1)) {
+            slots.push({ id: dk, key: dk })
         }
     } else if (unit === "week") {
         slots = _weekSlots(range.start, range.end)
@@ -1667,7 +1670,7 @@ function pieSlices(apps, maxSlices) {
     return out
 }
 
-// Colours of the biggest slices of the donut, in order. The hero and the calendar
+// Colours of the biggest slices of the donut, in order. The donut charts and the calendar
 // days draw the same donut, so they share these.
 var PIE_SLICE_COLORS = ["#42a5f5", "#ff6e40", "#66bb6a", "#ab47bc"]
 

@@ -26,7 +26,7 @@ ColumnLayout {
     // False on the settings page: show the goal and its schedule, not its progress
     property bool showProgress: true
 
-    // Today's screen time since the goal was set (the same total the hero shows,
+    // Today's screen time since the goal was set (the day's total,
     // minus what was already used when the goal was saved)
     property real usedSecs: 0
 

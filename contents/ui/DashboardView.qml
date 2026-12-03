@@ -6,7 +6,7 @@ import "js/usage.js" as Usage
 import "js/layout.js" as Sections
 import "components"
 
-// "Dashboard" tab: today's screen time, the screen state, the goal and timers, groups
+// "Dashboard" tab: the screen state of today, the goal and timers, groups
 // for today's categories and top applications (each with a donut chart, a list and a
 // graph by hour) and a calendar. Full history is in Reports.
 //
@@ -32,8 +32,6 @@ Item {
     }
 
     // Usage.report() for today, and its top apps
-    property real todaySecs: 0
-    property real yesterdaySecs: 0
     property var todayApps: []
     property var groups: []
     property var screen: ({
@@ -53,8 +51,6 @@ Item {
             return;
         }
         var today = Usage.report(store.records, store.months, store.todayKey, "today", store.categories);
-        todaySecs = today.total;
-        yesterdaySecs = Usage.totalFor(store.records, Usage.shiftDateKey(store.todayKey, -1));
         todayApps = today.apps;
         groups = today.groups;
         screen = today.screen;
@@ -78,10 +74,6 @@ Item {
     }
     Component.onCompleted: refresh()
 
-    DurationFormat {
-        id: fmtDuration
-    }
-
     // The hour under the pointer in any of the graphs, so that those on the page show
     // the same one
     property int graphHover: -1
@@ -90,16 +82,6 @@ Item {
     // Screen, Categories and Applications are groups: a heading with a line, a donut
     // chart, the list and a graph by hour (the screen state is not kept per hour, so
     // Screen has no graph)
-    Component {
-        id: heroSection
-
-        HeroSection {
-            totalSecs: view.todaySecs
-            title: i18n("Screen time today")
-            compareText: view.yesterdaySecs >= 1 ? i18n("Yesterday: %1", fmtDuration.text(view.yesterdaySecs)) : ""
-        }
-    }
-
     Component {
         id: screenSection
 
@@ -170,12 +152,6 @@ Item {
 
         // A section with nothing to show is hidden (listed only in edit mode)
         sectionDefs: [
-            {
-                id: "hero",
-                title: i18n("Total"),
-                shown: !view.store || !view.store.config || view.store.config.showHero,
-                content: heroSection
-            },
             {
                 id: "screen",
                 title: i18n("Screen today"),

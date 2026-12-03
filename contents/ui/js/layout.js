@@ -6,15 +6,15 @@
 // The section ids are fixed. What the user chose is saved as one JSON text in the
 // config ("dashboardLayout" and "reportsLayout"):
 //
-//   { "order":  ["hero", "screen", ...],      the sections on the page, top to bottom
+//   { "order":  ["screen", "goal", ...],      the sections on the page, top to bottom
 //     "hidden": ["calendar"],                 sections the user removed
 //     "styles": { "categories": "bars" } }    graphs of these sections drawn as bars
 //
 // An empty text is the default layout. Older versions saved just the list of ids; that
 // is still read (as the order).
 
-var DASHBOARD_ORDER = ["hero", "screen", "goal", "timers", "categories", "apps", "calendar"]
-var REPORTS_ORDER = ["hero", "screen", "categories", "apps"]
+var DASHBOARD_ORDER = ["screen", "goal", "timers", "categories", "apps", "calendar"]
+var REPORTS_ORDER = ["screen", "categories", "apps"]
 
 var STYLES = ["lines", "bars"]
 
