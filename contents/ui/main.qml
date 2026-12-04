@@ -29,16 +29,12 @@ PlasmoidItem {
     readonly property bool inSystemTray: placement === "tray"
     readonly property bool onDesktop: placement === "desktop"
 
-    // The background on the desktop: Plasma's own (which can also be switched off in
-    // edit mode, "Show Background"), none at all, or a translucent one drawn by the
-    // popup itself (FullRepresentation) whose opacity is set in Appearance > Widget.
-    // Panels and the tray draw their own popup background, so this is left alone there.
-    Plasmoid.backgroundHints: {
-        if (!onDesktop || Plasmoid.configuration.desktopBackground === "plasma") {
-            return PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground;
-        }
-        return PlasmaCore.Types.NoBackground;
-    }
+    // The background on the desktop is Plasma's own: in edit mode Plasma shows its
+    // "Show Background" / "Hide Background" button for a widget that asks for a
+    // configurable background, so the widget has no setting of its own for it. The
+    // popup itself draws nothing (FullRepresentation), so it is transparent when the
+    // background is hidden. Panels and the tray draw their own popup background.
+    Plasmoid.backgroundHints: PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground
 
     // The menu of a right click. In the tray the edit button is a button in the tray's
     // header (high priority), as the tray shows those there next to its own buttons;
@@ -75,15 +71,6 @@ PlasmoidItem {
             icon.name: "office-chart-bar"
             visible: root.onDesktop && !!full && full.activeTab !== full.tabReports
             onTriggered: full.activeTab = full.tabReports
-        },
-        PlasmaCore.Action {
-            // Not checkable: a toggle would stop following the setting once clicked
-            readonly property bool transparent: Plasmoid.configuration.desktopBackground === "transparent"
-
-            text: transparent ? i18n("Show the background") : i18n("Transparent background")
-            icon.name: transparent ? "view-visible" : "transparency"
-            visible: root.onDesktop
-            onTriggered: Plasmoid.configuration.desktopBackground = transparent ? "plasma" : "transparent"
         }
     ]
 
@@ -285,7 +272,6 @@ PlasmoidItem {
         store: usageStore
         tracker: usageTracker
         inTray: root.inSystemTray
-        onDesktop: root.onDesktop
     }
 
     Component.onDestruction: {

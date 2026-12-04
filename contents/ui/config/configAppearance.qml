@@ -54,8 +54,6 @@ KCM.SimpleKCM {
     property int cfg_panelShadowOffsetX: 0
     property int cfg_panelShadowOffsetY: 0
     // Widget
-    property string cfg_desktopBackground: "plasma"
-    property int cfg_desktopBackgroundOpacity: 60
     property string cfg_defaultTab: "dashboard"
     property int cfg_topAppsCount: 5
     property int cfg_popupWidth: 30
@@ -68,9 +66,11 @@ KCM.SimpleKCM {
     property bool cfg_tooltipShowTimers: false
     property bool cfg_tooltipShowTopApp: false
     property int cfg_tooltipTopAppsCount: 3
-    // Misc
+    // Widget: the header
     property bool cfg_showLockedHint: true
     property bool cfg_showEditButton: true
+    property bool cfg_showConfigureButton: true
+    // Misc
     property string cfg_dashboardLayout: ""
     property string cfg_reportsLayout: ""
 
@@ -98,8 +98,6 @@ KCM.SimpleKCM {
     property int cfg_panelShadowRadiusDefault: 3
     property int cfg_panelShadowOffsetXDefault: 0
     property int cfg_panelShadowOffsetYDefault: 0
-    property string cfg_desktopBackgroundDefault: "plasma"
-    property int cfg_desktopBackgroundOpacityDefault: 60
     property string cfg_defaultTabDefault: "dashboard"
     property int cfg_topAppsCountDefault: 5
     property int cfg_popupWidthDefault: 30
@@ -113,6 +111,7 @@ KCM.SimpleKCM {
     property int cfg_tooltipTopAppsCountDefault: 3
     property bool cfg_showLockedHintDefault: true
     property bool cfg_showEditButtonDefault: true
+    property bool cfg_showConfigureButtonDefault: true
     property string cfg_dashboardLayoutDefault: ""
     property string cfg_reportsLayoutDefault: ""
 

@@ -141,16 +141,6 @@
             <label>Name of the icon shown in the panel</label>
             <default>preferences-system-time</default>
         </entry>
-        <entry name="desktopBackground" type="String">
-            <label>Background when the widget is placed on the desktop: plasma (Plasma's own, which can be switched off in edit mode), transparent or translucent</label>
-            <default>plasma</default>
-        </entry>
-        <entry name="desktopBackgroundOpacity" type="Int">
-            <label>Opacity of the translucent background on the desktop, in percent</label>
-            <default>60</default>
-            <min>5</min>
-            <max>95</max>
-        </entry>
         <entry name="defaultTab" type="String">
             <label>Tab the popup opens on: dashboard or reports</label>
             <default>dashboard</default>
@@ -179,6 +169,10 @@
         </entry>
         <entry name="showEditButton" type="Bool">
             <label>Show the button that edits the sections in the popup's header</label>
+            <default>true</default>
+        </entry>
+        <entry name="showConfigureButton" type="Bool">
+            <label>Show the button that opens the widget's settings in the header of the popup</label>
             <default>true</default>
         </entry>
         <entry name="tooltipEnabled" type="Bool">
