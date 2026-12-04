@@ -25,10 +25,34 @@ KCM.SimpleKCM {
     readonly property string placement: Tray.placement(Plasmoid.containment, Plasmoid.formFactor)
     readonly property bool inSystemTray: placement === "tray"
     readonly property bool onDesktop: placement === "desktop"
+    // A vertical panel is too narrow for text: the widget shows only its icon there
+    readonly property bool inVerticalPanel: placement === "panel" && Plasmoid.formFactor === Tray.FORM_FACTOR_VERTICAL
 
     // Panel
     property bool cfg_showTotalInCompact: true
     property string cfg_panelIcon: "preferences-system-time"
+    property string cfg_panelInfoMode: "single"
+    property string cfg_panelItems: ""
+    property bool cfg_panelShowIcon: true
+    property string cfg_panelDurationFormat: "short"
+    property string cfg_panelSeparator: "\u2022"
+    property int cfg_panelItemSpacing: 6
+    property int cfg_panelMultiLines: 0
+    property int cfg_panelScrollSeconds: 4
+    property bool cfg_panelMultiAnimate: true
+    property bool cfg_panelUseSystemFont: true
+    property string cfg_panelFontFamily: ""
+    property int cfg_panelFontSize: 0
+    property bool cfg_panelFontBold: false
+    property bool cfg_panelFontItalic: false
+    property string cfg_panelTextColor: ""
+    property bool cfg_panelHighlightOver: true
+    property bool cfg_panelShadowEnabled: false
+    property string cfg_panelShadowColor: ""
+    property double cfg_panelShadowIntensity: 0.8
+    property int cfg_panelShadowRadius: 3
+    property int cfg_panelShadowOffsetX: 0
+    property int cfg_panelShadowOffsetY: 0
     // Widget
     property string cfg_desktopBackground: "plasma"
     property int cfg_desktopBackgroundOpacity: 60
@@ -52,6 +76,28 @@ KCM.SimpleKCM {
 
     property bool cfg_showTotalInCompactDefault: true
     property string cfg_panelIconDefault: "preferences-system-time"
+    property string cfg_panelInfoModeDefault: "single"
+    property string cfg_panelItemsDefault: ""
+    property bool cfg_panelShowIconDefault: true
+    property string cfg_panelDurationFormatDefault: "short"
+    property string cfg_panelSeparatorDefault: "\u2022"
+    property int cfg_panelItemSpacingDefault: 6
+    property int cfg_panelMultiLinesDefault: 0
+    property int cfg_panelScrollSecondsDefault: 4
+    property bool cfg_panelMultiAnimateDefault: true
+    property bool cfg_panelUseSystemFontDefault: true
+    property string cfg_panelFontFamilyDefault: ""
+    property int cfg_panelFontSizeDefault: 0
+    property bool cfg_panelFontBoldDefault: false
+    property bool cfg_panelFontItalicDefault: false
+    property string cfg_panelTextColorDefault: ""
+    property bool cfg_panelHighlightOverDefault: true
+    property bool cfg_panelShadowEnabledDefault: false
+    property string cfg_panelShadowColorDefault: ""
+    property double cfg_panelShadowIntensityDefault: 0.8
+    property int cfg_panelShadowRadiusDefault: 3
+    property int cfg_panelShadowOffsetXDefault: 0
+    property int cfg_panelShadowOffsetYDefault: 0
     property string cfg_desktopBackgroundDefault: "plasma"
     property int cfg_desktopBackgroundOpacityDefault: 60
     property string cfg_defaultTabDefault: "dashboard"
@@ -101,7 +147,14 @@ KCM.SimpleKCM {
             visible: tabBar.currentIndex === 0 && root.inSystemTray
             Layout.fillWidth: true
             type: Kirigami.MessageType.Information
-            text: i18n("This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no label beside it), so the Label settings are read-only. They apply when the widget is placed directly on a panel.")
+            text: i18n("This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel.")
+        }
+
+        Kirigami.InlineMessage {
+            visible: tabBar.currentIndex === 0 && root.inVerticalPanel
+            Layout.fillWidth: true
+            type: Kirigami.MessageType.Information
+            text: i18n("This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel.")
         }
 
         Kirigami.InlineMessage {
@@ -121,7 +174,7 @@ KCM.SimpleKCM {
         ConfigPanelTab {
             visible: tabBar.currentIndex === 0
             iconEditable: !root.onDesktop
-            labelEditable: !root.inSystemTray && !root.onDesktop
+            infoEditable: !root.inSystemTray && !root.onDesktop && !root.inVerticalPanel
             configRoot: root
             Layout.fillWidth: true
         }

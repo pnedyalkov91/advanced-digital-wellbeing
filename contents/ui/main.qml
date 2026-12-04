@@ -265,9 +265,17 @@ PlasmoidItem {
         iconName: root.panelIcon
     }
 
+    // What the panel shows next to the icon (Appearance > Panel): the items the user
+    // turned on, in their order
+    PanelContent {
+        id: panelContent
+        store: usageStore
+        config: Plasmoid.configuration
+    }
+
     property Component panelCompactView: CompactRepresentation {
-        seconds: usageStore.todaySecs
-        showTotal: Plasmoid.configuration.showTotalInCompact
+        entries: panelContent.entries
+        cfg: Plasmoid.configuration
         iconName: root.panelIcon
         vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         onToggled: root.expanded = !root.expanded

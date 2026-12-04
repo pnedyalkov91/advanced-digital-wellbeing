@@ -1182,6 +1182,23 @@ function _addParts(map, record, categories) {
     }
 }
 
+// The categories of one day's record, longest first: [{ id, secs }]. `record` is a
+// day of the records (or null).
+function categoriesForDay(record, categories) {
+    var map = {}
+    _addParts(map, record, categories)
+    var list = []
+    for (var id in map) {
+        if (_has(map, id) && map[id] > 0) {
+            list.push({ id: id, secs: map[id] })
+        }
+    }
+    list.sort(function (a, b) {
+        return b.secs - a.secs
+    })
+    return list
+}
+
 // Calendar periods -------------------------------------------------------------
 //
 // The Reports tab shows whole calendar units around an anchor day: a day (24 hours),

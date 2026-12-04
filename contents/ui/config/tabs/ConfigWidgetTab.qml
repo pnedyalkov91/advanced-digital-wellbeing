@@ -16,7 +16,7 @@ ConfigGrid {
     }
 
     FormRow {
-        label: i18n("Open on:")
+        label: i18n("Default tabg:")
 
         PlasmaComponents3.ComboBox {
             readonly property var tabs: [

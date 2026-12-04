@@ -10,7 +10,8 @@ function formatDuration(secs, hourLabel, minuteLabel, secondLabel) {
     var m = Math.floor((total % 3600) / 60)
     var s = total % 60
     if (h > 0) {
-        return h + hourLabel + " " + m + minuteLabel
+        // Whole hours: "2h", not "2h 0m"
+        return m > 0 ? h + hourLabel + " " + m + minuteLabel : h + hourLabel
     }
     if (m > 0) {
         return m + minuteLabel

@@ -30,8 +30,112 @@
             <max>60</max>
         </entry>
         <entry name="showTotalInCompact" type="Bool">
-            <label>Show today's total next to the icon in a horizontal panel</label>
+            <label>Show the information (see panelItems) next to the icon in a panel; off shows only the icon</label>
             <default>true</default>
+        </entry>
+        <entry name="panelInfoMode" type="String">
+            <label>Layout of the information in the panel: single (one line) or multiline (rows that take turns)</label>
+            <default>single</default>
+        </entry>
+        <entry name="panelItems" type="String">
+            <label>What the panel shows and in which order, stored as JSON (see js/panel.js); empty is the default list</label>
+            <default></default>
+        </entry>
+        <entry name="panelShowIcon" type="Bool">
+            <label>Show the widget's icon in the panel beside the information</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelDurationFormat" type="String">
+            <label>How lengths of time are written in the panel: short (2h 5m) or long (2 hours 5 minutes)</label>
+            <default>short</default>
+        </entry>
+        <entry name="panelSeparator" type="String">
+            <label>Text between the items of the one line layout</label>
+            <default>&#8226;</default>
+        </entry>
+        <entry name="panelItemSpacing" type="Int">
+            <label>Space around the separator in the one line layout, in pixels</label>
+            <default>6</default>
+            <min>0</min>
+            <max>32</max>
+        </entry>
+        <entry name="panelMultiLines" type="Int">
+            <label>Rows shown at a time in the multiline layout; 0 fits as many as the panel has room for</label>
+            <default>0</default>
+            <min>0</min>
+            <max>8</max>
+        </entry>
+        <entry name="panelScrollSeconds" type="Int">
+            <label>Seconds before the multiline layout shows the next rows</label>
+            <default>4</default>
+            <min>1</min>
+            <max>60</max>
+        </entry>
+        <entry name="panelMultiAnimate" type="Bool">
+            <label>Fade between the rows of the multiline layout</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelUseSystemFont" type="Bool">
+            <label>Use the system font for the text in the panel; off uses the font settings below</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelFontFamily" type="String">
+            <label>Font family of the text in the panel; empty is the system font</label>
+            <default></default>
+        </entry>
+        <entry name="panelFontSize" type="Int">
+            <label>Size of the text in the panel, in points; 0 is automatic</label>
+            <default>0</default>
+            <min>0</min>
+            <max>72</max>
+        </entry>
+        <entry name="panelFontBold" type="Bool">
+            <label>Bold text in the panel</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelFontItalic" type="Bool">
+            <label>Italic text in the panel</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelTextColor" type="String">
+            <label>Colour of the text in the panel, as #rrggbb; empty follows the theme</label>
+            <default></default>
+        </entry>
+        <entry name="panelHighlightOver" type="Bool">
+            <label>Draw a goal or timer that reached its limit in the warning colour</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelShadowEnabled" type="Bool">
+            <label>Draw a shadow (or an outline) around the text in the panel</label>
+            <default>false</default>
+        </entry>
+        <entry name="panelShadowColor" type="String">
+            <label>Colour of the shadow, as #rrggbb; empty is the theme's background colour</label>
+            <default></default>
+        </entry>
+        <entry name="panelShadowIntensity" type="Double">
+            <label>How strong the shadow is (its spread), from 0.1 to 1</label>
+            <default>0.8</default>
+            <min>0.1</min>
+            <max>1</max>
+        </entry>
+        <entry name="panelShadowRadius" type="Int">
+            <label>How soft the shadow is (its blur radius), in pixels</label>
+            <default>3</default>
+            <min>0</min>
+            <max>12</max>
+        </entry>
+        <entry name="panelShadowOffsetX" type="Int">
+            <label>Horizontal offset of the shadow, in pixels</label>
+            <default>0</default>
+            <min>-8</min>
+            <max>8</max>
+        </entry>
+        <entry name="panelShadowOffsetY" type="Int">
+            <label>Vertical offset of the shadow, in pixels</label>
+            <default>0</default>
+            <min>-8</min>
+            <max>8</max>
         </entry>
         <entry name="panelIcon" type="String">
             <label>Name of the icon shown in the panel</label>
