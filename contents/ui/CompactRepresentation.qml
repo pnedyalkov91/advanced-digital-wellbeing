@@ -9,6 +9,7 @@ MouseArea {
     property real seconds: 0
     property bool showTotal: true
     property bool vertical: false
+    // (In the system tray main.qml uses CompactRepresentationInTray instead.)
     property string iconName: "preferences-system-time"
 
     readonly property bool showLabel: showTotal && !vertical
@@ -18,10 +19,11 @@ MouseArea {
     hoverEnabled: true
     onClicked: toggled()
 
+    // Only an icon is as wide as it is high: the size the panel gives it.
     Layout.minimumWidth: showLabel ? row.implicitWidth : Kirigami.Units.iconSizes.small
     Layout.minimumHeight: Kirigami.Units.iconSizes.small
-    Layout.preferredWidth: showLabel ? row.implicitWidth : Kirigami.Units.iconSizes.medium
-    Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+    Layout.preferredWidth: showLabel ? row.implicitWidth : (vertical || compact.height <= 0 ? Kirigami.Units.iconSizes.smallMedium : compact.height)
+    Layout.preferredHeight: vertical && compact.width > 0 ? compact.width : -1
 
     RowLayout {
         id: row

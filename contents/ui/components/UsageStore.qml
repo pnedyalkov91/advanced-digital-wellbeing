@@ -10,7 +10,7 @@ import "../js/usage.js" as Usage
 // `todaySecs`, `todayKey` and `revision`.
 //
 // Days older than Usage.DAILY_KEEP are folded into per-month records, which are
-// kept for `retentionMonths` months. The days themselves are saved in two parts:
+// kept for `retentionMonths` months (0 = for ever). The days themselves are saved in two parts:
 // the last Usage.RECENT_DAYS in `usageData` (rewritten every few seconds) and the
 // older ones in `usageArchive` (rewritten only when they change).
 Item {
@@ -19,7 +19,8 @@ Item {
 
     // Injected
     property var config: null
-    property int retentionMonths: 12
+    // 0 keeps the monthly records for ever
+    property int retentionMonths: 120
 
     // Day-keyed usage, see usage.js for the shape. Mutated in place.
     property var records: ({})
@@ -94,7 +95,7 @@ Item {
             _dirty = true
             _archiveDirty = true
         }
-        if (Usage.pruneMonths(months, retentionMonths, key)) {
+        if (retentionMonths > 0 && Usage.pruneMonths(months, retentionMonths, key)) {
             _monthsDirty = true
         }
     }
@@ -126,6 +127,29 @@ Item {
         revision++
         _publishKnownApps()
         loaded()
+    }
+
+    // The settings dialog imported history (see transfer.js): it wrote the merged
+    // records to the config and asked for this. They replace what is in memory; the
+    // dialog saved ours first (see the flush request below) and merged into that, so
+    // nothing recorded is lost.
+    function reloadHistory() {
+        if (!config) {
+            return
+        }
+        records = Object.assign({}, Usage.parseStored(config.usageArchive), Usage.parseStored(config.usageData))
+        months = Usage.parseStored(config.usageMonths)
+        categories = Usage.parseStored(config.appCategories)
+        _maintain(todayKey)
+        todaySecs = Usage.totalFor(records, todayKey)
+        // Written back whole, so the config holds the maintained state (old days
+        // folded, expired months dropped)
+        _dirty = true
+        _archiveDirty = true
+        _monthsDirty = true
+        _categoriesDirty = true
+        revision++
+        flush()
     }
 
     // Called every tick by the tracker; handles day rollover.
@@ -351,6 +375,15 @@ Item {
         function onKnownAppsChanged() {
             // The dialog writes back the copy it opened with; keep ours
             store._publishKnownApps()
+        }
+        // The settings dialog exports and imports the history through the config.
+        // Before it reads it for an export it asks for everything to be saved ...
+        function onSyncFlushRequestChanged() {
+            store.flush()
+        }
+        // ... and after it wrote imported history it asks for it to be read again.
+        function onSyncReloadRequestChanged() {
+            store.reloadHistory()
         }
     }
 

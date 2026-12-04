@@ -1,9 +1,11 @@
 import QtQuick
+import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import "js"
 import "components"
 import "js/usage.js" as Usage
+import "js/tray.js" as Tray
 
 PlasmoidItem {
     DurationFormat {
@@ -15,33 +17,165 @@ PlasmoidItem {
     readonly property string panelIcon: Plasmoid.configuration.panelIcon !== "" ? Plasmoid.configuration.panelIcon : "preferences-system-time"
 
     Plasmoid.icon: panelIcon
+    // Always shown in the system tray (its "Automatic" setting hides passive items);
+    // the tray's own settings can still hide it.
+    Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
-    // The tooltip over the panel icon: one line for each thing turned on in the
-    // settings. With all of them off, or the tooltip off, it has no text.
-    function tooltipLines() {
-        var cfg = Plasmoid.configuration
-        var lines = []
-        if (cfg.tooltipShowTotal) {
-            lines.push(i18n("Today: %1", fmtDuration.text(usageStore.todaySecs)))
-        }
-        if (cfg.tooltipShowGoal && usageStore.goalSecs > 0) {
-            var used = Usage.goalUsed(usageStore.records, usageStore.todayKey, usageStore.goalBaseSecs, usageStore.goalBaseDay, usageStore.goalSchedule)
-            lines.push(i18n("Screen goal: %1 of %2", fmtDuration.text(used), fmtDuration.text(usageStore.goalSecs)))
-        }
-        if (cfg.tooltipShowTopApp) {
-            var apps = Usage.appsForPeriod(usageStore.records, usageStore.months, usageStore.todayKey, "today")
-            if (apps.length > 0) {
-                lines.push(i18n("Most used: %1 (%2)", apps[0].name || apps[0].key, fmtDuration.text(apps[0].secs)))
+    // True when the widget sits in the system tray (see js/tray.js). There its compact
+    // view is one icon in the tray's row of icons, so it never shows the total beside
+    // it, and the edit button of the popup moves into the tray's header.
+    readonly property bool inSystemTray: Tray.isSystemTray(Plasmoid.containment)
+
+    // The tray shows the actions of high priority as buttons in the header of its
+    // popup, next to its own settings and keep-open buttons. The edit button of the
+    // popup goes there when the widget is in the tray (the popup's own is hidden then).
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            readonly property var full: root.fullRepresentationItem
+            readonly property bool editing: !!full && full.editMode === true
+
+            text: editing ? i18n("Finish editing") : (!!full && full.activeTab === full.tabReports ? i18n("Edit the Reports") : i18n("Edit the Dashboard"))
+            icon.name: editing ? "dialog-ok-apply" : "edit-entry"
+            priority: PlasmaCore.Action.HighPriority
+            // The same rule as for the popup's own edit button
+            visible: root.inSystemTray && !!full && (!full.cfg || full.cfg.showEditButton || editing)
+            onTriggered: {
+                if (full) {
+                    full.editMode = !full.editMode;
+                }
             }
         }
-        return lines
+    ]
+
+    // How many timers the tooltip lists at most (the applications are set in Appearance > Tooltip)
+    readonly property int tooltipMaxTimers: 5
+
+    CategoryNames {
+        id: categoryNames
     }
 
-    // revision makes the lines follow the usage
-    readonly property var tooltipText: usageStore.revision >= 0 && Plasmoid.configuration.tooltipEnabled ? tooltipLines() : []
+    ScheduleFormat {
+        id: scheduleFormat
+    }
 
-    toolTipMainText: tooltipText.length > 0 ? i18n("Screen time") : ""
-    toolTipSubText: tooltipText.join("\n")
+    // The goal or a timer as a row of the tooltip: how far it is, or, with a schedule,
+    // until when it runs or when it starts. `over` turns it red.
+    function tooltipLimitRow(icon, name, used, limitSecs, schedule, now) {
+        var row = { icon: icon, label: name, value: "", over: false }
+        if (schedule) {
+            var span = Usage.scheduleStatus(schedule, now, 0)
+            row.value = span.active
+                ? i18n("until %1 (%2 left)", scheduleFormat.endText(schedule), fmtDuration.text(span.remaining))
+                : scheduleFormat.nextText(schedule, now)
+        } else {
+            row.value = i18n("%1 of %2", fmtDuration.text(used), fmtDuration.text(limitSecs))
+            row.over = used >= limitSecs
+        }
+        return row
+    }
+
+    // What the tooltip over the icon shows: what is turned on in the settings (Appearance >
+    // Tooltip), in three groups that the tooltip tells apart by a line: the screen
+    // (time, on/locked/off, goal), the most used applications and the timers.
+    // [ { title, rows: [ { icon, label, value, over } ] } ]; empty when nothing is on.
+    function tooltipGroups() {
+        var cfg = Plasmoid.configuration
+        var store = usageStore
+        var now = new Date()
+        var groups = []
+
+        var screenRows = []
+        if (cfg.tooltipShowTotal) {
+            screenRows.push({ icon: "preferences-system-time", label: i18n("Today"), value: fmtDuration.text(store.todaySecs), over: false })
+        }
+        if (cfg.tooltipShowScreen) {
+            var screen = Usage.screenForPeriod(store.records, store.months, store.todayKey, "today")
+            if (screen.tracked > 0) {
+                screenRows.push({ icon: "video-display", label: i18n("Screen on"), value: fmtDuration.text(screen.on), over: false })
+                screenRows.push({ icon: "system-lock-screen", label: i18n("Screen locked"), value: fmtDuration.text(screen.locked), over: false })
+                screenRows.push({ icon: "system-suspend", label: i18n("Screen off"), value: fmtDuration.text(screen.off), over: false })
+            }
+        }
+        if (cfg.tooltipShowGoal && store.goalSecs > 0) {
+            var goalUsed = Usage.goalUsed(store.records, store.todayKey, store.goalBaseSecs, store.goalBaseDay, null)
+            screenRows.push(tooltipLimitRow("flag", i18n("Screen goal"), goalUsed, store.goalSecs, store.goalSchedule, now))
+        }
+        if (screenRows.length > 0) {
+            groups.push({ title: i18n("Screen"), rows: screenRows })
+        }
+
+        if (cfg.tooltipShowTopApp) {
+            var apps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today")
+            var count = Math.min(apps.length, Math.max(1, Math.min(5, cfg.tooltipTopAppsCount)))
+            var appRows = []
+            for (var a = 0; a < count; a++) {
+                appRows.push({ icon: store.appIcons.iconFor(apps[a].key), label: apps[a].name || apps[a].key, value: fmtDuration.text(apps[a].secs), over: false })
+            }
+            if (count > 0) {
+                groups.push({ title: count === 1 ? i18n("Most used application") : i18n("Most used applications"), rows: appRows })
+            }
+        }
+
+        if (cfg.tooltipShowTimers && store.timers.length > 0) {
+            var day = Usage.has(store.records, store.todayKey) ? store.records[store.todayKey] : null
+            var shown = Math.min(store.timers.length, tooltipMaxTimers)
+            var timerRows = []
+            for (var t = 0; t < shown; t++) {
+                var timer = store.timers[t]
+                var isCategory = timer.kind === "category"
+                timerRows.push(tooltipLimitRow(
+                    isCategory ? (Usage.CATEGORY_ICONS[timer.target] || "applications-other") : store.appIcons.iconFor(timer.target),
+                    isCategory ? categoryNames.label(timer.target) : timer.name,
+                    Usage.timerUsed(day, store.categories, timer, store.todayKey), timer.limitSecs, timer.schedule, now))
+            }
+            if (store.timers.length > shown) {
+                timerRows.push({ icon: "view-more-horizontal-symbolic", label: i18np("… and %1 more timer", "… and %1 more timers", store.timers.length - shown), value: "", over: false })
+            }
+            groups.push({ title: i18n("Timers"), rows: timerRows })
+        }
+        return groups
+    }
+
+    // As text, so the tooltip is only built again when what it says changes. The
+    // revision makes it follow the usage.
+    readonly property string tooltipJson: usageStore.revision >= 0 && Plasmoid.configuration.tooltipEnabled ? JSON.stringify(tooltipGroups()) : "[]"
+    readonly property bool tooltipHasContent: tooltipJson !== "[]"
+
+    // Plasma's text tooltip stops after 8 lines, so the tooltip is an item of its own.
+    // The text is what a place without room for an item (or a screen reader) gets.
+    toolTipMainText: tooltipHasContent ? i18n("Screen time") : ""
+    toolTipSubText: {
+        if (!tooltipHasContent) {
+            return "";
+        }
+        return JSON.parse(tooltipJson).map(function (group) {
+            return group.rows.map(function (row) {
+                return row.value !== "" ? row.label + ": " + row.value : row.label;
+            }).join("\n");
+        }).join("\n\n");
+    }
+
+    toolTipItem: Loader {
+        id: tooltipLoader
+
+        Layout.minimumWidth: item ? item.implicitWidth : 0
+        Layout.maximumWidth: item ? item.implicitWidth : 0
+        Layout.minimumHeight: item ? item.implicitHeight : 0
+        Layout.maximumHeight: item ? item.implicitHeight : 0
+
+        sourceComponent: TooltipContent {
+            title: i18n("Screen time")
+            titleIcon: root.panelIcon
+            json: root.tooltipJson
+        }
+    }
+
+    // With nothing to show there is no tooltip item either (it would be an empty frame)
+    function updateToolTipItem() {
+        root.toolTipItem = tooltipHasContent ? tooltipLoader : null
+    }
+    onTooltipHasContentChanged: updateToolTipItem()
+    Component.onCompleted: updateToolTipItem()
 
     // Non-visual services. Dependencies are injected here rather than looked up
     // from inside the components.
@@ -83,7 +217,15 @@ PlasmoidItem {
         countMode: Usage.normalizeCountMode(Plasmoid.configuration.countMode)
     }
 
-    compactRepresentation: CompactRepresentation {
+    // In the tray the compact view is a plain icon that the tray sizes and clicks;
+    // in a panel it is the icon with the optional total beside it.
+    compactRepresentation: root.inSystemTray ? trayCompactView : panelCompactView
+
+    property Component trayCompactView: CompactRepresentationInTray {
+        iconName: root.panelIcon
+    }
+
+    property Component panelCompactView: CompactRepresentation {
         seconds: usageStore.todaySecs
         showTotal: Plasmoid.configuration.showTotalInCompact
         iconName: root.panelIcon
@@ -94,6 +236,7 @@ PlasmoidItem {
     fullRepresentation: FullRepresentation {
         store: usageStore
         tracker: usageTracker
+        inTray: root.inSystemTray
     }
 
     Component.onDestruction: {

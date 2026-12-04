@@ -15,7 +15,9 @@
         "Id": "org.kde.plasma.advanced-digital-wellbeing",
         "License": "GPL-3.0-or-later",
         "Name": "Advanced Digital Wellbeing",
-        "Version": "0.80.0 (Build 20261203)"
+        "Version": "0.80.0 (Build 20261204)"
     },
-    "X-Plasma-API-Minimum-Version": "6.0"
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-NotificationArea": "true",
+    "X-Plasma-NotificationAreaCategory": "SystemServices"
 }

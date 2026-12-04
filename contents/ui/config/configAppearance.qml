@@ -3,7 +3,9 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import org.kde.plasma.plasmoid
 import "tabs"
+import "../js/tray.js" as Tray
 
 // "Appearance" settings page, in four tabs like the Advanced Weather Widget's:
 //   Panel    what the widget looks like in the panel
@@ -16,6 +18,9 @@ import "tabs"
 KCM.SimpleKCM {
     id: root
 
+    // The settings were opened for a widget in the system tray (see js/tray.js)
+    readonly property bool inSystemTray: Tray.isSystemTray(Plasmoid.containment)
+
     // Panel
     property bool cfg_showTotalInCompact: true
     property string cfg_panelIcon: "preferences-system-time"
@@ -27,8 +32,11 @@ KCM.SimpleKCM {
     // Tooltip
     property bool cfg_tooltipEnabled: true
     property bool cfg_tooltipShowTotal: true
+    property bool cfg_tooltipShowScreen: false
     property bool cfg_tooltipShowGoal: false
+    property bool cfg_tooltipShowTimers: false
     property bool cfg_tooltipShowTopApp: false
+    property int cfg_tooltipTopAppsCount: 3
     // Misc
     property bool cfg_showLockedHint: true
     property bool cfg_showEditButton: true
@@ -43,8 +51,11 @@ KCM.SimpleKCM {
     property int cfg_popupHeightDefault: 35
     property bool cfg_tooltipEnabledDefault: true
     property bool cfg_tooltipShowTotalDefault: true
+    property bool cfg_tooltipShowScreenDefault: false
     property bool cfg_tooltipShowGoalDefault: false
+    property bool cfg_tooltipShowTimersDefault: false
     property bool cfg_tooltipShowTopAppDefault: false
+    property int cfg_tooltipTopAppsCountDefault: 3
     property bool cfg_showLockedHintDefault: true
     property bool cfg_showEditButtonDefault: true
     property string cfg_dashboardLayoutDefault: ""
@@ -75,8 +86,18 @@ KCM.SimpleKCM {
         width: root.availableWidth
         spacing: Kirigami.Units.largeSpacing
 
+        // In the tray the panel settings do not apply: the tray decides how its icons
+        // look. The tab stays visible, but cannot be changed.
+        Kirigami.InlineMessage {
+            visible: tabBar.currentIndex === 0 && root.inSystemTray
+            Layout.fillWidth: true
+            type: Kirigami.MessageType.Information
+            text: i18n("This widget is in the System Tray, which decides how its icon looks: its size, and no label beside it. The settings of this tab are read-only here. They apply when the widget is placed directly on a panel.")
+        }
+
         ConfigPanelTab {
             visible: tabBar.currentIndex === 0
+            enabled: !root.inSystemTray
             configRoot: root
             Layout.fillWidth: true
         }

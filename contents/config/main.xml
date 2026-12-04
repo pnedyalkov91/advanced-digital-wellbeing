@@ -6,10 +6,10 @@
 
     <group name="General">
         <entry name="retentionMonths" type="Int">
-            <label>Number of months of usage history to keep</label>
-            <default>12</default>
-            <min>12</min>
-            <max>60</max>
+            <label>Number of months of usage history to keep; 0 keeps it forever</label>
+            <default>120</default>
+            <min>0</min>
+            <max>1200</max>
         </entry>
         <entry name="dashboardLayout" type="String">
             <label>Layout of the Dashboard tab (JSON: the sections in order, the removed ones, and which graphs are bars), empty for the default</label>
@@ -75,13 +75,35 @@
             <label>Tooltip: today's total</label>
             <default>true</default>
         </entry>
+        <entry name="tooltipShowScreen" type="Bool">
+            <label>Tooltip: how long the screen was on, locked and off today</label>
+            <default>false</default>
+        </entry>
         <entry name="tooltipShowGoal" type="Bool">
             <label>Tooltip: how far the screen goal is</label>
             <default>false</default>
         </entry>
-        <entry name="tooltipShowTopApp" type="Bool">
-            <label>Tooltip: the application used most today</label>
+        <entry name="tooltipShowTimers" type="Bool">
+            <label>Tooltip: how far each timer is</label>
             <default>false</default>
+        </entry>
+        <entry name="tooltipShowTopApp" type="Bool">
+            <label>Tooltip: the applications used most today</label>
+            <default>false</default>
+        </entry>
+        <entry name="tooltipTopAppsCount" type="Int">
+            <label>Tooltip: how many of the most used applications to list</label>
+            <default>3</default>
+            <min>1</min>
+            <max>5</max>
+        </entry>
+        <entry name="syncFlushRequest" type="Int">
+            <label>Changed by the settings dialog to ask the widget to save its usage records now, so an export is complete (internal)</label>
+            <default>0</default>
+        </entry>
+        <entry name="syncReloadRequest" type="Int">
+            <label>Changed by the settings dialog after it wrote imported usage records, so the widget reads them again (internal)</label>
+            <default>0</default>
         </entry>
         <entry name="usageData" type="String">
             <label>Recorded daily usage, stored as JSON (internal)</label>

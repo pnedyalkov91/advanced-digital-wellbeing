@@ -14,6 +14,8 @@ PlasmaExtras.Representation {
     // Injected from main.qml
     property var store: null
     property var tracker: null
+    // In the system tray the edit button is in the tray's header (main.qml)
+    property bool inTray: false
 
     // Tabs, in display order. The StackLayout below keeps the same order.
     readonly property int tabDashboard: 0
@@ -89,7 +91,7 @@ PlasmaExtras.Representation {
 
             // Turns the shown tab into edit mode: move, remove and add its sections
             PlasmaComponents3.ToolButton {
-                visible: !full.cfg || full.cfg.showEditButton || full.editMode
+                visible: !full.inTray && (!full.cfg || full.cfg.showEditButton || full.editMode)
                 icon.name: "edit-entry"
                 checkable: true
                 checked: full.editMode
