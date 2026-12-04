@@ -37,6 +37,8 @@ var SETTINGS = [
     { key: "topAppsCount", type: "int", min: 1, max: 10 },
     { key: "popupWidth", type: "int", min: 26, max: 60 },
     { key: "popupHeight", type: "int", min: 30, max: 60 },
+    { key: "desktopBackground", type: "enum", values: ["plasma", "transparent", "translucent"] },
+    { key: "desktopBackgroundOpacity", type: "int", min: 5, max: 95 },
     { key: "showLockedHint", type: "bool" },
     { key: "showEditButton", type: "bool" },
     { key: "tooltipEnabled", type: "bool" },

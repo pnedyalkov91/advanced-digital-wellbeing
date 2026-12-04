@@ -21,14 +21,29 @@ PlasmoidItem {
     // the tray's own settings can still hide it.
     Plasmoid.status: PlasmaCore.Types.ActiveStatus
 
-    // True when the widget sits in the system tray (see js/tray.js). There its compact
-    // view is one icon in the tray's row of icons, so it never shows the total beside
-    // it, and the edit button of the popup moves into the tray's header.
-    readonly property bool inSystemTray: Tray.isSystemTray(Plasmoid.containment)
+    // Where the widget is placed (see js/tray.js): "tray", "panel" or "desktop".
+    // In the tray its compact view is one icon in the tray's row of icons, so it never
+    // shows the total beside it, and the edit button of the popup moves into the tray's
+    // header. On the desktop there is no icon and no tooltip: the popup is shown as it is.
+    readonly property string placement: Tray.placement(Plasmoid.containment, Plasmoid.formFactor)
+    readonly property bool inSystemTray: placement === "tray"
+    readonly property bool onDesktop: placement === "desktop"
 
-    // The tray shows the actions of high priority as buttons in the header of its
-    // popup, next to its own settings and keep-open buttons. The edit button of the
-    // popup goes there when the widget is in the tray (the popup's own is hidden then).
+    // The background on the desktop: Plasma's own (which can also be switched off in
+    // edit mode, "Show Background"), none at all, or a translucent one drawn by the
+    // popup itself (FullRepresentation) whose opacity is set in Appearance > Widget.
+    // Panels and the tray draw their own popup background, so this is left alone there.
+    Plasmoid.backgroundHints: {
+        if (!onDesktop || Plasmoid.configuration.desktopBackground === "plasma") {
+            return PlasmaCore.Types.DefaultBackground | PlasmaCore.Types.ConfigurableBackground;
+        }
+        return PlasmaCore.Types.NoBackground;
+    }
+
+    // The menu of a right click. In the tray the edit button is a button in the tray's
+    // header (high priority), as the tray shows those there next to its own buttons;
+    // on the desktop the actions are entries of the menu you get by right-clicking the
+    // widget, along with Plasma's own "Configure…" and "Remove".
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             readonly property var full: root.fullRepresentationItem
@@ -36,14 +51,39 @@ PlasmoidItem {
 
             text: editing ? i18n("Finish editing") : (!!full && full.activeTab === full.tabReports ? i18n("Edit the Reports") : i18n("Edit the Dashboard"))
             icon.name: editing ? "dialog-ok-apply" : "edit-entry"
-            priority: PlasmaCore.Action.HighPriority
+            priority: root.inSystemTray ? PlasmaCore.Action.HighPriority : PlasmaCore.Action.NormalPriority
             // The same rule as for the popup's own edit button
-            visible: root.inSystemTray && !!full && (!full.cfg || full.cfg.showEditButton || editing)
+            visible: (root.inSystemTray || root.onDesktop) && !!full && (!full.cfg || full.cfg.showEditButton || editing)
             onTriggered: {
                 if (full) {
                     full.editMode = !full.editMode;
                 }
             }
+        },
+        PlasmaCore.Action {
+            readonly property var full: root.fullRepresentationItem
+
+            text: i18n("Show the Dashboard")
+            icon.name: "view-dashboard"
+            visible: root.onDesktop && !!full && full.activeTab !== full.tabDashboard
+            onTriggered: full.activeTab = full.tabDashboard
+        },
+        PlasmaCore.Action {
+            readonly property var full: root.fullRepresentationItem
+
+            text: i18n("Show the Reports")
+            icon.name: "office-chart-bar"
+            visible: root.onDesktop && !!full && full.activeTab !== full.tabReports
+            onTriggered: full.activeTab = full.tabReports
+        },
+        PlasmaCore.Action {
+            // Not checkable: a toggle would stop following the setting once clicked
+            readonly property bool transparent: Plasmoid.configuration.desktopBackground === "transparent"
+
+            text: transparent ? i18n("Show the background") : i18n("Transparent background")
+            icon.name: transparent ? "view-visible" : "transparency"
+            visible: root.onDesktop
+            onTriggered: Plasmoid.configuration.desktopBackground = transparent ? "plasma" : "transparent"
         }
     ]
 
@@ -237,6 +277,7 @@ PlasmoidItem {
         store: usageStore
         tracker: usageTracker
         inTray: root.inSystemTray
+        onDesktop: root.onDesktop
     }
 
     Component.onDestruction: {

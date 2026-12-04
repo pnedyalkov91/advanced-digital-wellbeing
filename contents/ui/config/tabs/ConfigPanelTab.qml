@@ -6,9 +6,16 @@ import org.kde.kirigami as Kirigami
 import org.kde.iconthemes as KIconThemes
 import ".."
 
-// Appearance > Panel: the widget as it looks in the panel.
+// Appearance > Panel: the widget as it looks in the panel. In the system tray the tab
+// is called "System Tray" and only the icon can be set; on the desktop none of it
+// applies. Each section is turned off by its own flag, so the page can tell which.
 ConfigGrid {
     id: tab
+
+    // The icon can be chosen (a panel or the tray)
+    property bool iconEditable: true
+    // The label beside the icon can be set (a panel only)
+    property bool labelEditable: true
 
     // The settings page (configAppearance) that owns the cfg_ values
     required property var configRoot
@@ -27,6 +34,7 @@ ConfigGrid {
     }
 
     FormRow {
+        enabled: tab.iconEditable
         label: i18n("Icon:")
 
         RowLayout {
@@ -56,9 +64,11 @@ ConfigGrid {
 
     SectionHeader {
         title: i18n("Label")
+        enabled: tab.labelEditable
     }
 
     FormRow {
+        enabled: tab.labelEditable
         label: i18n("Today's total:")
         labelOnTop: true
 
@@ -72,7 +82,7 @@ ConfigGrid {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
-            text: i18n("In a vertical panel, and on the desktop, only the icon is shown.")
+            text: i18n("In a vertical panel, in the System Tray and on the desktop, only the icon is shown.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
         }

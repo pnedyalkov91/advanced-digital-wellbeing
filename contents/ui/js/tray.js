@@ -17,3 +17,20 @@ function isSystemTray(containment) {
     return containment.containmentType === CUSTOM_EMBEDDED_CONTAINMENT
             || containment.pluginName === SYSTEM_TRAY_PLUGIN
 }
+
+// Where the widget is placed: "tray" (the system tray), "panel" (a horizontal or
+// vertical panel) or "desktop" (anything else: a desktop or another free-standing
+// containment). `formFactor` is Plasmoid.formFactor: Planar 0, MediaCenter 1,
+// Horizontal 2, Vertical 3.
+var FORM_FACTOR_HORIZONTAL = 2
+var FORM_FACTOR_VERTICAL = 3
+
+function placement(containment, formFactor) {
+    if (isSystemTray(containment)) {
+        return "tray"
+    }
+    if (formFactor === FORM_FACTOR_HORIZONTAL || formFactor === FORM_FACTOR_VERTICAL) {
+        return "panel"
+    }
+    return "desktop"
+}

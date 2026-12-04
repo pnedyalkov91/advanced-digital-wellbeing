@@ -84,4 +84,71 @@ ConfigGrid {
             opacity: 0.75
         }
     }
+
+    SectionHeader {
+        title: i18n("Desktop")
+    }
+
+    FormRow {
+        label: i18n("Background:")
+        labelOnTop: true
+
+        PlasmaComponents3.ComboBox {
+            id: backgroundBox
+
+            readonly property var modes: [
+                {
+                    key: "plasma",
+                    text: i18n("Plasma's background")
+                },
+                {
+                    key: "translucent",
+                    text: i18n("Translucent")
+                },
+                {
+                    key: "transparent",
+                    text: i18n("Transparent")
+                }
+            ]
+            model: modes
+            textRole: "text"
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 12
+            currentIndex: Math.max(0, modes.findIndex(m => m.key === tab.configRoot.cfg_desktopBackground))
+            onActivated: index => tab.configRoot.cfg_desktopBackground = modes[index].key
+        }
+
+        RowLayout {
+            visible: tab.configRoot.cfg_desktopBackground === "translucent"
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents3.Label {
+                text: i18n("Opacity:")
+            }
+
+            PlasmaComponents3.Slider {
+                id: opacitySlider
+                from: 5
+                to: 95
+                stepSize: 5
+                value: tab.configRoot.cfg_desktopBackgroundOpacity
+                onMoved: tab.configRoot.cfg_desktopBackgroundOpacity = Math.round(value / 5) * 5
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 10
+            }
+
+            PlasmaComponents3.Label {
+                text: i18n("%1%", Math.round(opacitySlider.value))
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 2
+            }
+        }
+
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            wrapMode: Text.WordWrap
+            text: i18n("Only used when the widget is placed on the desktop. With Plasma's background it can also be switched off with \"Show Background\" in edit mode, or from the right-click menu. Text is drawn in the theme's colours, so on a bright wallpaper a transparent widget can be hard to read.")
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            opacity: 0.75
+        }
+    }
 }

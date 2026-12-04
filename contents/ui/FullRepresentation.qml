@@ -16,6 +16,8 @@ PlasmaExtras.Representation {
     property var tracker: null
     // In the system tray the edit button is in the tray's header (main.qml)
     property bool inTray: false
+    // Placed on the desktop: it can draw a translucent background of its own
+    property bool onDesktop: false
 
     // Tabs, in display order. The StackLayout below keeps the same order.
     readonly property int tabDashboard: 0
@@ -37,6 +39,16 @@ PlasmaExtras.Representation {
     Layout.preferredHeight: Kirigami.Units.gridUnit * (cfg && cfg.popupHeight > 0 ? cfg.popupHeight : 35)
 
     collapseMarginsHint: true
+
+    // The translucent background on the desktop (Appearance > Widget). Plasma draws no
+    // frame then (see backgroundHints in main.qml); the theme's colour is used so the
+    // text on it stays readable, with the opacity that was chosen.
+    background: Rectangle {
+        visible: full.onDesktop && !!full.cfg && full.cfg.desktopBackground === "translucent"
+        radius: Kirigami.Units.largeSpacing
+        color: Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b,
+                       (full.cfg ? full.cfg.desktopBackgroundOpacity : 60) / 100)
+    }
 
     // ── Header: the tabs, then the pause hint and the edit button ──
     header: PlasmaExtras.PlasmoidHeading {
