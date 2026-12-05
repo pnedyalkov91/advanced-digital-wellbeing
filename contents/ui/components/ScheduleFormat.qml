@@ -1,5 +1,6 @@
 import QtQuick
 import "../js/usage.js" as Usage
+import "../look"
 
 // Text for schedules (see Usage.normalizeSchedule). Lives here, not in usage.js,
 // because that file is a .pragma library and has no access to i18n.
@@ -55,8 +56,9 @@ QtObject {
         return out;
     }
 
+    // A whole hour as a time, written as the user chose (Appearance > Misc)
     function hourText(hour) {
-        return (hour < 10 ? "0" : "") + hour + ":00";
+        return Look.hourText(hour);
     }
 
     // The end time of a schedule as a clock time; 24:00 is shown as midnight

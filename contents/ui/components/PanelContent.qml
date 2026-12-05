@@ -29,6 +29,8 @@ Item {
 
     DurationFormat {
         id: longFormat
+        // The panel has a setting of its own for this
+        style: "words"
     }
 
     // A length of time as short ("2h 5m") or in words ("2 hours 5 minutes")

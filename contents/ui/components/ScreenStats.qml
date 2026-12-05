@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
+import "../look"
 
 // What the screen was doing in a period: on (unlocked), locked, or off (the
 // computer was off or asleep, or the session was not running), as a proportion
@@ -14,9 +15,9 @@ Item {
 
     readonly property real tracked: screen && screen.tracked ? screen.tracked : 0
     readonly property var parts: [
-        { id: "on", label: i18n("Screen on"), color: Kirigami.Theme.highlightColor },
-        { id: "locked", label: i18n("Locked"), color: Kirigami.Theme.neutralTextColor },
-        { id: "off", label: i18n("Off"), color: Qt.alpha(Kirigami.Theme.textColor, 0.35) }
+        { id: "on", label: i18n("Screen on"), color: Look.screenOn },
+        { id: "locked", label: i18n("Locked"), color: Look.screenLocked },
+        { id: "off", label: i18n("Off"), color: Look.screenOff }
     ]
 
     function secsOf(id) {

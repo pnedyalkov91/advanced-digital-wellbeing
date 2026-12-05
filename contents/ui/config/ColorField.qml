@@ -4,7 +4,7 @@ import QtQuick.Dialogs
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
-// A colour setting: a swatch and the colour as text (both open a colour dialog) and a
+// A color setting: a swatch and the color as text (both open a color dialog) and a
 // button that goes back to the default. `value` is "#rrggbb", or empty for the default,
 // which is drawn as `fallback`. Nothing is written here: the owner answers picked()
 // and cleared().

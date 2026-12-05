@@ -5,6 +5,8 @@ import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.plasma.plasmoid
 import "../js/usage.js" as Usage
+import "../js/looks.js" as Looks
+import "../components"
 
 KCM.SimpleKCM {
     id: page
@@ -13,10 +15,32 @@ KCM.SimpleKCM {
     // Months of history to keep; 0 = for ever
     property int cfg_retentionMonths: 120
     property alias cfg_lockCheckSeconds: lockCheckSpin.value
+    // What is recorded, and the applications that are left out
+    property bool cfg_monitorScreenTime: true
+    property bool cfg_monitorApps: true
+    property bool cfg_monitorCategories: true
+    property string cfg_excludedApps: ""
 
     property string cfg_countModeDefault: "focused"
     property int cfg_retentionMonthsDefault: 120
     property int cfg_lockCheckSecondsDefault: 10
+    property bool cfg_monitorScreenTimeDefault: true
+    property bool cfg_monitorAppsDefault: true
+    property bool cfg_monitorCategoriesDefault: true
+    property string cfg_excludedAppsDefault: ""
+
+    // The applications left out: [{ key, name }]
+    readonly property var excluded: Looks.parseExcluded(cfg_excludedApps)
+    // Applications seen so far (the widget writes them for this dialog), for the picker
+    readonly property var knownApps: {
+        try {
+            var list = JSON.parse(Plasmoid.configuration.knownApps);
+            return Array.isArray(list) ? list : [];
+        } catch (e) {
+            return [];
+        }
+    }
+    readonly property bool anythingOff: !cfg_monitorScreenTime || !cfg_monitorApps || !cfg_monitorCategories
 
     // The periods to choose from, in months (0 = for ever, listed last). A value that
     // is none of them (an older version allowed any number of months) stays in the list.
@@ -119,6 +143,205 @@ KCM.SimpleKCM {
         }
 
         SectionHeader {
+            title: i18n("Monitoring")
+        }
+
+        FormRow {
+            label: i18n("Screen time:")
+
+            LabeledSwitch {
+                text: checked ? i18n("Record the day's total and when the screen is on, locked or off") : i18n("Not recorded")
+                checked: page.cfg_monitorScreenTime
+                onToggled: page.cfg_monitorScreenTime = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Applications:")
+
+            LabeledSwitch {
+                text: checked ? i18n("Record the time of each application") : i18n("Not recorded")
+                checked: page.cfg_monitorApps
+                onToggled: page.cfg_monitorApps = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Categories:")
+            labelOnTop: true
+
+            LabeledSwitch {
+                enabled: page.cfg_monitorApps
+                text: checked && page.cfg_monitorApps ? i18n("Work out the category of each application") : i18n("Not used")
+                checked: page.cfg_monitorCategories
+                onToggled: page.cfg_monitorCategories = checked
+            }
+
+            PlasmaComponents3.Label {
+                visible: !page.cfg_monitorApps
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+                wrapMode: Text.WordWrap
+                text: i18n("Categories are worked out from the time of the applications, so they need Applications to be turned on.")
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+            }
+        }
+
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 40
+            visible: page.anythingOff
+            type: Kirigami.MessageType.Warning
+            text: i18n("What is turned off is no longer recorded, and its sections are left out of the Dashboard, the Reports and the tooltip. Timers need Applications, and the screen goal and the calendar need Screen time. What was recorded before is kept, and shows again when you turn it back on.")
+        }
+
+        SectionHeader {
+            title: i18n("Excluded applications")
+        }
+
+        FormRow {
+            label: i18n("Not monitored:")
+            labelOnTop: true
+
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+                wrapMode: Text.WordWrap
+                text: i18n("The time spent in these applications is not recorded at all: it counts neither for the application nor for the day's total. Time recorded before is kept.")
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+            }
+
+            PlasmaComponents3.Label {
+                visible: page.excluded.length === 0
+                text: i18n("No application is left out.")
+            }
+
+            Repeater {
+                model: page.excluded
+
+                delegate: RowLayout {
+                    id: excludedRow
+
+                    required property var modelData
+
+                    spacing: Kirigami.Units.smallSpacing
+                    Layout.fillWidth: true
+                    Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+
+                    Kirigami.Icon {
+                        source: excludedPicker.iconFor(excludedRow.modelData.key)
+                        fallback: "application-x-executable"
+                        Layout.preferredWidth: Kirigami.Units.iconSizes.smallMedium
+                        Layout.preferredHeight: Kirigami.Units.iconSizes.smallMedium
+                    }
+
+                    PlasmaComponents3.Label {
+                        text: excludedRow.modelData.name
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    PlasmaComponents3.Label {
+                        visible: excludedRow.modelData.name !== excludedRow.modelData.key
+                        text: excludedRow.modelData.key
+                        opacity: 0.6
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    }
+
+                    PlasmaComponents3.ToolButton {
+                        icon.name: "list-remove"
+                        onClicked: page.cfg_excludedApps = Looks.removeExcluded(page.cfg_excludedApps, excludedRow.modelData.key)
+                        PlasmaComponents3.ToolTip.text: i18n("Include this application again")
+                        PlasmaComponents3.ToolTip.visible: hovered
+                        PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+                    }
+                }
+            }
+
+            RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+
+                PlasmaComponents3.Button {
+                    icon.name: excludedPicker.visible ? "dialog-close" : "list-add"
+                    text: excludedPicker.visible ? i18n("Close the list") : i18n("Exclude an application…")
+                    onClicked: {
+                        excludedPicker.visible = !excludedPicker.visible;
+                        if (excludedPicker.visible) {
+                            excludedPicker.open();
+                        }
+                    }
+                }
+
+                PlasmaComponents3.Button {
+                    visible: page.excluded.length > 0
+                    icon.name: "edit-clear-all"
+                    text: i18n("Include all again")
+                    onClicked: page.cfg_excludedApps = ""
+                }
+            }
+
+            AppPicker {
+                id: excludedPicker
+
+                visible: false
+                recent: page.knownApps
+                selectedKey: ""
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+                onPicked: app => {
+                    page.cfg_excludedApps = Looks.addExcluded(page.cfg_excludedApps, app);
+                    excludedPicker.visible = false;
+                }
+            }
+        }
+
+        FormRow {
+            label: i18n("Always left out:")
+            labelOnTop: true
+
+            PlasmaComponents3.Label {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+                wrapMode: Text.WordWrap
+                text: i18n("These are windows of the desktop itself and not applications you use: the Plasma shell, the launcher (KRunner), the lock screen and the logout screen. They are never counted, and this list cannot be changed.")
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+            }
+
+            Flow {
+                spacing: Kirigami.Units.smallSpacing
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+
+                Repeater {
+                    model: Usage.IGNORED_APPS
+
+                    delegate: Rectangle {
+                        id: ignoredChip
+
+                        required property string modelData
+
+                        implicitWidth: chipLabel.implicitWidth + Kirigami.Units.largeSpacing * 2
+                        implicitHeight: chipLabel.implicitHeight + Kirigami.Units.smallSpacing * 2
+                        radius: height / 2
+                        color: Qt.alpha(Kirigami.Theme.textColor, 0.08)
+                        border.width: 1
+                        border.color: Qt.alpha(Kirigami.Theme.textColor, 0.2)
+
+                        PlasmaComponents3.Label {
+                            id: chipLabel
+                            anchors.centerIn: parent
+                            text: ignoredChip.modelData
+                            font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        }
+                    }
+                }
+            }
+        }
+
+        SectionHeader {
             title: i18n("History")
         }
 
@@ -162,6 +385,10 @@ KCM.SimpleKCM {
                 page.cfg_countMode = Plasmoid.configuration.countMode;
                 page.cfg_retentionMonths = Plasmoid.configuration.retentionMonths;
                 lockCheckSpin.value = Plasmoid.configuration.lockCheckSeconds;
+                page.cfg_monitorScreenTime = Plasmoid.configuration.monitorScreenTime;
+                page.cfg_monitorApps = Plasmoid.configuration.monitorApps;
+                page.cfg_monitorCategories = Plasmoid.configuration.monitorCategories;
+                page.cfg_excludedApps = Plasmoid.configuration.excludedApps;
             }
         }
     }

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../look"
 
 // The graphs of a period, one above the other, like the weather widget's stack of
 // graphs: the total usage of each slot as bars with the average, usage by category,
@@ -29,9 +30,8 @@ ColumnLayout {
         })
     readonly property bool hasScreen: series.screen !== null && series.screen !== undefined
 
-    // The lines of the applications have no colour of their own: the first few of
-    // this palette, in the order of use
-    readonly property var appColors: ["#42a5f5", "#ef5350", "#66bb6a", "#ffa726", "#ab47bc"]
+    // The lines of the applications have no color of their own: the first few of
+    // the palette (Appearance > Widget), in the order of use
 
     CategoryNames {
         id: names
@@ -43,23 +43,24 @@ ColumnLayout {
                 color: names.color(c.id),
                 values: c.values
             }))
+    readonly property var appColorList: Look.appColors(series.apps.map(a => a.key))
     readonly property var appLines: series.apps.map((a, i) => ({
                 id: a.key,
                 label: a.name,
-                color: appColors[i % appColors.length],
+                color: appColorList[i],
                 values: a.values
             }))
     readonly property var screenLines: !hasScreen ? [] : series.screen.map(s => ({
                 id: s.id,
                 label: s.id === "on" ? i18n("Screen on") : (s.id === "locked" ? i18n("Locked") : i18n("Off")),
-                color: s.id === "on" ? Kirigami.Theme.highlightColor : (s.id === "locked" ? Kirigami.Theme.neutralTextColor : Qt.alpha(Kirigami.Theme.textColor, 0.35)),
+                color: s.id === "on" ? Look.screenOn : (s.id === "locked" ? Look.screenLocked : Look.screenOff),
                 values: s.values
             }))
     readonly property var totalLines: [
         {
             id: "total",
             label: i18n("Total"),
-            color: Kirigami.Theme.highlightColor,
+            color: Look.screenOn,
             values: bars.map(b => b.secs)
         }
     ]

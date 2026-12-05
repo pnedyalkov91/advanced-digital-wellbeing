@@ -10,7 +10,9 @@ import "../js/layout.js" as Sections
 // add them back, and choose how a graph is drawn. Used by the Dashboard and Reports.
 //
 // The owner describes the sections and answers editDone():
-//   sectionDefs   [{ id, title, shown, content, graph? }] in any order: `title` is the
+//   sectionDefs   [{ id, title, shown, content, graph?, enabled? }] in any order (a
+//                 section with `enabled: false` is monitored no more, see General
+//                 settings: it is left off the page and the list of removed ones): `title` is the
 //                 name listed in edit mode, `shown` is false while the section has
 //                 nothing to show (it is then hidden, except in edit mode),
 //                 `content` is the Component the section is built from, and `graph`
@@ -47,7 +49,7 @@ Item {
     readonly property bool isDefaultLayout: layoutText === ""
 
     // The sections that were removed, as their definitions
-    readonly property var removedDefs: hidden.map(sid => defOf(sid)).filter(d => d !== null)
+    readonly property var removedDefs: hidden.map(sid => defOf(sid)).filter(d => d !== null && d.enabled !== false)
 
     function defOf(sid) {
         for (var i = 0; i < sectionDefs.length; i++) {
@@ -351,6 +353,7 @@ Item {
                     title: def ? def.title : ""
                     content: def ? def.content : null
                     shown: def ? def.shown : false
+                    available: def ? def.enabled !== false : false
                     editMode: host.editMode
                     canMoveUp: index > 0
                     canMoveDown: index < order.count - 1

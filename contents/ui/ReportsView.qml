@@ -7,6 +7,7 @@ import org.kde.kirigami as Kirigami
 import "js/usage.js" as Usage
 import "js/layout.js" as Sections
 import "components"
+import "look"
 
 // "Reports" tab: pick a period (day, week, month, year), then see the screen state, the
 // most used categories and the applications used, each as a group with its own donut
@@ -27,6 +28,12 @@ Item {
     id: view
 
     property var store: null
+    // What is monitored (General settings): a section of something that is not
+    // monitored is not on the page. The categories need the applications.
+    readonly property var cfg: store ? store.config : null
+    readonly property bool screenMonitored: !cfg || cfg.monitorScreenTime !== false
+    readonly property bool appsMonitored: !cfg || cfg.monitorApps !== false
+    readonly property bool categoriesMonitored: appsMonitored && (!cfg || cfg.monitorCategories !== false)
     // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
     // The day the periods are around, as a day key; empty means today (it then
@@ -43,7 +50,7 @@ Item {
     readonly property var periods: [
         {
             id: "today",
-            label: anchor === "" ? i18n("Today") : Qt.formatDate(Usage.parseDateKey(anchor), "d MMM")
+            label: anchor === "" ? i18n("Today") : Look.formatDate(Usage.parseDateKey(anchor), "short")
         },
         {
             id: "week",
@@ -101,15 +108,15 @@ Item {
         }
         var first = Usage.parseDateKey(report.range.start);
         if (period === "week") {
-            return i18n("Week %1 · %2 – %3", Usage.isoWeek(report.range.start).week, Qt.formatDate(first, "d MMM"), Qt.formatDate(Usage.parseDateKey(report.range.end), "d MMM yyyy"));
+            return i18n("Week %1 · %2 – %3", Usage.isoWeek(report.range.start).week, Look.formatDate(first, "short"), Look.formatDate(Usage.parseDateKey(report.range.end), "shortYear"));
         }
         if (period === "month") {
-            return Qt.locale().toString(first, "MMMM yyyy");
+            return Look.formatDate(first, "month");
         }
         if (period === "year") {
             return Qt.locale().toString(first, "yyyy");
         }
-        return Qt.formatDate(first, Locale.LongFormat);
+        return Look.formatDate(first, "long");
     }
 
     // The slot under the pointer in any of the graphs, so that those on the page show
@@ -355,6 +362,7 @@ Item {
                 {
                     id: "screen",
                     title: i18n("Screen"),
+                    enabled: view.screenMonitored,
                     shown: !!(view.report.screen && view.report.screen.tracked >= 1),
                     graph: true,
                     content: screenSection
@@ -362,6 +370,7 @@ Item {
                 {
                     id: "categories",
                     title: i18n("Most used categories"),
+                    enabled: view.categoriesMonitored,
                     shown: view.report.groups.length > 0,
                     graph: true,
                     content: categoriesSection
@@ -369,6 +378,7 @@ Item {
                 {
                     id: "apps",
                     title: i18n("Most used applications"),
+                    enabled: view.appsMonitored,
                     shown: true,
                     graph: true,
                     content: appsSection

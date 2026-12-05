@@ -1,5 +1,6 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
+import "../look"
 
 // One graph of a period as a section of its own: usage by category, by application, or
 // the screen time (on / locked / off). It is a UsageGraph that builds its series from
@@ -28,9 +29,8 @@ UsageGraph {
     // The screen state is only kept per day, so a day has no such series
     readonly property bool available: kind === "screen" ? (seriesData.screen !== null && seriesData.screen !== undefined) : true
 
-    // The lines of the applications have no colour of their own: the first few of
-    // this palette, in the order of use
-    readonly property var appColors: ["#42a5f5", "#ef5350", "#66bb6a", "#ffa726", "#ab47bc"]
+    // The lines of the applications have no color of their own: the first few of
+    // the palette (Appearance > Widget), in the order of use
 
     CategoryNames {
         id: names
@@ -46,10 +46,11 @@ UsageGraph {
                     }));
         }
         if (kind === "apps") {
+            var colors = Look.appColors(seriesData.apps.map(a => a.key));
             return seriesData.apps.map((a, i) => ({
                         id: a.key,
                         label: a.name,
-                        color: appColors[i % appColors.length],
+                        color: colors[i],
                         values: a.values
                     }));
         }
@@ -59,7 +60,7 @@ UsageGraph {
         return seriesData.screen.map(s => ({
                     id: s.id,
                     label: s.id === "on" ? i18n("Screen on") : (s.id === "locked" ? i18n("Locked") : i18n("Off")),
-                    color: s.id === "on" ? Kirigami.Theme.highlightColor : (s.id === "locked" ? Kirigami.Theme.neutralTextColor : Qt.alpha(Kirigami.Theme.textColor, 0.35)),
+                    color: s.id === "on" ? Look.screenOn : (s.id === "locked" ? Look.screenLocked : Look.screenOff),
                     values: s.values
                 }));
     }

@@ -4,7 +4,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 
 // The most used app categories: one card with the first five rows (a "Load more"
-// button adds five at a time), each with the category's colour, its name, the
+// button adds five at a time), each with the category's color, its name, the
 // applications that make it up (as many as fit) and the time spent. "Other" is left
 // out while there is anything better to show.
 //   groups: [{ id, secs, apps: [{ name }] }] biggest first, as in report.categoryList
@@ -21,14 +21,14 @@ Rectangle {
     property string title: ""
 
     readonly property var allGroups: {
-        var named = groups.filter(g => g.id !== "other")
-        return named.length > 0 ? named : groups
+        var named = groups.filter(g => g.id !== "other");
+        return named.length > 0 ? named : groups;
     }
     readonly property var topGroups: allGroups.slice(0, shownRows)
 
     // The applications of a group, as the text under its name
     function appsText(group) {
-        return (group.apps || []).map(a => a.name || a.key).join(", ")
+        return (group.apps || []).map(a => a.name || a.key).join(", ");
     }
 
     visible: topGroups.length > 0
@@ -82,7 +82,7 @@ Rectangle {
                     Layout.bottomMargin: Kirigami.Units.largeSpacing
                     spacing: Kirigami.Units.largeSpacing
 
-                    // The category's colour, as in the charts
+                    // The category's color, as in the charts
                     Rectangle {
                         Layout.preferredWidth: Math.round(Kirigami.Units.smallSpacing * 1.5)
                         Layout.fillHeight: true

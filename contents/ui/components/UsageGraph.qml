@@ -5,6 +5,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
 import "../js/graph.js" as Graph
+import "../look"
 
 // One graph in the style of the advanced weather widget's charts: a legend on top, a
 // value axis with grid lines, smooth lines with a dot per slot, a strip of bars below,
@@ -29,7 +30,7 @@ import "../js/graph.js" as Graph
 //            pointer through pointerMoved(index)
 //   drillable: a click opens the slot: barActivated(key)
 //   barMode: the series are drawn as bars instead of lines: one bar per slot, the series
-//            stacked on top of each other (in their colours), with rounded ends like
+//            stacked on top of each other (in their colors), with rounded ends like
 //            the bars of GNOME's Digital Wellbeing, with a dashed line and a
 //            pill for the average of the slots that have had usage, like the weekly
 //            charts of GNOME's and Samsung's screen time. The slot of the present
@@ -37,11 +38,10 @@ import "../js/graph.js" as Graph
 //   showAverage: the average line of the bars (not worth it for the screen state, whose
 //            slots always add up to the same time)
 Item {
+    id: graph
     DurationFormat {
         id: fmtDuration
     }
-
-    id: graph
 
     // The graph under the pointer is above its neighbours, so that its badge, which can
     // be taller than the graph, is not hidden by the next one
@@ -283,16 +283,16 @@ Item {
 
     function longLabel(bar) {
         if (unit === "hour") {
-            return ("0" + bar.key).slice(-2) + ":00";
+            return Look.hourText(parseInt(bar.key, 10));
         }
         if (unit === "week") {
             var from = bar.from !== undefined ? bar.from : bar.key;
             var to = bar.to !== undefined ? bar.to : bar.key;
-            var range = from === to ? Qt.formatDate(Usage.parseDateKey(from), "d MMM") : Qt.formatDate(Usage.parseDateKey(from), "d MMM") + " – " + Qt.formatDate(Usage.parseDateKey(to), "d MMM");
+            var range = from === to ? Look.formatDate(Usage.parseDateKey(from), "short") : Look.formatDate(Usage.parseDateKey(from), "short") + " – " + Look.formatDate(Usage.parseDateKey(to), "short");
             return i18n("Week %1 (%2)", bar.week, range);
         }
         var d = barDate(bar.key);
-        return unit === "month" ? Qt.locale().toString(d, "MMMM yyyy") : Qt.formatDate(d, Locale.LongFormat);
+        return unit === "month" ? Look.formatDate(d, "month") : Look.formatDate(d, "long");
     }
 
     // A duration on the value axis: 30m, 1h, 1h 30m, 2d
@@ -531,7 +531,7 @@ Item {
                 readonly property real toY: Math.round(graph.yOf(base)) - barTop
 
                 // The bars that are not the present one or the one under the pointer fade
-                // towards the background. The fade is mixed into an opaque colour, not
+                // towards the background. The fade is mixed into an opaque color, not
                 // an opacity, so segments that overlap by a hair do not show.
                 readonly property real strength: emphasised ? 1 : (graph.highlightIndex >= 0 || graph.hoverIndex >= 0 ? 0.55 : 0.85)
                 readonly property color fill: Qt.tint(Kirigami.Theme.backgroundColor, Qt.alpha(segmentSet.line.color, strength))
@@ -669,7 +669,7 @@ Item {
     }
 
     // The badge: the slot, then the value of every line there that has one (and the total
-// of the strip). Only in the graph under the pointer; the others show the cursor.
+    // of the strip). Only in the graph under the pointer; the others show the cursor.
     Rectangle {
         id: badge
 

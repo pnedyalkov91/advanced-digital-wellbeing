@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
+import "../look"
 
 // A donut chart with its details, for one group of the Dashboard or Reports, in three
 // columns: on the left the most used item (name and time; the slice under the pointer
@@ -48,7 +49,7 @@ Item {
                 }));
     }
 
-    readonly property var slices: byCategory ? categorySlices() : Usage.donutSlices(apps, otherColor)
+    readonly property var slices: byCategory ? categorySlices() : Usage.donutSlices(apps, otherColor, Look.piePalette, Look.appOverrides)
 
     // The slice described on the left: the one under the pointer, else the biggest
     readonly property var focusSlice: slices.length > 0 ? slices[activeIndex >= 0 && activeIndex < slices.length ? activeIndex : 0] : null
@@ -159,7 +160,7 @@ Item {
                 // At the right edge of the group, not next to the donut
                 Layout.alignment: Qt.AlignRight
 
-                // Colour and name (shrinks, eliding names, when the room is short)
+                // Color and name (shrinks, eliding names, when the room is short)
                 ColumnLayout {
                     id: nameColumn
                     spacing: Kirigami.Units.smallSpacing

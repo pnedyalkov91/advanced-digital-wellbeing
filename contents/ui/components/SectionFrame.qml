@@ -25,6 +25,9 @@ ColumnLayout {
     // False while the section has nothing to show; it is then hidden, except in
     // edit mode, where it is listed so its place can still be chosen.
     property bool shown: true
+    // False when the settings turn this kind of monitoring off (General > Monitoring):
+    // the section is not on the page at all, not even in edit mode.
+    property bool available: true
     property bool canMoveUp: true
     property bool canMoveDown: true
     // A graph can be drawn as lines or as bars. The chosen one is handed to the
@@ -44,7 +47,7 @@ ColumnLayout {
     signal dragMoved(real pointerY, real grabY)
     signal dragFinished()
 
-    visible: shown || editMode
+    visible: available && (shown || editMode)
     spacing: Kirigami.Units.smallSpacing
     // Above the sections after it while dragged, and while the pointer is over it:
     // the badge of a graph can be taller than the graph
@@ -196,7 +199,7 @@ ColumnLayout {
 
     Loader {
         id: loader
-        active: frame.shown
+        active: frame.shown && frame.available
         sourceComponent: frame.content
         enabled: !frame.editMode
         opacity: frame.editMode ? 0.55 : 1

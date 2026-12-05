@@ -158,6 +158,20 @@ function addUsage(data, day, appKey, appName, secs, hour, noTotal) {
     return d.total
 }
 
+// Adds `secs` to the day's total only, with no application (and no hour) to credit:
+// for when the applications are not monitored but the screen time is.
+// Mutates `data`, returns the day's new total.
+function addTotal(data, day, secs) {
+    if (!(secs > 0)) {
+        return totalFor(data, day)
+    }
+    if (!_has(data, day) || !data[day]) {
+        data[day] = { total: 0, apps: {} }
+    }
+    data[day].total += secs
+    return data[day].total
+}
+
 // Drops the per-hour split of days older than `keepDays` (today counts as day
 // one). Returns true when anything was dropped.
 function pruneHours(days, keepDays, todayKey) {
@@ -252,7 +266,7 @@ function screenForPeriod(days, months, todayKey, period) {
 // (the same groups as the application menu). `categories` maps an app key to a
 // category id; apps without an entry count as "other".
 
-// Display order of the ids, with the colour and icon each group is drawn with.
+// Display order of the ids, with the color and icon each group is drawn with.
 var CATEGORY_IDS = ["internet", "multimedia", "development", "games", "graphics",
                     "office", "system", "utilities", "education", "science", "other"]
 var CATEGORY_COLORS = {
@@ -1441,7 +1455,7 @@ function report(days, months, todayKey, period, categories, anchorKey, yearBy, m
         coarse = coarse || (touchesFolded && _noDays(days, range.start, range.end))
     }
 
-    // The biggest MAX_GROUPS categories keep their own colour; the rest (and
+    // The biggest MAX_GROUPS categories keep their own color; the rest (and
     // "other" itself) share "other". Ties go by display order.
     var ranked = []
     for (var gid in sums) {
@@ -1714,14 +1728,18 @@ function pieSlices(apps, maxSlices) {
     return out
 }
 
-// Colours of the biggest slices of the donut, in order. The donut charts and the calendar
+// Colors of the biggest slices of the donut, in order. The donut charts and the calendar
 // days draw the same donut, so they share these.
 var PIE_SLICE_COLORS = ["#42a5f5", "#ff6e40", "#66bb6a", "#ab47bc"]
 
 // The slices of one day's applications as the donut shows them: the biggest apps
 // get PIE_SLICE_COLORS in order and the merged "other" slice gets `otherColor`.
-function donutSlices(apps, otherColor) {
-    var raw = pieSlices(apps, PIE_SLICE_COLORS.length + 1)
+//  `palette` (optional) replaces PIE_SLICE_COLORS: the colors the user chose.
+//  `overrides` ({ appKey: color }, optional) are colors chosen for single applications;
+//  such an application does not use up a color of the palette.
+function donutSlices(apps, otherColor, palette, overrides) {
+    var colors = palette && palette.length > 0 ? palette : PIE_SLICE_COLORS
+    var raw = pieSlices(apps, colors.length + 1)
     var out = []
     var p = 0
     for (var i = 0; i < raw.length; i++) {
@@ -1732,7 +1750,7 @@ function donutSlices(apps, otherColor) {
             secs: s.secs,
             fraction: s.fraction,
             other: s.other,
-            color: s.other ? otherColor : PIE_SLICE_COLORS[p++ % PIE_SLICE_COLORS.length]
+            color: s.other ? otherColor : (overrides && _has(overrides, s.key) ? overrides[s.key] : colors[p++ % colors.length])
         })
     }
     return out

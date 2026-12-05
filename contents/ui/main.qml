@@ -6,13 +6,14 @@ import "js"
 import "components"
 import "js/usage.js" as Usage
 import "js/tray.js" as Tray
+import "js/looks.js" as Looks
+import "look"
 
 PlasmoidItem {
+    id: root
     DurationFormat {
         id: fmtDuration
     }
-
-    id: root
 
     readonly property string panelIcon: Plasmoid.configuration.panelIcon !== "" ? Plasmoid.configuration.panelIcon : "preferences-system-time"
 
@@ -28,6 +29,12 @@ PlasmoidItem {
     readonly property string placement: Tray.placement(Plasmoid.containment, Plasmoid.formFactor)
     readonly property bool inSystemTray: placement === "tray"
     readonly property bool onDesktop: placement === "desktop"
+
+    // What is monitored (General settings). The categories are worked out from the
+    // times of the applications, so they need those to be monitored as well.
+    readonly property bool monitorScreenTime: Plasmoid.configuration.monitorScreenTime
+    readonly property bool monitorApps: Plasmoid.configuration.monitorApps
+    readonly property bool monitorCategories: monitorApps && Plasmoid.configuration.monitorCategories
 
     // The background on the desktop is Plasma's own: in edit mode Plasma shows its
     // "Show Background" / "Hide Background" button for a widget that asks for a
@@ -88,17 +95,20 @@ PlasmoidItem {
     // The goal or a timer as a row of the tooltip: how far it is, or, with a schedule,
     // until when it runs or when it starts. `over` turns it red.
     function tooltipLimitRow(icon, name, used, limitSecs, schedule, now) {
-        var row = { icon: icon, label: name, value: "", over: false }
+        var row = {
+            icon: icon,
+            label: name,
+            value: "",
+            over: false
+        };
         if (schedule) {
-            var span = Usage.scheduleStatus(schedule, now, 0)
-            row.value = span.active
-                ? i18n("until %1 (%2 left)", scheduleFormat.endText(schedule), fmtDuration.text(span.remaining))
-                : scheduleFormat.nextText(schedule, now)
+            var span = Usage.scheduleStatus(schedule, now, 0);
+            row.value = span.active ? i18n("until %1 (%2 left)", scheduleFormat.endText(schedule), fmtDuration.text(span.remaining)) : scheduleFormat.nextText(schedule, now);
         } else {
-            row.value = i18n("%1 of %2", fmtDuration.text(used), fmtDuration.text(limitSecs))
-            row.over = used >= limitSecs
+            row.value = i18n("%1 of %2", fmtDuration.text(used), fmtDuration.text(limitSecs));
+            row.over = used >= limitSecs;
         }
-        return row
+        return row;
     }
 
     // What the tooltip over the icon shows: what is turned on in the settings (Appearance >
@@ -106,61 +116,97 @@ PlasmoidItem {
     // (time, on/locked/off, goal), the most used applications and the timers.
     // [ { title, rows: [ { icon, label, value, over } ] } ]; empty when nothing is on.
     function tooltipGroups() {
-        var cfg = Plasmoid.configuration
-        var store = usageStore
-        var now = new Date()
-        var groups = []
+        var cfg = Plasmoid.configuration;
+        var store = usageStore;
+        var now = new Date();
+        var groups = [];
 
-        var screenRows = []
-        if (cfg.tooltipShowTotal) {
-            screenRows.push({ icon: "preferences-system-time", label: i18n("Today"), value: fmtDuration.text(store.todaySecs), over: false })
+        var screenRows = [];
+        if (cfg.tooltipShowTotal && monitorScreenTime) {
+            screenRows.push({
+                icon: "preferences-system-time",
+                label: i18n("Today"),
+                value: fmtDuration.text(store.todaySecs),
+                over: false
+            });
         }
-        if (cfg.tooltipShowScreen) {
-            var screen = Usage.screenForPeriod(store.records, store.months, store.todayKey, "today")
+        if (cfg.tooltipShowScreen && monitorScreenTime) {
+            var screen = Usage.screenForPeriod(store.records, store.months, store.todayKey, "today");
             if (screen.tracked > 0) {
-                screenRows.push({ icon: "video-display", label: i18n("Screen on"), value: fmtDuration.text(screen.on), over: false })
-                screenRows.push({ icon: "system-lock-screen", label: i18n("Screen locked"), value: fmtDuration.text(screen.locked), over: false })
-                screenRows.push({ icon: "system-suspend", label: i18n("Screen off"), value: fmtDuration.text(screen.off), over: false })
+                screenRows.push({
+                    icon: "video-display",
+                    label: i18n("Screen on"),
+                    value: fmtDuration.text(screen.on),
+                    over: false
+                });
+                screenRows.push({
+                    icon: "system-lock-screen",
+                    label: i18n("Screen locked"),
+                    value: fmtDuration.text(screen.locked),
+                    over: false
+                });
+                screenRows.push({
+                    icon: "system-suspend",
+                    label: i18n("Screen off"),
+                    value: fmtDuration.text(screen.off),
+                    over: false
+                });
             }
         }
-        if (cfg.tooltipShowGoal && store.goalSecs > 0) {
-            var goalUsed = Usage.goalUsed(store.records, store.todayKey, store.goalBaseSecs, store.goalBaseDay, null)
-            screenRows.push(tooltipLimitRow("flag", i18n("Screen goal"), goalUsed, store.goalSecs, store.goalSchedule, now))
+        if (cfg.tooltipShowGoal && monitorScreenTime && store.goalSecs > 0) {
+            var goalUsed = Usage.goalUsed(store.records, store.todayKey, store.goalBaseSecs, store.goalBaseDay, null);
+            screenRows.push(tooltipLimitRow("flag", i18n("Screen goal"), goalUsed, store.goalSecs, store.goalSchedule, now));
         }
         if (screenRows.length > 0) {
-            groups.push({ title: i18n("Screen"), rows: screenRows })
+            groups.push({
+                title: i18n("Screen"),
+                rows: screenRows
+            });
         }
 
-        if (cfg.tooltipShowTopApp) {
-            var apps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today")
-            var count = Math.min(apps.length, Math.max(1, Math.min(5, cfg.tooltipTopAppsCount)))
-            var appRows = []
+        if (cfg.tooltipShowTopApp && monitorApps) {
+            var apps = Usage.appsForPeriod(store.records, store.months, store.todayKey, "today");
+            var count = Math.min(apps.length, Math.max(1, Math.min(5, cfg.tooltipTopAppsCount)));
+            var appRows = [];
             for (var a = 0; a < count; a++) {
-                appRows.push({ icon: store.appIcons.iconFor(apps[a].key), label: apps[a].name || apps[a].key, value: fmtDuration.text(apps[a].secs), over: false })
+                appRows.push({
+                    icon: store.appIcons.iconFor(apps[a].key),
+                    label: apps[a].name || apps[a].key,
+                    value: fmtDuration.text(apps[a].secs),
+                    over: false
+                });
             }
             if (count > 0) {
-                groups.push({ title: count === 1 ? i18n("Most used application") : i18n("Most used applications"), rows: appRows })
+                groups.push({
+                    title: count === 1 ? i18n("Most used application") : i18n("Most used applications"),
+                    rows: appRows
+                });
             }
         }
 
-        if (cfg.tooltipShowTimers && store.timers.length > 0) {
-            var day = Usage.has(store.records, store.todayKey) ? store.records[store.todayKey] : null
-            var shown = Math.min(store.timers.length, tooltipMaxTimers)
-            var timerRows = []
+        if (cfg.tooltipShowTimers && monitorApps && store.timers.length > 0) {
+            var day = Usage.has(store.records, store.todayKey) ? store.records[store.todayKey] : null;
+            var shown = Math.min(store.timers.length, tooltipMaxTimers);
+            var timerRows = [];
             for (var t = 0; t < shown; t++) {
-                var timer = store.timers[t]
-                var isCategory = timer.kind === "category"
-                timerRows.push(tooltipLimitRow(
-                    isCategory ? (Usage.CATEGORY_ICONS[timer.target] || "applications-other") : store.appIcons.iconFor(timer.target),
-                    isCategory ? categoryNames.label(timer.target) : timer.name,
-                    Usage.timerUsed(day, store.categories, timer, store.todayKey), timer.limitSecs, timer.schedule, now))
+                var timer = store.timers[t];
+                var isCategory = timer.kind === "category";
+                timerRows.push(tooltipLimitRow(isCategory ? (Usage.CATEGORY_ICONS[timer.target] || "applications-other") : store.appIcons.iconFor(timer.target), isCategory ? categoryNames.label(timer.target) : timer.name, Usage.timerUsed(day, store.categories, timer, store.todayKey), timer.limitSecs, timer.schedule, now));
             }
             if (store.timers.length > shown) {
-                timerRows.push({ icon: "view-more-horizontal-symbolic", label: i18np("… and %1 more timer", "… and %1 more timers", store.timers.length - shown), value: "", over: false })
+                timerRows.push({
+                    icon: "view-more-horizontal-symbolic",
+                    label: i18np("… and %1 more timer", "… and %1 more timers", store.timers.length - shown),
+                    value: "",
+                    over: false
+                });
             }
-            groups.push({ title: i18n("Timers"), rows: timerRows })
+            groups.push({
+                title: i18n("Timers"),
+                rows: timerRows
+            });
         }
-        return groups
+        return groups;
     }
 
     // As text, so the tooltip is only built again when what it says changes. The
@@ -199,10 +245,14 @@ PlasmoidItem {
 
     // With nothing to show there is no tooltip item either (it would be an empty frame)
     function updateToolTipItem() {
-        root.toolTipItem = tooltipHasContent ? tooltipLoader : null
+        root.toolTipItem = tooltipHasContent ? tooltipLoader : null;
     }
     onTooltipHasContentChanged: updateToolTipItem()
-    Component.onCompleted: updateToolTipItem()
+    Component.onCompleted: {
+        // The colors, dates and times everything draws (Appearance > Widget, Misc)
+        Look.config = Plasmoid.configuration;
+        updateToolTipItem();
+    }
 
     // Non-visual services. Dependencies are injected here rather than looked up
     // from inside the components.
@@ -230,6 +280,7 @@ PlasmoidItem {
 
     CategoryResolver {
         store: usageStore
+        active: root.monitorCategories
     }
 
     TimerEngine {
@@ -242,6 +293,9 @@ PlasmoidItem {
         lockCheckSeconds: Plasmoid.configuration.lockCheckSeconds
         popupOpen: root.expanded
         countMode: Usage.normalizeCountMode(Plasmoid.configuration.countMode)
+        monitorScreenTime: root.monitorScreenTime
+        monitorApps: root.monitorApps
+        excludedKeys: Looks.excludedKeys(Plasmoid.configuration.excludedApps)
     }
 
     // In the tray the compact view is a plain icon that the tray sizes and clicks;

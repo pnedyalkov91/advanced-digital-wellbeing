@@ -22,6 +22,13 @@ Item {
     // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
 
+    // What is monitored (General settings): a section of something that is not
+    // monitored is not on the page. The categories need the applications.
+    readonly property var cfg: store ? store.config : null
+    readonly property bool screenMonitored: !cfg || cfg.monitorScreenTime !== false
+    readonly property bool appsMonitored: !cfg || cfg.monitorApps !== false
+    readonly property bool categoriesMonitored: appsMonitored && (!cfg || cfg.monitorCategories !== false)
+
     signal showReports
     signal showDay(string key)
     signal editDone
@@ -157,24 +164,28 @@ Item {
             {
                 id: "screen",
                 title: i18n("Screen today"),
+                enabled: view.screenMonitored,
                 shown: !!(view.screen && view.screen.tracked >= 1),
                 content: screenSection
             },
             {
                 id: "goal",
                 title: i18n("Screen goal"),
+                enabled: view.screenMonitored,
                 shown: true,
                 content: goalSection
             },
             {
                 id: "timers",
                 title: i18n("Timers"),
+                enabled: view.appsMonitored,
                 shown: true,
                 content: timersSection
             },
             {
                 id: "categories",
                 title: i18n("Categories"),
+                enabled: view.categoriesMonitored,
                 shown: view.groups.length > 0,
                 graph: true,
                 content: categoriesSection
@@ -182,6 +193,7 @@ Item {
             {
                 id: "apps",
                 title: i18n("Top applications"),
+                enabled: view.appsMonitored,
                 shown: true,
                 graph: true,
                 content: appsSection
@@ -189,6 +201,7 @@ Item {
             {
                 id: "calendar",
                 title: i18n("Calendar"),
+                enabled: view.screenMonitored,
                 shown: true,
                 content: calendarSection
             }

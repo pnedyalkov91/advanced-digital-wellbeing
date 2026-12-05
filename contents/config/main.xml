@@ -98,11 +98,11 @@
             <default>false</default>
         </entry>
         <entry name="panelTextColor" type="String">
-            <label>Colour of the text in the panel, as #rrggbb; empty follows the theme</label>
+            <label>Color of the text in the panel, as #rrggbb; empty follows the theme</label>
             <default></default>
         </entry>
         <entry name="panelHighlightOver" type="Bool">
-            <label>Draw a goal or timer that reached its limit in the warning colour</label>
+            <label>Draw a goal or timer that reached its limit in the warning color</label>
             <default>true</default>
         </entry>
         <entry name="panelShadowEnabled" type="Bool">
@@ -110,7 +110,7 @@
             <default>false</default>
         </entry>
         <entry name="panelShadowColor" type="String">
-            <label>Colour of the shadow, as #rrggbb; empty is the theme's background colour</label>
+            <label>Color of the shadow, as #rrggbb; empty is the theme's background color</label>
             <default></default>
         </entry>
         <entry name="panelShadowIntensity" type="Double">
@@ -276,6 +276,58 @@
         <entry name="screenGoalState" type="String">
             <label>Which screen goal notifications were already sent today, stored as JSON (internal)</label>
             <default>{}</default>
+        </entry>
+        <entry name="monitorScreenTime" type="Bool">
+            <label>Record the screen time: the day's total and the screen being on, locked or off</label>
+            <default>true</default>
+        </entry>
+        <entry name="monitorApps" type="Bool">
+            <label>Record the time of each application</label>
+            <default>true</default>
+        </entry>
+        <entry name="monitorCategories" type="Bool">
+            <label>Work out and show the categories of the applications (needs the applications to be recorded)</label>
+            <default>true</default>
+        </entry>
+        <entry name="excludedApps" type="String">
+            <label>Applications left out of the monitoring, stored as JSON: a list of { key, name }, empty for none</label>
+            <default></default>
+        </entry>
+        <entry name="timeFormat" type="String">
+            <label>How times of day are written: system, 24h or 12h</label>
+            <default>system</default>
+        </entry>
+        <entry name="dateFormat" type="String">
+            <label>How dates are written: system, dmy, mdy, iso or dotted</label>
+            <default>system</default>
+        </entry>
+        <entry name="durationFormat" type="String">
+            <label>How lengths of time are written: words (2 hours 5 minutes), short (2h 5m) or clock (2:05:09)</label>
+            <default>words</default>
+        </entry>
+        <entry name="colorScreenOn" type="String">
+            <label>Color of the screen time and of the screen being on (#rrggbb), empty for the theme's</label>
+            <default></default>
+        </entry>
+        <entry name="colorScreenLocked" type="String">
+            <label>Color of the screen being locked (#rrggbb), empty for the theme's</label>
+            <default></default>
+        </entry>
+        <entry name="colorScreenOff" type="String">
+            <label>Color of the screen being off (#rrggbb), empty for the theme's</label>
+            <default></default>
+        </entry>
+        <entry name="colorApps" type="String">
+            <label>Colors of the five most used applications, stored as JSON: a list of #rrggbb or empty for the default, empty for all defaults</label>
+            <default></default>
+        </entry>
+        <entry name="colorAppMap" type="String">
+            <label>Colors chosen for single applications, stored as JSON: { application: #rrggbb }, empty for none</label>
+            <default></default>
+        </entry>
+        <entry name="colorCategories" type="String">
+            <label>Colors chosen for categories, stored as JSON: { category: #rrggbb }, empty for all defaults</label>
+            <default></default>
         </entry>
         <entry name="knownApps" type="String">
             <label>Applications seen so far, for the settings dialog, stored as JSON (internal)</label>

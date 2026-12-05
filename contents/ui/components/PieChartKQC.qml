@@ -3,7 +3,7 @@ import org.kde.quickcharts as Charts
 
 // KQuickCharts backend of UsagePieChart (org.kde.quickcharts, KDE Frameworks 6).
 // One value source = one ring, and the values inside it are its slices.
-// Chart.IndexSourceValues makes colorSource colour each value, not each source.
+// Chart.IndexSourceValues makes colorSource color each value, not each source.
 Item {
     id: root
 

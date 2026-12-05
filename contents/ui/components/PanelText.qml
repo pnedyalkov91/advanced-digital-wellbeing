@@ -2,7 +2,7 @@ import QtQuick
 import org.kde.kirigami as Kirigami
 
 // A piece of text in the panel, drawn with the panel font settings (Appearance >
-// Panel > Font): font, size, bold, italic, colour and shadow.
+// Panel > Font): font, size, bold, italic, color and shadow.
 //
 // `cfg` is Plasmoid.configuration, or anything with the same panel* entries (the
 // settings page hands over the values it has not applied yet, for its preview).
@@ -13,7 +13,7 @@ Item {
     property var cfg: null
     // The size the layout chose, in pixels. A size set by the user wins (see textPx).
     property real pixelSize: 12
-    // Over a limit: drawn in the "negative" colour, unless that is turned off
+    // Over a limit: drawn in the "negative" color, unless that is turned off
     property bool over: false
     // Shrink the text to the width instead of cutting it (a vertical panel)
     property bool fit: false

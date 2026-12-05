@@ -12,6 +12,8 @@ Item {
 
     // Injected
     property var store: null
+    // False while the categories are not monitored: nothing is looked up
+    property bool active: true
 
     // Keys already asked about in this session
     property var _asked: ({})
@@ -20,7 +22,7 @@ Item {
     readonly property int batchSize: 40
 
     function want(appKey) {
-        if (!store || _asked[appKey] === true || appKey in store.categories) {
+        if (!active || !store || _asked[appKey] === true || appKey in store.categories) {
             return
         }
         _asked[appKey] = true
@@ -42,6 +44,13 @@ Item {
             for (var mkey in store.months[month].apps) {
                 want(mkey)
             }
+        }
+    }
+
+    // Turned on again: the applications seen meanwhile get their category
+    onActiveChanged: {
+        if (active) {
+            scan()
         }
     }
 

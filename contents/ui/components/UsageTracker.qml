@@ -26,6 +26,13 @@ Item {
     // popup, which is not an application, so the app underneath keeps its time
     // (see sync()).
     property bool popupOpen: false
+    // What is recorded (General settings > Monitoring). The screen time is the day's
+    // total and the screen state; the applications are the time of each one.
+    property bool monitorScreenTime: true
+    property bool monitorApps: true
+    // Applications left out of the monitoring (General settings): their keys. The
+    // time in them is not counted at all, as with the ignored system windows.
+    property var excludedKeys: []
 
     property bool locked: false
     // The application in front (shown as "now using"), and the ones being credited:
@@ -66,6 +73,11 @@ Item {
         filterNotMinimized: tracker.countMode === "visible"
     }
 
+    // Is this application left out: one of the system's own windows, or one the user excluded
+    function skipped(key) {
+        return Usage.isIgnored(key) || excludedKeys.indexOf(key) >= 0
+    }
+
     // [{ key, name, pid }] of the windows of windowsModel, one per application.
     function readWindows() {
         var out = []
@@ -79,7 +91,7 @@ Item {
             var appId = windowsModel.data(idx, TaskManager.AbstractTasksModel.AppId)
             var appName = windowsModel.data(idx, TaskManager.AbstractTasksModel.AppName)
             var key = Usage.normalizeAppId(appId || appName)
-            if (Usage.isIgnored(key) || Object.prototype.hasOwnProperty.call(seen, key)) {
+            if (skipped(key) || Object.prototype.hasOwnProperty.call(seen, key)) {
                 continue
             }
             seen[key] = true
@@ -117,7 +129,7 @@ Item {
         var appId = tasksModel.data(idx, TaskManager.AbstractTasksModel.AppId)
         var appName = tasksModel.data(idx, TaskManager.AbstractTasksModel.AppName)
         var key = Usage.normalizeAppId(appId || appName)
-        if (Usage.isIgnored(key)) {
+        if (skipped(key)) {
             return { key: "", name: "" }
         }
         return { key: key, name: appName || appId || key }
@@ -137,19 +149,40 @@ Item {
         }
         store.lastSeen = now
         if (delta > maxGapMs) {
-            store.addOff(previous, now)
+            if (monitorScreenTime) {
+                store.addOff(previous, now)
+            }
             return
         }
         var day = Usage.dateKey(now)
-        store.addScreen(day, locked ? "locked" : "on", delta / 1000)
+        if (monitorScreenTime) {
+            store.addScreen(day, locked ? "locked" : "on", delta / 1000)
+        }
         if (countedApps.length === 0 || locked) {
             return
         }
-        // Each app gets the whole time; the day's total only once
+        if (!monitorApps) {
+            // No application is recorded, but the day's total still is
+            if (monitorScreenTime) {
+                store.addTotal(day, delta / 1000)
+            }
+            return
+        }
+        // Each app gets the whole time; the day's total only once, and not at all
+        // when the screen time is not monitored
         var hour = new Date(now).getHours()
         for (var i = 0; i < countedApps.length; i++) {
-            store.add(day, countedApps[i].key, countedApps[i].name, delta / 1000, hour, i > 0)
+            store.add(day, countedApps[i].key, countedApps[i].name, delta / 1000, hour, i > 0 || !monitorScreenTime)
         }
+    }
+
+    // A change of what is monitored or excluded takes effect from now: the time up to
+    // now is credited under the old rules first
+    onMonitorScreenTimeChanged: commit()
+    onMonitorAppsChanged: commit()
+    onExcludedKeysChanged: {
+        commit()
+        sync()
     }
 
     // Switches the counted apps if the windows changed. Always commits the

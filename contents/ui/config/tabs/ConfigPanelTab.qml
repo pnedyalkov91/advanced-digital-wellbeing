@@ -16,7 +16,7 @@ import "../../components"
 //   Information  one line or several lines that rotate, and how they are written
 //   Items        what is shown and in which order (the Reports of the day, the goal,
 //                the timers, the most used applications and categories)
-//   Font         font, size, colour and shadow of the text, with a preview
+//   Font         font, size, color and shadow of the text, with a preview
 ConfigGrid {
     id: tab
 
@@ -447,10 +447,10 @@ ConfigGrid {
     FormRow {
         enabled: tab.infoEditable
         visible: tab.infoOn
-        label: i18n("Text colour:")
+        label: i18n("Text color:")
 
         ColorField {
-            title: i18n("Text Colour")
+            title: i18n("Text Color")
             value: tab.configRoot.cfg_panelTextColor
             fallback: Kirigami.Theme.textColor
             onPicked: color => tab.configRoot.cfg_panelTextColor = color
@@ -464,7 +464,7 @@ ConfigGrid {
         label: i18n("Limit reached:")
 
         LabeledSwitch {
-            text: checked ? i18n("Shown in the warning colour") : i18n("Drawn like the rest")
+            text: checked ? i18n("Shown in the warning color") : i18n("Drawn like the rest")
             checked: tab.configRoot.cfg_panelHighlightOver
             onToggled: tab.configRoot.cfg_panelHighlightOver = checked
         }
@@ -485,10 +485,10 @@ ConfigGrid {
     FormRow {
         enabled: tab.infoEditable
         visible: tab.infoOn && tab.configRoot.cfg_panelShadowEnabled
-        label: i18n("Shadow colour:")
+        label: i18n("Shadow color:")
 
         ColorField {
-            title: i18n("Shadow Colour")
+            title: i18n("Shadow Color")
             value: tab.configRoot.cfg_panelShadowColor
             fallback: Kirigami.Theme.backgroundColor
             onPicked: color => tab.configRoot.cfg_panelShadowColor = color

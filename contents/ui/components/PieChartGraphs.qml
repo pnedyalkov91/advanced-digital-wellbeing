@@ -20,37 +20,41 @@ Item {
     readonly property real reservedByView: "plotArea" in view ? 0 : 120
 
     function rebuild() {
-        series.clear()
+        series.clear();
         if (!host) {
-            return
+            return;
         }
-        var values = host.values
+        var values = host.values;
         for (var i = 0; i < values.length; i++) {
-            series.append("", values[i])
+            series.append("", values[i]);
         }
-        recolor()
+        recolor();
     }
 
     function recolor() {
         if (!host || series.count !== host.colors.length) {
-            return
+            return;
         }
         for (var i = 0; i < series.count; i++) {
-            var slice = series.at(i)
-            slice.color = host.colors[i]
-            // A slice is outlined in the theme's accent colour by default. Qt 6.9+
+            var slice = series.at(i);
+            slice.color = host.colors[i];
+            // A slice is outlined in the theme's accent color by default. Qt 6.9+
             // ignores a zero width or a transparent border, so the border gets the
-            // slice's own colour, which makes it part of the slice.
-            slice.borderWidth = 0
-            slice.borderColor = host.colors[i]
-            slice.labelVisible = false
+            // slice's own color, which makes it part of the slice.
+            slice.borderWidth = 0;
+            slice.borderColor = host.colors[i];
+            slice.labelVisible = false;
         }
     }
 
     Connections {
         target: root.host
-        function onValuesChanged() { root.rebuild() }
-        function onColorsChanged() { root.recolor() }
+        function onValuesChanged() {
+            root.rebuild();
+        }
+        function onColorsChanged() {
+            root.recolor();
+        }
     }
 
     Component.onCompleted: rebuild()

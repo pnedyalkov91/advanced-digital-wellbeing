@@ -13,7 +13,7 @@ import "components"
 //
 // A vertical panel is too narrow for text: there only the icon is shown.
 //
-// The font, colour and shadow of the text are the "Font" settings (PanelText).
+// The font, color and shadow of the text are the "Font" settings (PanelText).
 // (In the system tray main.qml uses CompactRepresentationInTray instead.)
 MouseArea {
     id: compact
@@ -25,7 +25,7 @@ MouseArea {
     property bool vertical: false
     property string iconName: "preferences-system-time"
 
-    signal toggled()
+    signal toggled
 
     // ---- what to show -------------------------------------------------------
     readonly property bool infoOn: cfg ? cfg.showTotalInCompact !== false : true

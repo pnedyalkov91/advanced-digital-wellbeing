@@ -1,9 +1,7 @@
 import QtQuick
 import org.kde.kirigami as Kirigami
 
-// The widget's icon in the system tray. Built like the tray icons of Plasma's own
-// applets (plasma-pa) and of the weather widget: a plain Item with the icon filling
-// it, and no Layout hints. The tray decides how big its cells are (and so how big
+// The widget's icon in the system tray. The tray decides how big its cells are (and so how big
 // the icon is, in line with the icons beside it) and handles the click that opens
 // the popup, so neither is done here. With size hints of its own (as the panel's
 // compact view has) the icon came out bigger than the others.

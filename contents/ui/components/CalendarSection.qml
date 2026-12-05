@@ -4,9 +4,10 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../js/usage.js" as Usage
+import "../look"
 
 // A calendar section of the Dashboard: one month at a time, with a donut on each
-// day like the one in the donut charts (the day's applications, same colours). Clicking a
+// day like the one in the donut charts (the day's applications, same colors). Clicking a
 // day emits dayPicked(key) to show its report.
 //
 // Full daily records are only kept for a while (see Usage.DAILY_KEEP); older days
@@ -15,11 +16,10 @@ import "../js/usage.js" as Usage
 // It does not scroll: it is a section of a page that scrolls as a whole, and it is
 // as wide as that page makes it.
 ColumnLayout {
+    id: view
     DurationFormat {
         id: fmtDuration
     }
-
-    id: view
 
     property var store: null
 
@@ -51,61 +51,69 @@ ColumnLayout {
     }
 
     function durationText(secs) {
-        return fmtDuration.text(secs)
+        return fmtDuration.text(secs);
     }
 
     function pad2(n) {
-        return n < 10 ? "0" + n : "" + n
+        return n < 10 ? "0" + n : "" + n;
     }
 
     // What the tooltip of a day says: the date, its screen time and its five most
     // used applications
     function tipFor(key, secs) {
         if (key === "") {
-            return ""
+            return "";
         }
-        var lines = [Qt.formatDate(Usage.parseDateKey(key), Locale.LongFormat)]
+        var lines = [Look.formatDate(Usage.parseDateKey(key), "long")];
         if (secs < 1) {
-            lines.push(i18n("No usage recorded"))
-            return lines.join("\n")
+            lines.push(i18n("No usage recorded"));
+            return lines.join("\n");
         }
-        lines.push(i18n("Screen time: %1", durationText(secs)))
-        var apps = Usage.appsForRange(store.records, key, 1).slice(0, 5)
+        lines.push(i18n("Screen time: %1", durationText(secs)));
+        var apps = Usage.appsForRange(store.records, key, 1).slice(0, 5);
         if (apps.length > 0) {
-            lines.push(i18n("Top applications:"))
+            lines.push(i18n("Top applications:"));
         }
         for (var i = 0; i < apps.length; i++) {
-            lines.push((apps[i].name || apps[i].key) + ": " + durationText(apps[i].secs))
+            lines.push((apps[i].name || apps[i].key) + ": " + durationText(apps[i].secs));
         }
-        return lines.join("\n")
+        return lines.join("\n");
     }
 
     // A day's donut as DayRing takes it
     function ringSpec(key) {
-        var apps = Usage.appsForRange(store.records, key, 1)
-        var slices = Usage.donutSlices(apps, "other")
-        return JSON.stringify(slices.map(s => [s.fraction, s.color]))
+        var apps = Usage.appsForRange(store.records, key, 1);
+        var slices = Usage.donutSlices(apps, "other", Look.piePalette, Look.appOverrides);
+        return JSON.stringify(slices.map(s => [s.fraction, s.color]));
     }
 
     // The days of the month as cells, with empty ones before the first day (so it
     // falls on the right weekday) and after the last (to end the week)
     function buildCells() {
-        var records = store.records
-        var parts = month.split("-")
-        var year = parseInt(parts[0], 10)
-        var mon = parseInt(parts[1], 10)
-        var count = new Date(year, mon, 0).getDate()
-        var offset = (new Date(year, mon - 1, 1).getDay() - Qt.locale().firstDayOfWeek + 7) % 7
-        var list = []
-        var i
+        var records = store.records;
+        var parts = month.split("-");
+        var year = parseInt(parts[0], 10);
+        var mon = parseInt(parts[1], 10);
+        var count = new Date(year, mon, 0).getDate();
+        var offset = (new Date(year, mon - 1, 1).getDay() - Qt.locale().firstDayOfWeek + 7) % 7;
+        var list = [];
+        var i;
         for (i = 0; i < offset; i++) {
-            list.push({ key: "", dayNum: 0, secs: 0, has: false, future: false, today: false, ring: "[]" })
+            list.push({
+                key: "",
+                dayNum: 0,
+                secs: 0,
+                has: false,
+                future: false,
+                today: false,
+                ring: "[]"
+            });
         }
-        var sum = 0
-        var active = 0
+        var sum = 0;
+        var active = 0;
         for (var d = 1; d <= count; d++) {
-            var key = month + "-" + pad2(d)
-            var secs = Usage.totalFor(records, key)
+            var key = month + "-" + pad2(d);
+            var secs = Usage.totalFor(records, key);
             list.push({
                 key: key,
                 dayNum: d,
@@ -114,85 +122,93 @@ ColumnLayout {
                 future: key > store.todayKey,
                 today: key === store.todayKey,
                 ring: secs >= 1 ? ringSpec(key) : "[]"
-            })
-            sum += secs
+            });
+            sum += secs;
             if (secs >= 1) {
-                active++
+                active++;
             }
         }
         while (list.length % 7 !== 0) {
-            list.push({ key: "", dayNum: 0, secs: 0, has: false, future: false, today: false, ring: "[]" })
+            list.push({
+                key: "",
+                dayNum: 0,
+                secs: 0,
+                has: false,
+                future: false,
+                today: false,
+                ring: "[]"
+            });
         }
 
-        recordedSecs = sum
-        activeDays = active
-        hasFoldedDays = Usage.has(store.months, month)
-        monthSecs = sum + Usage.totalFor(store.months, month)
-        return list
+        recordedSecs = sum;
+        activeDays = active;
+        hasFoldedDays = Usage.has(store.months, month);
+        monthSecs = sum + Usage.totalFor(store.months, month);
+        return list;
     }
 
     // Updates the model in place when the days are the same, so the donuts are not
     // rebuilt on every refresh
     function syncModel(list) {
-        var same = list.length === cells.count
+        var same = list.length === cells.count;
         for (var i = 0; same && i < list.length; i++) {
-            same = cells.get(i).key === list[i].key
+            same = cells.get(i).key === list[i].key;
         }
         if (!same) {
-            cells.clear()
+            cells.clear();
             for (var n = 0; n < list.length; n++) {
-                cells.append(list[n])
+                cells.append(list[n]);
             }
-            return
+            return;
         }
         for (var j = 0; j < list.length; j++) {
             if (list[j].key !== "") {
-                cells.set(j, list[j])
+                cells.set(j, list[j]);
             }
         }
     }
 
     function findEarliestMonth() {
-        var first = thisMonth
+        var first = thisMonth;
         for (var k in store.records) {
             if (Usage.has(store.records, k) && Usage.monthKey(k) < first) {
-                first = Usage.monthKey(k)
+                first = Usage.monthKey(k);
             }
         }
         for (var m in store.months) {
             if (Usage.has(store.months, m) && m < first) {
-                first = m
+                first = m;
             }
         }
-        return first
+        return first;
     }
 
     function refresh() {
         if (!store || thisMonth === "") {
-            return
+            return;
         }
         if (month === "") {
-            month = thisMonth
+            month = thisMonth;
             // The change of month refreshes
-            return
+            return;
         }
         try {
-            earliestMonth = findEarliestMonth()
-            syncModel(buildCells())
+            earliestMonth = findEarliestMonth();
+            syncModel(buildCells());
         } catch (e) {
-            console.warn("DigitalWellbeing: could not build the calendar:", e)
+            console.warn("DigitalWellbeing: could not build the calendar:", e);
         }
     }
 
     function shiftMonth(delta) {
-        month = Usage.shiftMonthKey(month, delta)
+        month = Usage.shiftMonthKey(month, delta);
     }
 
     Connections {
         target: view.store
         function onRevisionChanged() {
             if (view.visible) {
-                view.refresh()
+                view.refresh();
             }
         }
     }
@@ -202,7 +218,7 @@ ColumnLayout {
     onThisMonthChanged: refresh()
     onVisibleChanged: {
         if (visible) {
-            refresh()
+            refresh();
         }
     }
     Component.onCompleted: refresh()
@@ -227,7 +243,7 @@ ColumnLayout {
         }
 
         PlasmaComponents3.Label {
-            text: view.month !== "" ? Qt.formatDate(Usage.parseMonthKey(view.month), "MMMM yyyy") : ""
+            text: view.month !== "" ? Look.formatDate(Usage.parseMonthKey(view.month), "month") : ""
             font.bold: true
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
@@ -357,7 +373,7 @@ ColumnLayout {
                         cursorShape: cell.clickable ? Qt.PointingHandCursor : Qt.ArrowCursor
                         onClicked: {
                             if (cell.clickable) {
-                                view.dayPicked(cell.key)
+                                view.dayPicked(cell.key);
                             }
                         }
 
@@ -373,7 +389,7 @@ ColumnLayout {
                             function onSecsChanged() {
                                 // Today keeps growing while the pointer rests on it
                                 if (area.containsMouse) {
-                                    area.tipText = view.tipFor(cell.key, cell.secs)
+                                    area.tipText = view.tipFor(cell.key, cell.secs);
                                 }
                             }
                         }

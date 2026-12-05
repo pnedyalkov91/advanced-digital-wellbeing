@@ -416,6 +416,16 @@ Item {
         _displayDirty = true
     }
 
+    // Only the day's total (no application): the applications are not monitored
+    function addTotal(day, secs) {
+        var total = Usage.addTotal(records, day, secs)
+        if (day === todayKey) {
+            todaySecs = total
+        }
+        _dirty = true
+        _displayDirty = true
+    }
+
     function flush() {
         if (!(_dirty || _monthsDirty || _categoriesDirty) || !config) {
             return

@@ -70,6 +70,17 @@ KCM.SimpleKCM {
     property bool cfg_showLockedHint: true
     property bool cfg_showEditButton: true
     property bool cfg_showConfigureButton: true
+    // Widget: the colors of the graphs ("" = the default)
+    property string cfg_colorScreenOn: ""
+    property string cfg_colorScreenLocked: ""
+    property string cfg_colorScreenOff: ""
+    property string cfg_colorApps: ""
+    property string cfg_colorAppMap: ""
+    property string cfg_colorCategories: ""
+    // Misc: dates, times and lengths of time
+    property string cfg_timeFormat: "system"
+    property string cfg_dateFormat: "system"
+    property string cfg_durationFormat: "words"
     // Misc
     property string cfg_dashboardLayout: ""
     property string cfg_reportsLayout: ""
@@ -112,6 +123,15 @@ KCM.SimpleKCM {
     property bool cfg_showLockedHintDefault: true
     property bool cfg_showEditButtonDefault: true
     property bool cfg_showConfigureButtonDefault: true
+    property string cfg_colorScreenOnDefault: ""
+    property string cfg_colorScreenLockedDefault: ""
+    property string cfg_colorScreenOffDefault: ""
+    property string cfg_colorAppsDefault: ""
+    property string cfg_colorAppMapDefault: ""
+    property string cfg_colorCategoriesDefault: ""
+    property string cfg_timeFormatDefault: "system"
+    property string cfg_dateFormatDefault: "system"
+    property string cfg_durationFormatDefault: "words"
     property string cfg_dashboardLayoutDefault: ""
     property string cfg_reportsLayoutDefault: ""
 
