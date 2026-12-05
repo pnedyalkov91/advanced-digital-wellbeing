@@ -15,7 +15,9 @@
         "Id": "org.kde.plasma.advanced-digital-wellbeing",
         "License": "GPL-3.0-or-later",
         "Name": "Advanced Digital Wellbeing",
-        "Version": "0.80.0 (Build 20261205)"
+        "Version": "1.0.0",
+        "Website": "https://github.com/pnedyalkov91/advanced-digital-wellbeing",
+        "BugReportUrl": "https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-NotificationArea": "true",
