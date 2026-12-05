@@ -216,7 +216,7 @@ Translations are welcome! If you would like to help translate the widget into yo
 
 1. Download the translation template:
 
-https://github.com/pnedyalkov91/advanced-digital-wellbeing/blob/main/translate/template.pot
+https://github.com/pnedyalkov91/advanced-digital-wellbeing/blob/main/translation/template.pot
 
 2. Rename the file using your locale code. You can find a list of locale codes here:
 
