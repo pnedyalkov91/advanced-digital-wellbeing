@@ -1,0 +1,2044 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Advanced Digital Wellbeing package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Advanced Digital Wellbeing\n"
+"Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues\n"
+"POT-Creation-Date: 2026-12-05 09:34+0200\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: contents/ui/panel/PanelContent.qml:83
+msgid "%1 / %2"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:38
+#: contents/ui/config/backup/BackupSection.qml:85
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/backup/BackupSection.qml:435
+msgid "%1 entry in the file is not valid and will be left out."
+msgid_plural "%1 entries in the file are not valid and will be left out."
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/format/DurationFormat.qml:42
+#: contents/ui/config/configNotifications.qml:52
+#: contents/ui/config/configNotifications.qml:53
+#: contents/ui/config/configNotifications.qml:59
+#: contents/ui/config/configNotifications.qml:60
+#: contents/ui/config/tabs/ConfigMiscTab.qml:55
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:137
+#: contents/ui/components/sections/TimersSection.qml:131
+#: contents/ui/panel/PanelContent.qml:78 contents/ui/panel/PanelContent.qml:81
+msgid "%1 left"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:46
+#: contents/ui/config/configNotifications.qml:54
+#: contents/ui/config/configNotifications.qml:61
+#: contents/ui/config/tabs/ConfigMiscTab.qml:55
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/backup/BackupSection.qml:89
+#: contents/ui/config/configGeneral.qml:83
+msgid "%1 month"
+msgid_plural "%1 months"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/backup/BackupSection.qml:428
+msgid "%1 month of this history is older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
+msgid_plural "%1 months of this history are older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+#: contents/ui/main.qml:128
+msgid "%1 of %2"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:414
+msgctxt "@info %1 size in points, %2 font family"
+msgid "%1 pt %2"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:50
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/backup/BackupSection.qml:190
+msgid "%1 setting"
+msgid_plural "%1 settings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/backup/BackupSection.qml:198
+#: contents/ui/config/backup/BackupSection.qml:254
+#: contents/ui/config/backup/BackupSection.qml:413
+msgid "%1 timer"
+msgid_plural "%1 timers"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/configGeneral.qml:83
+msgid "%1 year"
+msgid_plural "%1 years"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:332
+#, javascript-format
+msgctxt "@label chart axis, days"
+msgid "%1d"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:332
+msgctxt "@label chart axis, days and hours"
+msgid "%1d %2h"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:328
+msgctxt "@label chart axis, hours"
+msgid "%1h"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:328
+msgctxt "@label chart axis, hours and minutes"
+msgid "%1h %2m"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:323
+msgctxt "@label chart axis, minutes"
+msgid "%1m"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:320
+#, javascript-format
+msgctxt "@label chart axis, seconds"
+msgid "%1s"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:108
+msgid "0 means no warning."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:101
+msgid "12-hour"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:100
+msgid "24-hour"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:442
+msgid "Add"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:289
+msgid "Add timer"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:368
+msgid "Adds a file made by the export. Days and months that are already here are kept when they hold more time, so nothing is counted twice and importing the same file again changes nothing."
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:204
+#: contents/ui/config/backup/BackupSection.qml:304
+#: contents/ui/config/backup/BackupSection.qml:319
+msgid "All files (*)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+msgid "All the items next to each other, one line."
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:209
+msgid "Almost at the goal:"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:128
+msgid "Almost out of time:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:321
+msgid "Always left out:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:267
+msgid "An application without a color of its own gets one of these, the most used first."
+msgstr ""
+
+#: contents/config/config.qml:30
+msgid "Appearance"
+msgstr ""
+
+#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/TimersSection.qml:498
+msgid "Application"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:245
+msgid "Application color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:246
+msgid "Application no. %1"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/AppsGroup.qml:41
+msgid "Applications"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:64
+msgid "Applications first shown:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:180
+msgid "Applications:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:131
+msgid "As a clock"
+msgstr ""
+
+#: contents/ui/config/editors/AppColorsEditor.qml:190
+#: contents/ui/config/tabs/ConfigPanelTab.qml:297
+msgid "Automatic"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+msgid "Automatic (the system font)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:306
+msgid "Automatic fits as many rows as the panel's height allows. Items that do not fit take turns."
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:767
+msgid "Average: %1"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:626
+msgctxt "@label average usage in a chart, %1 is a duration like 2h 15m"
+msgid "Avg. %1"
+msgstr ""
+
+#: contents/ui/config/editors/AppColorsEditor.qml:211
+msgid "Back to automatic"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:257
+msgid "Back to the default colors"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:399
+msgid "Backup"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:194
+msgid "Bars"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:453
+msgid "Bold"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:186
+msgid "Browse…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Bullet  •"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:335
+msgid "By day"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:342
+msgid "By month"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:338 contents/ui/popup/ReportsView.qml:345
+msgid "By week"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:249
+#: contents/ui/popup/DashboardView.qml:221
+msgid "Calendar"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:418
+#: contents/ui/components/sections/TimersSection.qml:626
+#: contents/ui/config/backup/BackupSection.qml:449
+msgid "Cancel"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/CategoriesGroup.qml:35
+#: contents/ui/popup/DashboardView.qml:139
+#: contents/ui/popup/DashboardView.qml:205
+msgid "Categories"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:205
+msgid "Categories are worked out from the time of the applications, so they need Applications to be turned on."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:190
+msgid "Categories:"
+msgstr ""
+
+#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/TimersSection.qml:498
+msgid "Category"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:302
+msgid "Category color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+msgid "Change at once"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:315
+msgid "Change rows every:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:156
+msgid "Check screen lock every (seconds):"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:406
+msgid "Choose Font…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:88
+msgid "Choose a Panel Font"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:201
+msgid "Choose an application"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:534
+msgid "Choose an application…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:132
+msgid "Choose an icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:359
+msgid "Choose what the panel shows and drag the items by their handle to put them in order. A goal or timer that is not set is left out."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:390
+msgid "Choose what to import from %1."
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:774
+msgid "Click to open"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:288
+msgid "Close the list"
+msgstr ""
+
+#: contents/ui/config/editors/AppColorsEditor.qml:99
+msgid "Color of %1"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:225
+msgid "Colors: applications"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:288
+msgid "Colors: categories"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:185
+msgid "Colors: screen time"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:135
+msgid "Configure button:"
+msgstr ""
+
+#: contents/ui/popup/FullRepresentation.qml:123
+msgid "Configure…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:48
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:37
+msgid "Content"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:113
+msgid "Count time for:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:109
+msgid "Counted since the goal was set or last reset"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:335
+msgid "Counted since the timer was set or last reset"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:109
+msgid "Counting"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:403
+#: contents/ui/components/sections/TimersSection.qml:611
+msgid "Counts from the moment you press Apply."
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:403
+#: contents/ui/components/sections/TimersSection.qml:611
+msgid "Counts from the moment you save it."
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgctxt "Custom choice of days"
+msgid "Custom"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Custom…"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:294
+msgid "Daily average"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:221
+#: contents/ui/config/configNotifications.qml:259
+msgid "Daily goal:"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:578
+#: contents/ui/config/configNotifications.qml:140
+#: contents/ui/config/configNotifications.qml:178
+msgid "Daily limit:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:262
+msgid "Daily screen time"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:370
+msgid "Daily screen time:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Dash  –"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:47
+#: contents/ui/popup/FullRepresentation.qml:86
+msgid "Dashboard"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:166
+msgid "Dashboard:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:59
+msgid "Dates and times"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:63
+msgid "Dates:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:69
+msgid "Day first"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:114
+msgid "Days:"
+msgstr ""
+
+#: contents/ui/config/controls/ColorField.qml:71
+#: contents/ui/config/controls/ColorSwatch.qml:64
+#: contents/ui/config/editors/MessageEditor.qml:99
+#: contents/ui/config/tabs/ConfigPanelTab.qml:138
+msgid "Default"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:41
+msgid "Default tab:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:332
+msgid "Delete goal"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:449
+msgid "Delete timer"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:30
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:159
+msgctxt "App category"
+msgid "Development"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:41
+msgid "Disabled"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:352
+msgid "Done"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:337
+msgid "Drag a section by its handle, or use the arrows. Remove what you don't need; removed sections are listed at the end, to add again."
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:182
+msgid "Drawn as"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+msgid "Drawn like the rest"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:274
+msgid "Each application:"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:437
+msgid "Each circle shows how the day was split between applications, like the one above."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:149
+msgid "Each of these applications is credited with the whole time, so the times of the applications can add up to more than the day's total. The total counts the time in which at least one of them was in use."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:125
+msgid "Edit button:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:315
+msgid "Edit goal"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:360
+msgid "Edit screen goal"
+msgstr ""
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Edit the Dashboard"
+msgstr ""
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Edit the Reports"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:432
+#: contents/ui/components/sections/TimersSection.qml:488
+msgid "Edit timer"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:36
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:165
+msgctxt "App category"
+msgid "Education"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+msgid "Enabled"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:173
+msgid "Ends at"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Ends at %1"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:74
+msgid "Ends at {end}, in {left}."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:125
+msgid "Every application with a visible window"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:92
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Every day"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:108
+msgid "Every day, all day"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:133
+msgid "Every open application, even minimized"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:407
+msgid "Every section is on this page."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:288
+msgid "Exclude an application…"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:220
+msgid "Excluded applications"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:300
+msgid "Export to a JSON file"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:338
+msgid "Export to a JSON file…"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:333
+msgid "Export:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+msgid "Fade between the rows"
+msgstr ""
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Finish editing"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:51
+msgid "Firefox"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:374
+msgid "Font"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:382
+msgid "Font:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:81
+msgid "Forever"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Found the installed application %1."
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:61
+msgctxt "Day of the week, short"
+msgid "Fri"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:41
+msgctxt "Day of the week"
+msgid "Friday"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:31
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:160
+msgctxt "App category"
+msgid "Games"
+msgstr ""
+
+#: contents/config/config.qml:25
+msgid "General"
+msgstr ""
+
+#: contents/ui/config/editors/MessageEditor.qml:103
+msgid "Go back to the default title and text"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:650
+#: contents/ui/panel/PanelContent.qml:108
+msgid "Goal"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+msgid "Goal %1"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+msgid "Goal reached"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:247
+msgid "Goal reached:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:105
+msgid "Goal: %1 of screen time a day"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:32
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:161
+msgctxt "App category"
+msgid "Graphics"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:90
+msgid "Height:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+msgid "Hidden"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+msgid "Hidden, only the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+msgid "Hidden, only the information"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:365
+msgid "History"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:394
+msgid "History is kept for %1: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so a long history stays small. Anything older than %1 is deleted for good; use Export below to keep a copy."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:392
+msgid "History is kept for ever: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so even a very long history stays small."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:579
+msgctxt "Horizontal offset"
+msgid "Horizontal:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:110
+msgid "How many (up to 5):"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:287
+#: contents/ui/config/tabs/ConfigPanelTab.qml:114
+msgid "Icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:119
+msgid "Icon:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:442
+msgid "Import"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:316
+msgid "Import from a JSON file"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:359
+msgid "Import from a JSON file…"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:354
+msgid "Import:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:216
+msgid "Imported %1."
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:117
+msgid "In a message you can use {name} (the application, category or \"Screen time\"), {used} (time used today), {limit} (the limit or goal), {left} (time left) and {end} (the end time of a schedule). Leave a field empty to use the default."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:180
+msgid "In the System Tray, in a vertical panel and on the desktop only the icon is shown."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:129
+msgid "In words"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:300
+msgid "Include all again"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:276
+msgid "Include this application again"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:161
+msgid "Information"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:167
+msgid "Information:"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:28
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:157
+msgctxt "App category"
+msgid "Internet"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:459
+msgid "Italic"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:349
+msgid "Items"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:304
+#: contents/ui/config/backup/BackupSection.qml:319
+msgid "JSON files (*.json)"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:369
+msgid "Keep history for:"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:204
+msgid "Launchers (*.desktop)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:189
+msgid "Layout:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:108
+#: contents/ui/components/sections/TimersSection.qml:334
+msgid "Left: %1"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:82
+msgid "Legend:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:123
+msgid "Lengths of time:"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Limit %1"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Limit reached"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:166
+#: contents/ui/config/tabs/ConfigPanelTab.qml:483
+msgid "Limit reached:"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:331
+msgid "Limit: %1 a day"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:191
+msgid "Lines"
+msgstr ""
+
+#: contents/ui/components/widgets/ShowMoreButton.qml:44
+msgid "Load more"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:38
+msgid "Locked"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:204
+msgid "Locked screen color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:115
+msgid "Locked screen:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+msgid "Long (2 hours 5 minutes)"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+msgid "Looking for installed applications…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+msgid "Manual"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:173
+msgid "Misc"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:53
+msgctxt "Day of the week, short"
+msgid "Mon"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:33
+msgctxt "Day of the week"
+msgid "Monday"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:166
+msgid "Monitoring"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:80
+msgid "Month"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:70
+msgid "Month first"
+msgstr ""
+
+#: contents/ui/components/sections/DonutSection.qml:110
+msgid "Most used"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:246 contents/ui/main.qml:201
+msgid "Most used application"
+msgstr ""
+
+#: contents/ui/main.qml:201 contents/ui/popup/ReportsView.qml:269
+#: contents/ui/popup/ReportsView.qml:399
+msgid "Most used applications"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:98
+msgid "Most used applications:"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:255 contents/ui/popup/ReportsView.qml:391
+msgid "Most used categories"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:160
+msgid "Move down"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:151
+msgid "Move up"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:29
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:158
+msgctxt "App category"
+msgid "Multimedia"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+msgid "Multiple lines"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:298
+msgid "Name"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:360
+msgid "New screen goal"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:488
+msgid "New timer"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next day"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:277
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next month"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next week"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next year"
+msgstr ""
+
+#: contents/ui/config/editors/AppColorsEditor.qml:225
+msgid "No application has been recorded yet. It is listed here once it has been used."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:238
+msgid "No application is left out."
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+#: contents/ui/config/editors/AppColorsEditor.qml:225
+msgid "No application matches “%1”."
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+msgid "No applications found."
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:215
+msgid "No goal yet. Set a daily screen time goal and you will get a notification when you are nearly there and when you reach it."
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:297
+msgid "No timers yet. Add a daily limit for an application or a category and you will get a notification when it is nearly used up and when it ends."
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:728
+msgid "No usage"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:90
+msgid "No usage recorded"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:430
+msgid "No usage recorded in this month."
+msgstr ""
+
+#: contents/ui/components/sections/AppsGroup.qml:109
+#: contents/ui/components/sections/DonutSection.qml:171
+msgid "No usage recorded yet"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "None"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Not an installed application: it is recognised by its window name “%1”."
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:191
+msgid "Not in the list? Pick its launcher (.desktop file) or the program itself."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:224
+msgid "Not monitored:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:173
+#: contents/ui/config/configGeneral.qml:183
+msgid "Not recorded"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:103
+#: contents/ui/components/sections/TimersSection.qml:329
+msgid "Not running now"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:195
+msgid "Not used"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:213
+msgid "Nothing to show yet"
+msgstr ""
+
+#: contents/config/config.qml:35 contents/ui/config/configNotifications.qml:79
+msgid "Notifications"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:83
+#: contents/ui/config/configNotifications.qml:290
+msgid "Notifications:"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:133
+#: contents/ui/config/configNotifications.qml:214
+msgid "Notify shortly before the end"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:252
+msgid "Notify when the goal is reached"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:171
+msgid "Notify when the limit is reached"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:39
+#: contents/ui/config/configNotifications.qml:87
+msgid "Off"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:33
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:162
+msgctxt "App category"
+msgid "Office"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:446
+msgid "Older days of this month are only kept as part of the monthly total."
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:87
+msgid "On"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+msgid "One line"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:99
+msgid "Only on a schedule"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:148
+msgid "Opens these settings from the popup. In the System Tray the tray's own settings button is used instead."
+msgstr ""
+
+#: contents/ui/components/sections/DonutSection.qml:83
+msgid "Other"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:38
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:167
+msgctxt "App category"
+msgid "Other"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:231
+msgid "Other applications:"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:108
+msgid "Over the goal by %1"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:334
+msgid "Over the limit by %1"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:161
+msgid "Panel"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:363
+msgid "Part of this period is only known as a monthly total, so some bars are incomplete."
+msgstr ""
+
+#: contents/ui/popup/FullRepresentation.qml:106
+msgid "Paused while the screen is locked"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:190
+msgid "Pick at least one day."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Pipe  |"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:111
+msgid "Popup header"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:619
+msgid "Preview:"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous day"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:261
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous month"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous week"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous year"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:87
+msgid "Put “Goal” in front of the goal"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:85
+msgid "Put “Screen time” in front of the time"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:173
+msgid "Record the day's total and when the screen is on, locked or off"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:183
+msgid "Record the time of each application"
+msgstr ""
+
+#: contents/ui/components/sections/SectionFrame.qml:168
+msgid "Remove from this page"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:400
+msgid "Removed sections"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:51
+#: contents/ui/popup/FullRepresentation.qml:90
+msgid "Reports"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:177
+msgid "Reports:"
+msgstr ""
+
+#: contents/ui/components/sections/ReorderableSections.qml:345
+#: contents/ui/config/configNotifications.qml:286
+#: contents/ui/config/controls/ColorField.qml:82
+msgid "Reset"
+msgstr ""
+
+#: contents/ui/config/editors/AppColorsEditor.qml:135
+msgid "Reset all"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:315
+msgid "Reset all colors to the default"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:293
+msgid "Reset all to default"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:305
+msgid "Reset goal"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:169
+#: contents/ui/config/tabs/ConfigMiscTab.qml:180
+msgid "Reset the sections to the default"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:422
+msgid "Reset timer"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:289
+msgid "Rows at a time:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+msgid "Rows under each other that take turns: as many are shown at a time as fit in the panel, then the next ones fade in."
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:103
+#: contents/ui/components/sections/TimersSection.qml:329
+msgid "Running now, %1 left"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:63
+msgctxt "Day of the week, short"
+msgid "Sat"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:43
+msgctxt "Day of the week"
+msgid "Saturday"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:423
+#: contents/ui/components/sections/TimersSection.qml:631
+msgid "Save"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:254
+msgid "Saved %1, %2 and %3 to %4."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:347
+msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe: the history is lost when the widget is removed."
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:153
+#: contents/ui/config/configNotifications.qml:191
+#: contents/ui/config/configNotifications.qml:234
+#: contents/ui/config/configNotifications.qml:272
+msgid "Schedule:"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:37
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:166
+msgctxt "App category"
+msgid "Science"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:182
+#: contents/ui/popup/ReportsView.qml:383
+msgid "Screen"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:201
+#: contents/ui/config/configNotifications.qml:205
+#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:178
+#: contents/ui/popup/DashboardView.qml:191
+msgid "Screen goal"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:76
+msgid "Screen goal:"
+msgstr ""
+
+#: contents/ui/main.qml:164
+msgid "Screen locked"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:201
+msgid "Screen locked:"
+msgstr ""
+
+#: contents/ui/main.qml:170
+msgid "Screen off"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:216
+msgid "Screen off color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:213
+msgid "Screen off:"
+msgstr ""
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:158
+msgid "Screen on"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:65
+msgid "Screen on, locked, off:"
+msgstr ""
+
+#: contents/ui/components/core/TimerEngine.qml:116
+#: contents/ui/config/configNotifications.qml:58
+#: contents/ui/config/editors/PanelItemsEditor.qml:54
+#: contents/ui/config/tabs/ConfigPanelTab.qml:640 contents/ui/main.qml:239
+#: contents/ui/main.qml:260 contents/ui/panel/PanelContent.qml:98
+msgid "Screen time"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:192
+msgid "Screen time color"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:97
+msgid "Screen time goal ended"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:93
+msgid "Screen time goal reached"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:189
+msgid "Screen time, screen on:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:170
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:54
+msgid "Screen time:"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:93
+msgid "Screen time: %1"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:85
+msgid "Screen time: almost at your goal"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:89
+msgid "Screen time: goal ending soon"
+msgstr ""
+
+#: contents/ui/popup/DashboardView.qml:114
+#: contents/ui/popup/DashboardView.qml:184
+msgid "Screen today"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:105
+#: contents/ui/config/editors/AppColorsEditor.qml:127
+msgid "Search applications…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:162
+msgid "Sections"
+msgstr ""
+
+#: contents/ui/components/sections/AppsGroup.qml:78
+msgid "See all"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:226
+msgid "Separator:"
+msgstr ""
+
+#: contents/ui/config/configTimers.qml:108
+msgid "Set a daily screen time goal and daily limits for applications and categories. Each can instead run on certain days of the week until an end time, and you get a notification when that time is near and when it arrives. Press Apply to save; the widget picks the changes up at once, and anything you set in the widget shows up here too."
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:207
+msgid "Set goal"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:420
+msgid "Settings (none in the file)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:420
+msgid "Settings: %1 value"
+msgid_plural "Settings: %1 values"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:510
+msgid "Shadow Color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:507
+msgid "Shadow color:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:521
+msgid "Shadow intensity:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:568
+msgid "Shadow offset:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:546
+msgid "Shadow radius:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:495
+msgid "Shadow:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:130
+msgid "Short"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+msgid "Short (2h 5m)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
+msgid "Show a lock icon while counting is paused"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:325
+msgid "Show calendar"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
+msgid "Show how far each timer is"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
+msgid "Show how far the goal is"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
+msgid "Show how long the screen was on, locked and off today"
+msgstr ""
+
+#: contents/ui/components/widgets/ShowMoreButton.qml:44
+msgid "Show less"
+msgstr ""
+
+#: contents/ui/main.qml:89
+msgid "Show the Dashboard"
+msgstr ""
+
+#: contents/ui/main.qml:97
+msgid "Show the Reports"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:149
+msgid "Show the icon:"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:91
+msgid "Show the name of the application. An application with neither icon nor name shows it anyway."
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:93
+msgid "Show the name of the category. A category with neither icon nor name shows it anyway."
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:89
+msgid "Show the name of the timer. A timer with neither icon nor name shows it anyway."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
+msgid "Show today's total"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+msgid "Shown"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+msgid "Shown beside the information"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+msgid "Shown in the warning color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+msgid "Shown next to the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:41
+msgid "Shown over the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:75
+msgid "Size"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:425
+msgid "Size:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Slash  /"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:266
+msgid "Space around it:"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:128
+msgid "Starts %1 at %2"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:158
+msgid "Starts at"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:123
+msgid "Starts today at %1"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:126
+msgid "Starts tomorrow at %1"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:447
+msgid "Style:"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:51
+msgctxt "Day of the week, short"
+msgid "Sun"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:31
+msgctxt "Day of the week"
+msgid "Sunday"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:34
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:163
+msgctxt "App category"
+msgid "System"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:161
+msgid "System Tray"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:68
+#: contents/ui/config/tabs/ConfigMiscTab.qml:99
+msgid "System default"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:472
+msgid "Text Color"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:469
+msgid "Text color:"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:121
+msgid "The application in front"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:129
+msgid "The application in front, and any playing sound"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:197
+msgid "The end time must be after the start time."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:161
+msgid "The file could not be read as text."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:159
+msgid "The file could not be read."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:258
+msgid "The file could not be written: %1"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:256
+msgid "The file was not written completely. Is there enough space on the disk?"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:363
+msgid "The hourly split was not kept for this day."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:329
+msgid "The settings of the widget cannot be reached from this dialog, so the history cannot be exported or imported here."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:104
+msgid "The size is in grid units (about the height of a line of text). The popup is never larger than the screen allows."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:82
+msgid "The time for {name} ended at {end}."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:231
+msgid "The time spent in these applications is not recorded at all: it counts neither for the application nor for the day's total. Time recorded before is kept."
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:208
+msgid "The tooltip is shown over the icon of the widget in a panel or in the System Tray. On the desktop the widget has no icon, so these settings are read-only and not used."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:216
+msgid "There was nothing to import."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:328
+msgid "These are windows of the desktop itself and not applications you use: the Plasma shell, the launcher (KRunner), the lock screen and the logout screen. They are never counted, and this list cannot be changed."
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:201
+msgid "These settings are not used when the widget is placed on the desktop: there it has no icon, and the popup is shown as it is. They apply when the widget is placed on a panel or in the System Tray."
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:204
+msgid "This covers every hour of every day, so there is no end time. Pick fewer days or hours."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:157
+msgid "This file was made by a newer version of the widget. Update the widget to import it."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:155
+msgid "This file was not made by the export of this widget."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:153
+msgid "This is not a JSON file."
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:288
+msgid "This month"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:194
+msgid "This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel."
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:187
+msgid "This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel."
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:59
+msgctxt "Day of the week, short"
+msgid "Thu"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:39
+msgctxt "Day of the week"
+msgid "Thursday"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:212
+msgid "Time format:"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:352
+msgid "Time left"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:77
+msgid "Time limit reached"
+msgstr ""
+
+#: contents/config/config.qml:40
+#: contents/ui/components/sections/TimersSection.qml:283
+#: contents/ui/config/configNotifications.qml:124
+#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:225
+#: contents/ui/popup/DashboardView.qml:198
+msgid "Timers"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:410
+msgid "Timers and screen goal (none in the file)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:413
+msgid "Timers and screen goal: %1 and the goal"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
+msgid "Timers:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:413
+msgid "Timers: %1"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:94
+msgid "Times:"
+msgstr ""
+
+#: contents/ui/main.qml:148 contents/ui/popup/ReportsView.qml:72
+msgid "Today"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:169
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:33
+msgid "Tooltip"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:37
+msgid "Tooltip:"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:60
+#: contents/ui/popup/DashboardView.qml:150
+#: contents/ui/popup/DashboardView.qml:213
+msgid "Top applications"
+msgstr ""
+
+#: contents/ui/components/sections/CalendarSection.qml:96
+msgid "Top applications:"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:62
+msgid "Top categories"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:337
+msgid "Transition:"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:55
+msgctxt "Day of the week, short"
+msgid "Tue"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:35
+msgctxt "Day of the week"
+msgid "Tuesday"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Until %1"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:320
+msgid "Up to:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:398
+msgid "Usage history (none in the file)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:401
+msgid "Usage history: %1 and %2, from %3 to %4"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:389
+msgid "Usage older than %1 is deleted for good, and the yearly reports can no longer go back further. Choose 5 years or more to keep a long history, or use Export below to keep a copy first."
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:352
+msgid "Used / limit"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:155
+msgid "Used for the screen time and the times of the applications everywhere in the widget. The panel has its own choice for the text it shows (Appearance > Panel)."
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:107
+#: contents/ui/components/sections/TimersSection.qml:333
+msgid "Used: %1"
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:35
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:164
+msgctxt "App category"
+msgid "Utilities"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:594
+msgctxt "Vertical offset"
+msgid "Vertical:"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:94
+msgid "Warn before the end (minutes):"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:57
+msgctxt "Day of the week, short"
+msgid "Wed"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:37
+msgctxt "Day of the week"
+msgid "Wednesday"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:76
+msgid "Week"
+msgstr ""
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:311
+msgid "Week %1 (%2)"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:130
+msgid "Week %1 · %2 – %3"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:95
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Weekdays"
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:98
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Weekends"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:216
+msgid "What is turned off is no longer recorded, and its sections are left out of the Dashboard, the Reports and the tooltip. Timers need Applications, and the screen goal and the calendar need Screen time. What was recorded before is kept, and shows again when you turn it back on."
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:165
+msgid "Widget"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:79
+msgid "Width:"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Windows of this application are recorded as “%1”."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:72
+msgid "With dots"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:610
+msgid "With no offset the shadow is an outline around the letters, which keeps text readable over a busy panel."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:195
+msgid "Work out the category of each application"
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:84
+msgid "Year"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:71
+msgid "Year first"
+msgstr ""
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:212
+msgid "You get a notification shortly before the end time and when it arrives."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:94
+msgid "You have spent {used} on screen today, your goal was {limit}."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:78
+msgid "You have used {name} for {limit} today."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:98
+msgid "Your screen time goal ended at {end}."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:90
+msgid "Your screen time goal ends at {end}, in {left}."
+msgstr ""
+
+#: contents/ui/components/format/ScheduleFormat.qml:110
+msgid "all day"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:326
+msgid "application"
+msgstr ""
+
+#: contents/ui/components/sections/TimersSection.qml:326
+msgid "category"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:256
+msgid "e.g. ›"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:59
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:61
+msgctxt "Hours, abbreviated, as in 2h 5m"
+msgid "h"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:381
+#: contents/ui/components/sections/TimersSection.qml:589
+msgctxt "Unit next to the hours box of a limit"
+msgid "hours"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:60
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:62
+msgctxt "Minutes, abbreviated, as in 2h 5m"
+msgid "m"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:392
+#: contents/ui/components/sections/TimersSection.qml:600
+msgctxt "Unit next to the minutes box of a limit"
+msgid "minutes"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:438
+msgid "pt"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:279
+#: contents/ui/config/tabs/ConfigPanelTab.qml:559
+msgid "px"
+msgstr ""
+
+#: contents/ui/components/format/DurationFormat.qml:61
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:63
+msgctxt "Seconds, abbreviated, as in 42s"
+msgid "s"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:328
+msgid "seconds"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:203
+msgid "the screen goal"
+msgstr ""
+
+#: contents/ui/panel/PanelContent.qml:78
+msgid "until %1"
+msgstr ""
+
+#: contents/ui/main.qml:126
+msgid "until %1 (%2 left)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:241
+msgid "usage history (%1 and %2 were new or more complete than what was here)"
+msgstr ""
+
+#: contents/ui/components/widgets/AppPicker.qml:161
+msgid "used before"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:70
+msgid "{left} left of today's {limit} limit."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:86
+msgid "{left} left of today's {limit} screen time goal."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:69
+msgid "{name}: almost out of time"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:73
+msgid "{name}: ending soon"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:81
+msgid "{name}: time is up"
+msgstr ""
+
+#: contents/ui/main.qml:219
+msgid "… and %1 more timer"
+msgid_plural "… and %1 more timers"
+msgstr[0] ""
+msgstr[1] ""
