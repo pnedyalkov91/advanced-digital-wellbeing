@@ -30,15 +30,18 @@ import "../../js/usage.js" as Usage
 // Export and import of the widget's data as one JSON file (General > Backup), so
 // the history, timers, goal and settings survive a reinstall.
 //
-// The usage records live in the widget's memory and are saved to the config every
-// few seconds, so this page works through the config, which both share
-// (Plasmoid.configuration; a write to it needs no Apply):
-//   export  asks the widget to save (syncFlushRequest), reads the records from the
-//           config and writes the file
-//   import  merges the file into the records read from the config (see
+// The usage records live in the widget's memory and are saved every few seconds,
+// to the database (SqlBackend.qml; the widget and this dialog open the same one) or,
+// where QtQuick.LocalStorage is missing, to the config. This page works through
+// the place the widget says it uses (cfg.storageMode) and through the config for
+// the signals between the two (Plasmoid.configuration; a write to it needs no Apply):
+//   export  asks the widget to save (syncFlushRequest), reads the records and
+//           writes the file
+//   import  merges the file into the records that were read (see
 //           Transfer.mergeHistory), writes the result back and asks the widget to
 //           read it again (syncReloadRequest). Timers, the goal and the settings are
 //           plain config values; the widget picks them up as it does from the dialog.
+//   delete  writes empty records and asks the widget to read them again.
 // The page's own cfg_ values are not used for any of it: the dialog writes those
 // back when Apply is pressed, and an old copy of the usage records would replace
 // the widget's.
@@ -53,7 +56,11 @@ ColumnLayout {
     signal settingsImported
 
     readonly property var cfg: Plasmoid.configuration
-    readonly property bool available: cfg !== undefined && cfg !== null && cfg.usageData !== undefined
+    // Where the widget keeps the history: "database", "config", or "" before it said
+    readonly property bool inDatabase: cfg !== undefined && cfg !== null && cfg.storageMode === "database"
+    // The database, when the widget uses it and this dialog found the same one
+    property var db: null
+    readonly property bool available: cfg !== undefined && cfg !== null && (inDatabase ? db !== null : (cfg.storageMode === "config" && cfg.usageData !== undefined))
 
     // "idle", "working" (a file is being written or read) or "preview" (a file was
     // read and is waiting to be imported)
@@ -97,13 +104,46 @@ ColumnLayout {
         flushTimer.restart();
     }
 
+    // The history as the widget has just saved it, or null when it cannot be read
     function readRecords() {
+        if (inDatabase) {
+            var stored = db !== null ? db.readAll() : null;
+            return stored === null ? null : {
+                archive: {},
+                recent: stored.days,
+                months: stored.months,
+                categories: stored.categories
+            };
+        }
         return {
             archive: Usage.parseStored(cfg.usageArchive),
             recent: Usage.parseStored(cfg.usageData),
             months: Usage.parseStored(cfg.usageMonths),
             categories: Usage.parseStored(cfg.appCategories)
         };
+    }
+
+    // Saves the whole history { days, months, categories } where the widget keeps
+    // it, and asks the widget to read it again. True when it was saved.
+    function writeRecords(history) {
+        if (inDatabase) {
+            if (db === null || !db.replaceAll(history)) {
+                return false;
+            }
+        } else {
+            var parts = Usage.splitArchive(history.days, today());
+            cfg.usageArchive = JSON.stringify(parts.archive);
+            cfg.usageData = JSON.stringify(parts.recent);
+            cfg.usageMonths = JSON.stringify(history.months);
+            cfg.appCategories = JSON.stringify(history.categories);
+        }
+        cfg.syncReloadRequest = (cfg.syncReloadRequest + 1) % 1000000;
+        return true;
+    }
+
+    function readFailure() {
+        section.stage = "idle";
+        showResult(Kirigami.MessageType.Error, i18n("The history could not be read."));
     }
 
     // ── Export ─────────────────────────────────────────────────
@@ -113,6 +153,10 @@ ColumnLayout {
         result.visible = false;
         afterFlush(function () {
             var records = readRecords();
+            if (records === null) {
+                section.readFailure();
+                return;
+            }
             var data = Transfer.buildExport({
                 archive: records.archive,
                 recent: records.recent,
@@ -224,6 +268,10 @@ ColumnLayout {
         section.stage = "working";
         afterFlush(function () {
             var records = readRecords();
+            if (records === null) {
+                section.readFailure();
+                return;
+            }
             var local = {
                 days: Object.assign({}, records.archive, records.recent),
                 months: records.months,
@@ -231,18 +279,44 @@ ColumnLayout {
             };
             var day = today();
             var merged = Transfer.mergeHistory(local, data, day);
-            var parts = Usage.splitArchive(merged.days, day);
-            cfg.usageArchive = JSON.stringify(parts.archive);
-            cfg.usageData = JSON.stringify(parts.recent);
-            cfg.usageMonths = JSON.stringify(merged.months);
-            cfg.appCategories = JSON.stringify(merged.categories);
-            cfg.syncReloadRequest = (cfg.syncReloadRequest + 1) % 1000000;
+            if (!writeRecords(merged)) {
+                section.stage = "idle";
+                if (settingsDone) {
+                    section.settingsImported();
+                }
+                showResult(Kirigami.MessageType.Error, i18n("The history could not be saved."));
+                return;
+            }
             var s = merged.stats;
             finish(i18n("usage history (%1 and %2 were new or more complete than what was here)", daysText(s.daysAdded + s.daysUpdated), monthsText(s.monthsAdded + s.monthsUpdated)));
         });
     }
 
+    // ── Delete ─────────────────────────────────────────────────
+
+    // Writes empty records and asks the widget to read them: it then starts over
+    // (timers, the goal and the settings are not touched)
+    function deleteHistory() {
+        deleteMessage.visible = false;
+        result.visible = false;
+        if (writeRecords({ days: {}, months: {}, categories: {} })) {
+            showResult(Kirigami.MessageType.Positive, i18n("The usage history was deleted."));
+        } else {
+            showResult(Kirigami.MessageType.Error, i18n("The history could not be deleted."));
+        }
+    }
+
     // ── Pieces ─────────────────────────────────────────────────
+
+    // The database of the widget, when it keeps the history there. It is loaded
+    // through a Loader because the Qt module behind it may not be installed; the
+    // dialog only looks for the tables, it never creates them.
+    Loader {
+        id: dbLoader
+        visible: false
+        source: "../../components/core/SqlBackend.qml"
+        onLoaded: section.db = item.open(false) ? item : null
+    }
 
     FileTransfer {
         id: io
@@ -344,7 +418,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
-            text: i18n("Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe: the history is lost when the widget is removed.")
+            text: i18n("Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
         }
@@ -369,6 +443,44 @@ ColumnLayout {
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
         }
+    }
+
+    FormRow {
+        label: i18n("Delete:")
+        labelOnTop: true
+        enabled: section.available && section.stage === "idle"
+
+        PlasmaComponents3.Button {
+            text: i18n("Delete all history…")
+            icon.name: "edit-delete"
+            onClicked: deleteMessage.visible = true
+        }
+
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
+            wrapMode: Text.WordWrap
+            text: i18n("Deletes the recorded usage history from this computer. The timers, the screen goal and the settings are kept.")
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            opacity: 0.75
+        }
+    }
+
+    // Asked before anything is deleted; the close button cancels
+    Kirigami.InlineMessage {
+        id: deleteMessage
+        Layout.fillWidth: true
+        visible: false
+        type: Kirigami.MessageType.Warning
+        showCloseButton: true
+        text: i18n("All recorded usage history will be deleted for good. Export it first if you want to keep a copy.")
+        actions: [
+            Kirigami.Action {
+                text: i18n("Delete")
+                icon.name: "edit-delete"
+                onTriggered: section.deleteHistory()
+            }
+        ]
     }
 
     PlasmaComponents3.BusyIndicator {

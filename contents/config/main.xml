@@ -230,6 +230,10 @@
             <label>Changed by the settings dialog after it wrote imported usage records, so the widget reads them again (internal)</label>
             <default>0</default>
         </entry>
+        <entry name="storageMode" type="String">
+            <label>Where the widget keeps the usage history: "database" (SQLite) or "config" (these settings, when the Qt module QtQuick.LocalStorage is missing). Set by the widget for the settings dialog (internal)</label>
+            <default></default>
+        </entry>
         <entry name="usageData" type="String">
             <label>Recorded daily usage, stored as JSON (internal)</label>
             <default>{}</default>

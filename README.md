@@ -7,6 +7,7 @@ A privacy-first screen time and application usage widget built specifically for 
 *   **Works on X11 and Wayland:** Usage is read from Plasma's own task manager, not from a background daemon or an X11-only tool.
 *   **Full history, not just today:** A dashboard for today and reports by day, week, month and year, with drill-down from a year to a single hour.
 *   **Limits that help:** A daily screen time goal and timers for single applications or whole categories, with KDE notifications and your own message texts.
+*   **Light on the desktop:** The history is kept in a small SQLite database, only the changed day is written, and it does not bloat the Plasma configuration file (see [How it works](#️-how-it-works)).
 * **Backups:** If you need to reinstall your system or want to use the widget on another system, you can back up your statistics. Simply export your current statistics and import them on the new system or after reinstalling to keep your usage history.
 *   **Made for the panel:** Show screen time, goal, timers and your top applications right in the panel, in a single line or as rotating rows, with your own font and shadow.
 *   **Customizable:** Add, remove and reorder the sections of the Dashboard and Reports, and choose smooth lines or bars for every graph.
@@ -16,6 +17,7 @@ A privacy-first screen time and application usage widget built specifically for 
 - [📦 Installation](#-installation)
   - [⚠️ Prerequisites & Dependencies](#️-prerequisites--dependencies)
   - [🛠 Manual Installation](#-manual-installation-development)
+  - [🔄 Updating from 1.0.0](#-updating-from-100)
 - [🖼️ Screenshots](#️-screenshots)
 - [✨ Detailed Features](#-detailed-features)
 - [🌐 Translation](#-translation)
@@ -41,7 +43,9 @@ The widget needs no helper program and no background service. Everything runs in
 | **Application categories** | The `Categories=` line of each application's `.desktop` file, looked up in the user's, the system's, Flatpak and Snap folders. An application with no launcher is shown as "Other". |
 | **Installed applications** (for the timer's application picker) | The same `.desktop` files, read once with a shell command when the picker is first opened. Nothing about them is recorded. |
 | **Notifications** | KDE's own notification system (`org.kde.notification`), shown when a timer or the goal is about to end and when its limit is reached. Each notification is sent once per day. |
-| **Where the data is kept** | In the widget's own Plasma configuration, on your computer (see [What is stored on your computer](#what-is-stored-on-your-computer)). |
+| **Where the data is kept** | The usage history is in an SQLite database (Qt's `QtQuick.LocalStorage`) in plasmashell's own data folder, on your computer. Timers, the goal and the settings are in the widget's Plasma configuration (see [What is stored on your computer](#what-is-stored-on-your-computer)). |
+
+**Storage:** Each day and each month is one row in the database, and only the days that changed (normally just today) are written, a few kilobytes every ten seconds, in a single transaction, so a crash cannot leave half a write behind. Versions up to 1.0.0 rewrote the whole recent history into `~/.config/plasma-org.kde.plasma.desktop-appletsrc` every few seconds, a file that also holds your panel and desktop layout. If the Qt module `QtQuick.LocalStorage` is missing, the widget still works and keeps the history in the configuration as before (see [History database](#-history-database)).
 
 **History:** The last year is kept day by day, each day with its hourly split. Older days are folded into monthly totals, which are kept for as long as you choose (10 years by default, or forever, or a few months only). Everything older than that is deleted for good.
 
@@ -103,6 +107,18 @@ A few things are **optional**: the widget starts without them and falls back to 
 
 > Check with `command -v pactl busctl`.
 
+### 🗄 History database
+*The usage history is kept in an SQLite database through the Qt module `QtQuick.LocalStorage`. It is part of Qt Declarative, so it is normally installed with Plasma. Without it the widget falls back to the Plasma configuration file (as in 1.0.0) and the General settings show a warning.*
+
+| Distribution | Package Name |
+|---|---|
+| **Fedora / RHEL** | part of Qt Declarative (`qt6-qtdeclarative`), installed with Plasma |
+| **openSUSE** | part of the Qt 6 Declarative packages, installed with Plasma |
+| **Arch Linux** | part of Qt Declarative (`qt6-declarative`), installed with Plasma |
+| **Debian / Kubuntu / KDE Neon** | `qml6-module-qtquick-localstorage` |
+
+> Check with `find /usr -type d -path '*qt6/qml/QtQuick/LocalStorage' 2>/dev/null`.
+
 ## 🛠 Manual Installation (Development)
 Install from source:
 ```bash
@@ -123,6 +139,15 @@ To remove it again:
 ```bash
 kpackagetool6 --type Plasma/Applet --remove org.kde.plasma.advanced-digital-wellbeing
 ```
+
+## 🔄 Updating from 1.0.0
+Version 1.0.0 kept the usage history in `~/.config/plasma-org.kde.plasma.desktop-appletsrc`. Newer versions keep it in a [database](#-history-database) instead. There is nothing to do: **the first time the new version starts, the old history is moved into the database automatically**, and only after the database has been written and counted is it removed from the configuration file. Your timers, goal and settings stay where they were.
+
+- The old copy is only removed once the database holds the same number of days and months. If that is not the case, the history stays in the configuration file and the move is tried again at the next start. Moving it twice changes nothing.
+- If you want to be extra careful, use **Settings -> General -> Backup -> Export** with 1.0.0 before you update.
+- If the Qt module `QtQuick.LocalStorage` is not installed, the widget keeps working exactly as 1.0.0 did and tells you in the General settings.
+- Going back to 1.0.0 after the move starts a new, empty history there (the history stays in the database). Use Export in the new version first if you want to import it into 1.0.0.
+- All instances of the widget (for example one on each panel) now share one history. Before, every instance had its own.
 
 ---
 
@@ -207,7 +232,8 @@ kpackagetool6 --type Plasma/Applet --remove org.kde.plasma.advanced-digital-well
 - **Translatable:** All texts go through KDE's `i18n`.
 
 ### 💾 Backup
-- **Export and import:** Save the history, timers, goal and settings as one JSON file (*Settings -> General -> Backup*), so nothing is lost on a reinstall or a new computer.
+- **Export and import:** Save the history, timers, goal and settings as one JSON file (*Settings -> General -> Backup*), so nothing is lost on a reinstall or a new computer. The file has the same format as always, so exports from 1.0.0 can be imported.
+- **Delete all history:** The same page can erase the recorded history (timers, goal and settings are kept).
 
 ---
 
@@ -270,7 +296,7 @@ You can check the current translation coverage in translation-status.md.
         ├── panel/               The widget in the panel / tray and its tooltip
         ├── popup/               The popup: Dashboard and Reports tabs
         ├── components/
-        │   ├── core/            Usage tracker, store, timer engine, category lookup
+        │   ├── core/            Usage tracker, store, SQLite backend, timer engine, category lookup
         │   ├── format/          Translated names and texts (durations, schedules, categories)
         │   ├── charts/          Donut charts and line / bar graphs, each with a
         │   │   ├── pie/         Qt Graphs, KDE Quick Charts and Canvas backend
@@ -283,7 +309,7 @@ You can check the current translation coverage in translation-status.md.
         │   ├── editors/         Panel items, notification messages, application colors
         │   └── backup/          Export and import
         ├── look/                Shared formats and colors (singleton)
-        └── js/                  Pure JavaScript libraries (usage maths, layout, panel, transfer…)
+        └── js/                  Pure JavaScript libraries (usage maths, database SQL, layout, panel, transfer…)
 ```
 
 ---
@@ -308,11 +334,12 @@ It does **not** read window titles, documents, web addresses, keystrokes, screen
 To get the information above the widget runs a few short, fixed shell commands through Plasma's own executable data engine: `busctl` (lock state), `pactl` (sound, only in that mode), and `find`, `grep` and `awk` on `.desktop` files. Application ids are checked against a strict pattern before they are used in a command. The backup export and import also go through the shell, with the text sent as base64, so nothing in it can be taken for a command.
 
 ### What is stored on your computer
-- **Your usage history, timers, goal and settings** in the widget's Plasma configuration (`~/.config/plasma-org.kde.plasma.desktop-appletsrc`). This file is plain text, like the settings of every Plasma widget, so anyone who can read your home folder can read your history. Applications you exclude are not recorded at all.
+- **Your usage history** in an SQLite database in plasmashell's QML offline storage, normally `~/.local/share/plasmashell/QML/OfflineStorage/Databases/` (the file name is derived from the database name `advanced-digital-wellbeing`; `grep -rl advanced-digital-wellbeing ~/.local/share --include='*.ini'` finds it). The database is not encrypted, so anyone who can read your home folder can read your history. Applications you exclude are not recorded at all.
+- **Your timers, goal and settings** in the widget's Plasma configuration (`~/.config/plasma-org.kde.plasma.desktop-appletsrc`), a plain text file like the settings of every Plasma widget. Without the Qt module `QtQuick.LocalStorage` the usage history is also kept there, and so is history recorded by version 1.0.0 or earlier until it has been moved to the database.
 - **Backup files** only if you export one, in the place you choose.
 - The retention you set decides how long monthly totals are kept; older data is deleted for good (*Settings -> General -> History*).
 
-To erase everything, remove the widget from your panel or desktop (and delete its entries from the configuration file above).
+To erase the history, use **Settings -> General -> Backup -> Delete all history**. Removing the widget from your panel or desktop does **not** delete the database, so a widget you add later picks the history up again; to remove it completely, delete the database files found with the command above (and the widget's entries from the configuration file).
 
 ### What the widget does not do
 It does not collect personal data, use cookies, contact any server, or send anything to the developer. The widget is open source, so you can verify all of the above in the code.

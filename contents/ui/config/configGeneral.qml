@@ -395,6 +395,15 @@ KCM.SimpleKCM {
             }
         }
 
+        // Without the Qt module the history stays in the settings file, as it did before
+        Kirigami.InlineMessage {
+            Layout.fillWidth: true
+            Layout.maximumWidth: Kirigami.Units.gridUnit * 40
+            visible: Plasmoid.configuration.storageMode === "config"
+            type: Kirigami.MessageType.Warning
+            text: i18n("The history is kept in the settings file of the widget, because the Qt module QtQuick.LocalStorage is not installed. Install it to keep the history in a database instead (see the README).")
+        }
+
         SectionHeader {
             title: i18n("Backup")
         }

@@ -18,19 +18,29 @@
 
 import QtQuick
 import "../../js/usage.js" as Usage
+import "../../js/transfer.js" as Transfer
+import "../../js/db.js" as Db
 
 // In-memory usage store with throttled persistence.
 //
 // Dependencies are injected from main.qml (config = Plasmoid.configuration) so
-// this file has no direct dependency on the Plasmoid attached type. To move
-// storage elsewhere (own JSON file, SQLite, a daemon), replace load() and
-// flush(); the rest of the widget only uses `records`, `months`, `categories`,
-// `todaySecs`, `todayKey` and `revision`.
+// this file has no direct dependency on the Plasmoid attached type. The rest of
+// the widget only uses `records`, `months`, `categories`, `todaySecs`, `todayKey`
+// and `revision`, so where the history is saved is decided here alone.
 //
 // Days older than Usage.DAILY_KEEP are folded into per-month records, which are
-// kept for `retentionMonths` months (0 = for ever). The days themselves are saved in two parts:
-// the last Usage.RECENT_DAYS in `usageData` (rewritten every few seconds) and the
-// older ones in `usageArchive` (rewritten only when they change).
+// kept for `retentionMonths` months (0 = for ever).
+//
+// Storage:
+//   - An SQLite database (SqlBackend.qml, QtQuick.LocalStorage), one row per day
+//     and per month. Only the days that changed are written, every few seconds.
+//     Versions up to 1.0.0 kept the history in the Plasma configuration; load()
+//     moves it into the database the first time (see _adoptLegacy).
+//   - Where the Qt module QtQuick.LocalStorage is not installed the history stays
+//     in the configuration as it was: the last Usage.RECENT_DAYS in `usageData`
+//     (rewritten every few seconds) and the older days in `usageArchive`
+//     (rewritten only when they change). The mode is published as `storageMode`
+//     for the settings dialog.
 Item {
     id: store
     visible: false
@@ -91,11 +101,129 @@ Item {
     // Days older than Usage.RECENT_DAYS are written to their own config entry, only
     // when they changed: the first day not in the archive when it was last written,
     // and whether it changed since (a day moved in, or the time off was filed on one)
+    // (configuration mode only)
     property string _archiveCutoff: ""
     property bool _archiveDirty: false
     property bool _monthsDirty: false
     property bool _categoriesDirty: false
     property bool _displayDirty: false
+
+    // The database (a SqlBackend), or null when the history is kept in the
+    // configuration. "database" or "config", published to the settings dialog.
+    property var _sql: null
+    readonly property string storageMode: _sql !== null ? "database" : "config"
+    // Database mode: the days changed since they were last written (a set of day
+    // keys), and whether every day has to be written (days were folded or
+    // removed, the history was replaced)
+    property var _dirtyDays: ({})
+    property bool _allDaysDirty: false
+
+    // The database is loaded on demand: where QtQuick.LocalStorage is missing the
+    // Loader fails and the store works without it.
+    Loader {
+        id: sqlLoader
+        asynchronous: false
+    }
+
+    // Marks the days a span of time off touched, for the database
+    function _touchSpan(startMs, endMs) {
+        var days = Db.daysOfSpan(startMs, endMs)
+        if (days === null) {
+            _allDaysDirty = true
+            return
+        }
+        for (var i = 0; i < days.length; i++) {
+            _dirtyDays[days[i]] = true
+        }
+    }
+
+    // Marks the days before `cutoff` (only those that have an hourly split when
+    // `withHours`), for the database
+    function _touchOlderThan(cutoff, withHours) {
+        for (var k in records) {
+            if (Usage.has(records, k) && k < cutoff && (!withHours || (records[k] && records[k].hours))) {
+                _dirtyDays[k] = true
+            }
+        }
+    }
+
+    // The database, opened (and its tables made), or null
+    function _openDatabase() {
+        if (sqlLoader.status !== Loader.Ready) {
+            sqlLoader.source = "SqlBackend.qml"
+        }
+        if (sqlLoader.status === Loader.Ready && sqlLoader.item && sqlLoader.item.open(true)) {
+            return sqlLoader.item
+        }
+        console.warn("DigitalWellbeing: the history database is not available, keeping the history in the configuration")
+        return null
+    }
+
+    // Tells the settings dialog where the history is, once per change
+    function _publishStorageMode() {
+        if (config && config.storageMode !== storageMode) {
+            config.storageMode = storageMode
+        }
+    }
+
+    // History that older versions kept in the configuration is moved into the
+    // database: merged into what is there (the bigger record of a day or month
+    // wins, nothing is added up, so doing it twice changes nothing) and, once the
+    // database holds it, removed from the configuration. Returns true when there
+    // was any, with everything marked to be written.
+    function _adoptLegacy() {
+        if (!config || _sql === null) {
+            return false
+        }
+        var days = Object.assign({}, Usage.parseStored(config.usageArchive), Usage.parseStored(config.usageData))
+        var legacyMonths = Usage.parseStored(config.usageMonths)
+        var legacyCategories = Usage.parseStored(config.appCategories)
+        if (Object.keys(days).length + Object.keys(legacyMonths).length + Object.keys(legacyCategories).length === 0) {
+            return false
+        }
+        var merged = Transfer.mergeHistory({
+            days: records,
+            months: months,
+            categories: categories
+        }, {
+            days: days,
+            months: legacyMonths,
+            categories: legacyCategories
+        }, todayKey)
+        records = merged.days
+        months = merged.months
+        categories = merged.categories
+        _markAllDirty()
+        return true
+    }
+
+    // The configuration no longer holds a copy of the history once the database
+    // has it. Only called after the database was written and counted.
+    function _clearLegacy() {
+        try {
+            config.usageData = "{}"
+            config.usageArchive = "{}"
+            config.usageMonths = "{}"
+            config.appCategories = "{}"
+            config.lastSeen = 0
+        } catch (e) {
+            console.warn("DigitalWellbeing: could not clear the old history from the configuration:", e)
+        }
+    }
+
+    function _markAllDirty() {
+        _dirty = true
+        _archiveDirty = true
+        _monthsDirty = true
+        _categoriesDirty = true
+        _allDaysDirty = true
+    }
+
+    // True when the database holds as many days and months as the store
+    function _databaseMatches() {
+        var c = _sql !== null ? _sql.counts() : null
+        return c !== null && c.days === Object.keys(records).length && c.months === Object.keys(months).length
+    }
 
     // Emitted while an app without a known category is being used.
     signal appSeen(string appKey)
@@ -104,11 +232,15 @@ Item {
 
     // Folds old days into months and drops expired months. Marks what changed.
     function _maintain(key) {
+        // The days that are about to be folded or lose their hours are written (or,
+        // once folded, deleted) by the database: marked before they change
+        _touchOlderThan(Usage.shiftDateKey(key, -(Math.max(1, Usage.DAILY_KEEP) - 1)), false)
         if (Usage.foldOldDays(records, months, Usage.DAILY_KEEP, key)) {
             _dirty = true
             _archiveDirty = true
             _monthsDirty = true
         }
+        _touchOlderThan(Usage.shiftDateKey(key, -(Math.max(1, Usage.HOURLY_KEEP) - 1)), true)
         if (Usage.pruneHours(records, Usage.HOURLY_KEEP, key)) {
             _dirty = true
             _archiveDirty = true
@@ -119,11 +251,27 @@ Item {
     }
 
     function load() {
-        // Recent days and the archive are one set of records in memory; they are
-        // told apart again when written (see flush)
-        records = Object.assign({}, Usage.parseStored(config ? config.usageArchive : "{}"), Usage.parseStored(config ? config.usageData : "{}"))
-        months = Usage.parseStored(config ? config.usageMonths : "{}")
-        categories = Usage.parseStored(config ? config.appCategories : "{}")
+        // The history is in the database when there is one, else in the configuration
+        var stored = null
+        _sql = _openDatabase()
+        if (_sql !== null) {
+            stored = _sql.readAll()
+            if (stored === null) {
+                _sql = null
+            }
+        }
+        _publishStorageMode()
+        if (_sql !== null) {
+            records = stored.days
+            months = stored.months
+            categories = stored.categories
+        } else {
+            // Recent days and the archive are one set of records in memory; they are
+            // told apart again when written (see flush)
+            records = Object.assign({}, Usage.parseStored(config ? config.usageArchive : "{}"), Usage.parseStored(config ? config.usageData : "{}"))
+            months = Usage.parseStored(config ? config.usageMonths : "{}")
+            categories = Usage.parseStored(config ? config.appCategories : "{}")
+        }
         timers = Usage.parseTimers(config ? config.timers : "[]")
         timerState = Usage.parseStored(config ? config.timerState : "{}")
         goalSecs = Usage.parseGoal(config ? config.screenGoalSecs : 0)
@@ -133,9 +281,13 @@ Item {
         goalState = Usage.parseStored(config ? config.screenGoalState : "{}")
         var now = Date.now()
         todayKey = Usage.dateKey(now)
-        lastSeen = config ? config.lastSeen : 0
+        // The database has the time of the last tick; before the first start with
+        // it, only the configuration does
+        var movedFromConfig = _adoptLegacy()
+        lastSeen = _sql !== null && stored.lastSeen > 0 ? stored.lastSeen : (config ? config.lastSeen : 0)
         if (lastSeen > 0 && now - lastSeen > 5000) {
             Usage.addOffTime(records, lastSeen, now)
+            _touchSpan(lastSeen, now)
             _dirty = true
             _archiveDirty = true
         }
@@ -144,6 +296,16 @@ Item {
         todaySecs = Usage.totalFor(records, todayKey)
         revision++
         _publishKnownApps()
+        if (movedFromConfig) {
+            // Written at once, and only taken out of the configuration when the
+            // database holds all of it
+            flush()
+            if (_dirty === false && _databaseMatches()) {
+                _clearLegacy()
+            } else {
+                console.warn("DigitalWellbeing: the history was not moved to the database completely; it stays in the configuration for now")
+            }
+        }
         loaded()
     }
 
@@ -155,18 +317,26 @@ Item {
         if (!config) {
             return
         }
-        records = Object.assign({}, Usage.parseStored(config.usageArchive), Usage.parseStored(config.usageData))
-        months = Usage.parseStored(config.usageMonths)
-        categories = Usage.parseStored(config.appCategories)
+        if (_sql !== null) {
+            var stored = _sql.readAll()
+            if (stored === null) {
+                return
+            }
+            records = stored.days
+            months = stored.months
+            categories = stored.categories
+        } else {
+            records = Object.assign({}, Usage.parseStored(config.usageArchive), Usage.parseStored(config.usageData))
+            months = Usage.parseStored(config.usageMonths)
+            categories = Usage.parseStored(config.appCategories)
+        }
         _maintain(todayKey)
         todaySecs = Usage.totalFor(records, todayKey)
-        // Written back whole, so the config holds the maintained state (old days
+        // Written back whole, so what is saved holds the maintained state (old days
         // folded, expired months dropped)
-        _dirty = true
-        _archiveDirty = true
-        _monthsDirty = true
-        _categoriesDirty = true
+        _markAllDirty()
         revision++
+        _publishKnownApps()
         flush()
     }
 
@@ -408,6 +578,7 @@ Item {
     // Screen state of the last tick: kind is "on" or "locked".
     function addScreen(day, kind, secs) {
         Usage.addScreenTime(records, day, kind, secs)
+        _dirtyDays[day] = true
         _dirty = true
         _displayDirty = true
     }
@@ -415,6 +586,7 @@ Item {
     // The computer was off or asleep from startMs to endMs.
     function addOff(startMs, endMs) {
         Usage.addOffTime(records, startMs, endMs)
+        _touchSpan(startMs, endMs)
         _dirty = true
         _archiveDirty = true
         _displayDirty = true
@@ -430,6 +602,7 @@ Item {
         if (day === todayKey) {
             todaySecs = total
         }
+        _dirtyDays[day] = true
         _dirty = true
         _displayDirty = true
     }
@@ -440,8 +613,33 @@ Item {
         if (day === todayKey) {
             todaySecs = total
         }
+        _dirtyDays[day] = true
         _dirty = true
         _displayDirty = true
+    }
+
+    // Database mode: writes what changed in one transaction, so a crash leaves
+    // either all of it or none. Only the days touched since the last write are
+    // written (usually just today). Nothing is marked as saved when it failed, so
+    // the next flush tries again.
+    function _flushDatabase() {
+        var changes = {
+            days: records,
+            dirtyDays: Object.keys(_dirtyDays),
+            allDays: _allDaysDirty,
+            months: _monthsDirty ? months : null,
+            categories: _categoriesDirty ? categories : null,
+            lastSeen: _dirty ? lastSeen : undefined
+        }
+        if (!_sql.save(changes)) {
+            return
+        }
+        _dirtyDays = ({})
+        _allDaysDirty = false
+        _monthsDirty = false
+        _categoriesDirty = false
+        _archiveDirty = false
+        _dirty = false
     }
 
     function flush() {
@@ -449,6 +647,10 @@ Item {
             return
         }
         _publishKnownApps()
+        if (_sql !== null) {
+            _flushDatabase()
+            return
+        }
         try {
             if (_categoriesDirty) {
                 config.appCategories = JSON.stringify(categories)
@@ -485,6 +687,7 @@ Item {
         _dirty = true
         _archiveDirty = true
         _monthsDirty = true
+        _allDaysDirty = true
         revision++
         flush()
     }
