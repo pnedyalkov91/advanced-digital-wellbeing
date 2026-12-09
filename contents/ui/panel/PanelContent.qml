@@ -37,6 +37,9 @@ Item {
     property var store: null
     // Plasmoid.configuration
     property var config: null
+    // Whether the screen state is recorded (General > Monitoring): the screen time
+    // is the time the screen was on; without it, the time in applications
+    property bool monitorScreenTime: true
 
     CategoryNames {
         id: categoryNames
@@ -95,7 +98,7 @@ Item {
             case "screenTime":
                 out.push({
                     icon: item.icon ? "preferences-system-time" : "",
-                    text: _join(item.label ? i18n("Screen time") : "", duration(store.todaySecs)),
+                    text: _join(item.label ? i18n("Screen time") : "", duration(monitorScreenTime ? Usage.screenTimeToday(store.records, store.todayKey) : store.todaySecs)),
                     over: false
                 });
                 break;
@@ -160,7 +163,7 @@ Item {
             return "[]";
         }
         // Read here so the text is made again when the usage or a setting changes
-        var follow = store.revision + config.panelItems + config.panelDurationFormat;
+        var follow = store.revision + config.panelItems + config.panelDurationFormat + monitorScreenTime;
         return follow !== undefined ? JSON.stringify(build()) : "[]";
     }
 

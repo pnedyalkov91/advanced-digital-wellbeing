@@ -146,7 +146,7 @@ PlasmoidItem {
             screenRows.push({
                 icon: "preferences-system-time",
                 label: i18n("Today"),
-                value: fmtDuration.text(store.todaySecs),
+                value: fmtDuration.text(Usage.screenTimeToday(store.records, store.todayKey)),
                 over: false
             });
         }
@@ -332,6 +332,7 @@ PlasmoidItem {
         id: panelContent
         store: usageStore
         config: Plasmoid.configuration
+        monitorScreenTime: root.monitorScreenTime
     }
 
     property Component panelCompactView: CompactRepresentation {

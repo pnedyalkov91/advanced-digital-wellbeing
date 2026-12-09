@@ -278,6 +278,23 @@ function screenForPeriod(days, months, todayKey, period) {
     return acc
 }
 
+// The day's screen time as the panel and the tooltip show it: the time the screen
+// was on (unlocked), which is the "Screen on" figure of the Dashboard. It is more
+// than the day's `total` (the time an application was in use), because the screen
+// is also on while no application is in front (the desktop, the launcher, ...).
+// Without screen data for the day (the screen time is not monitored, or the day was
+// recorded before it was) the application total is all there is, so that is used.
+function screenTimeToday(days, todayKey) {
+    var rec = _has(days, todayKey) ? days[todayKey] : null
+    if (rec && rec.screen) {
+        var on = rec.screen.on || 0
+        if (on + (rec.screen.locked || 0) + (rec.screen.off || 0) > 0) {
+            return on
+        }
+    }
+    return totalFor(days, todayKey)
+}
+
 // Categories -------------------------------------------------------------------
 //
 // Apps are grouped by the freedesktop main category in their .desktop file
