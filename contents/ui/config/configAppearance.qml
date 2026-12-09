@@ -78,7 +78,6 @@ KCM.SimpleKCM {
     property int cfg_popupHeight: 35
     // Tooltip
     property bool cfg_tooltipEnabled: true
-    property bool cfg_tooltipShowTotal: true
     property bool cfg_tooltipShowScreen: false
     property bool cfg_tooltipShowGoal: false
     property bool cfg_tooltipShowTimers: false
@@ -132,7 +131,6 @@ KCM.SimpleKCM {
     property int cfg_popupWidthDefault: 30
     property int cfg_popupHeightDefault: 35
     property bool cfg_tooltipEnabledDefault: true
-    property bool cfg_tooltipShowTotalDefault: true
     property bool cfg_tooltipShowScreenDefault: false
     property bool cfg_tooltipShowGoalDefault: false
     property bool cfg_tooltipShowTimersDefault: false

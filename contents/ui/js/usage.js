@@ -965,10 +965,11 @@ function timerDue(status, sent, todayKey) {
 
 // Screen goal --------------------------------------------------------------------
 //
-// One daily limit on the whole day's screen time (the day's total),
-// 0 = no goal. It can have a schedule too. It works like a timer without a
-// target: use timerStatus() and timerDue() with { limitSecs: goal } to get its
-// progress and notifications.
+// One daily limit on the day's screen time, 0 = no goal. The screen time is the time
+// the screen was on (see screenTimeToday), the same figure as "Screen on" in the
+// Dashboard, not just the time in applications. It can have a schedule too. It works
+// like a timer without a target: use timerStatus() and timerDue() with
+// { limitSecs: goal } to get its progress and notifications.
 
 // Stored value -> goal in seconds; anything below the minimum means "no goal".
 function parseGoal(value) {
@@ -978,10 +979,17 @@ function parseGoal(value) {
 
 // Like timers, the goal only counts what happens after it was set: baseSecs is
 // what it counted when it was saved, on baseDay, and is taken off that day. A
-// schedule (or null) limits it to its days and hours.
+// schedule (or null) limits it to its days and hours. The screen state is not kept
+// per hour, so a scheduled goal still counts the application time of its hours; what
+// that counts is not shown, a scheduled goal runs until its end time.
 function goalUsed(days, todayKey, baseSecs, baseDay, schedule) {
-    var day = _has(days, todayKey) ? days[todayKey] : null
-    var total = _scopeUsed(day, null, { kind: "all", target: "" }, schedule || null, todayKey)
+    var total
+    if (schedule) {
+        var day = _has(days, todayKey) ? days[todayKey] : null
+        total = _scopeUsed(day, null, { kind: "all", target: "" }, schedule, todayKey)
+    } else {
+        total = screenTimeToday(days, todayKey)
+    }
     return baseDay === todayKey ? Math.max(0, total - (baseSecs || 0)) : total
 }
 

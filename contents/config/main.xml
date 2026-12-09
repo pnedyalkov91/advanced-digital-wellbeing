@@ -196,10 +196,6 @@
             <label>Show a tooltip when the pointer is over the panel icon</label>
             <default>true</default>
         </entry>
-        <entry name="tooltipShowTotal" type="Bool">
-            <label>Tooltip: today's total</label>
-            <default>true</default>
-        </entry>
         <entry name="tooltipShowScreen" type="Bool">
             <label>Tooltip: how long the screen was on, locked and off today</label>
             <default>false</default>

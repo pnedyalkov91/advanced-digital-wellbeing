@@ -72,7 +72,6 @@ var SETTINGS = [
     { key: "showEditButton", type: "bool" },
     { key: "showConfigureButton", type: "bool" },
     { key: "tooltipEnabled", type: "bool" },
-    { key: "tooltipShowTotal", type: "bool" },
     { key: "tooltipShowScreen", type: "bool" },
     { key: "tooltipShowGoal", type: "bool" },
     { key: "tooltipShowTimers", type: "bool" },

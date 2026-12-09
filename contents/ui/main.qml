@@ -142,14 +142,6 @@ PlasmoidItem {
         var groups = [];
 
         var screenRows = [];
-        if (cfg.tooltipShowTotal && monitorScreenTime) {
-            screenRows.push({
-                icon: "preferences-system-time",
-                label: i18n("Today"),
-                value: fmtDuration.text(Usage.screenTimeToday(store.records, store.todayKey)),
-                over: false
-            });
-        }
         if (cfg.tooltipShowScreen && monitorScreenTime) {
             var screen = Usage.screenForPeriod(store.records, store.months, store.todayKey, "today");
             if (screen.tracked > 0) {

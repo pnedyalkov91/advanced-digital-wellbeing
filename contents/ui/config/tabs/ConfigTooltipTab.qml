@@ -51,17 +51,6 @@ ConfigGrid {
 
     FormRow {
         visible: enabledSwitch.checked
-        label: i18n("Screen time:")
-
-        LabeledSwitch {
-            text: checked ? i18n("Show today's total") : i18n("Hidden")
-            checked: tab.configRoot.cfg_tooltipShowTotal
-            onToggled: tab.configRoot.cfg_tooltipShowTotal = checked
-        }
-    }
-
-    FormRow {
-        visible: enabledSwitch.checked
         label: i18n("Screen on, locked, off:")
 
         LabeledSwitch {
