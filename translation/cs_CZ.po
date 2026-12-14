@@ -1,0 +1,2094 @@
+# Czech translation for Advanced Digital Wellbeing.
+# Copyright (C) 2026 Petar Nedyalkov
+# This file is distributed under the same license as the Advanced Digital Wellbeing package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Advanced Digital Wellbeing\n"
+"Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues\n"
+"POT-Creation-Date: 2026-12-09 12:26+0200\n"
+"PO-Revision-Date: 2026-12-08 00:50+0100\n"
+"Last-Translator: Czech Translation Team\n"
+"Language-Team: Czech <kde-i18n-doc@kde.org>\n"
+"Language: cs_CZ\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+#: contents/ui/panel/PanelContent.qml:86
+msgid "%1 / %2"
+msgstr "%1 / %2"
+
+#: contents/ui/components/format/DurationFormat.qml:38
+#: contents/ui/config/backup/BackupSection.qml:92
+msgid "%1 day"
+msgid_plural "%1 days"
+msgstr[0] "%1 den"
+msgstr[1] "%1 dny"
+msgstr[2] "%1 dní"
+
+#: contents/ui/config/backup/BackupSection.qml:547
+msgid "%1 entry in the file is not valid and will be left out."
+msgid_plural "%1 entries in the file are not valid and will be left out."
+msgstr[0] "%1 záznam v souboru není platný a bude vynechán."
+msgstr[1] "%1 záznamy v souboru nejsou platné a budou vynechány."
+msgstr[2] "%1 záznamů v souboru není platných a bude vynecháno."
+
+#: contents/ui/components/format/DurationFormat.qml:42
+#: contents/ui/config/configNotifications.qml:52
+#: contents/ui/config/configNotifications.qml:53
+#: contents/ui/config/configNotifications.qml:59
+#: contents/ui/config/configNotifications.qml:60
+#: contents/ui/config/tabs/ConfigMiscTab.qml:55
+msgid "%1 hour"
+msgid_plural "%1 hours"
+msgstr[0] "%1 hodina"
+msgstr[1] "%1 hodiny"
+msgstr[2] "%1 hodin"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:137
+#: contents/ui/components/sections/TimersSection.qml:131
+#: contents/ui/panel/PanelContent.qml:81 contents/ui/panel/PanelContent.qml:84
+msgid "%1 left"
+msgstr "%1 do konce"
+
+#: contents/ui/components/format/DurationFormat.qml:46
+#: contents/ui/config/configNotifications.qml:54
+#: contents/ui/config/configNotifications.qml:61
+#: contents/ui/config/tabs/ConfigMiscTab.qml:55
+msgid "%1 minute"
+msgid_plural "%1 minutes"
+msgstr[0] "%1 minuta"
+msgstr[1] "%1 minuty"
+msgstr[2] "%1 minut"
+
+#: contents/ui/config/backup/BackupSection.qml:96
+#: contents/ui/config/configGeneral.qml:83
+msgid "%1 month"
+msgid_plural "%1 months"
+msgstr[0] "%1 měsíc"
+msgstr[1] "%1 měsíce"
+msgstr[2] "%1 měsíců"
+
+#: contents/ui/config/backup/BackupSection.qml:540
+msgid "%1 month of this history is older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
+msgid_plural "%1 months of this history are older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
+msgstr[0] "%1 měsíc této historie je starší než doba, po kterou widget historii uchovává, a byl by ihned odstraněn. Nejprve zvyšte volbu „Uchovávat historii“, nebo naimportujte i nastavení, pokud v souboru uchovává historii déle."
+msgstr[1] "%1 měsíce této historie jsou starší než doba, po kterou widget historii uchovává, a byly by ihned odstraněny. Nejprve zvyšte volbu „Uchovávat historii“, nebo naimportujte i nastavení, pokud v souboru uchovává historii déle."
+msgstr[2] "%1 měsíců této historie je starších než doba, po kterou widget historii uchovává, a bylo by ihned odstraněno. Nejprve zvyšte volbu „Uchovávat historii“, nebo naimportujte i nastavení, pokud v souboru uchovává historii déle."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+#: contents/ui/main.qml:128
+msgid "%1 of %2"
+msgstr "%1 / %2"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:414
+msgctxt "@info %1 size in points, %2 font family"
+msgid "%1 pt %2"
+msgstr "%1 pt %2"
+
+#: contents/ui/components/format/DurationFormat.qml:50
+msgid "%1 second"
+msgid_plural "%1 seconds"
+msgstr[0] "%1 sekunda"
+msgstr[1] "%1 sekundy"
+msgstr[2] "%1 sekund"
+
+#: contents/ui/config/backup/BackupSection.qml:234
+msgid "%1 setting"
+msgid_plural "%1 settings"
+msgstr[0] "%1 nastavení"
+msgstr[1] "%1 nastavení"
+msgstr[2] "%1 nastavení"
+
+#: contents/ui/config/backup/BackupSection.qml:242
+#: contents/ui/config/backup/BackupSection.qml:328
+#: contents/ui/config/backup/BackupSection.qml:525
+msgid "%1 timer"
+msgid_plural "%1 timers"
+msgstr[0] "%1 časovač"
+msgstr[1] "%1 časovače"
+msgstr[2] "%1 časovačů"
+
+#: contents/ui/config/configGeneral.qml:83
+msgid "%1 year"
+msgid_plural "%1 years"
+msgstr[0] "%1 rok"
+msgstr[1] "%1 roky"
+msgstr[2] "%1 let"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:332
+#, javascript-format
+msgctxt "@label chart axis, days"
+msgid "%1d"
+msgstr "%1d"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:332
+msgctxt "@label chart axis, days and hours"
+msgid "%1d %2h"
+msgstr "%1d %2h"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:328
+msgctxt "@label chart axis, hours"
+msgid "%1h"
+msgstr "%1h"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:328
+msgctxt "@label chart axis, hours and minutes"
+msgid "%1h %2m"
+msgstr "%1h %2m"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:323
+msgctxt "@label chart axis, minutes"
+msgid "%1m"
+msgstr "%1m"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:320
+#, javascript-format
+msgctxt "@label chart axis, seconds"
+msgid "%1s"
+msgstr "%1s"
+
+#: contents/ui/config/configNotifications.qml:108
+msgid "0 means no warning."
+msgstr "0 znamená žádné upozornění předem."
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:101
+msgid "12-hour"
+msgstr "12hodinový"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:100
+msgid "24-hour"
+msgstr "24hodinový"
+
+#: contents/ui/components/sections/ReorderableSections.qml:442
+msgid "Add"
+msgstr "Přidat"
+
+#: contents/ui/components/sections/TimersSection.qml:289
+msgid "Add timer"
+msgstr "Přidat časovač"
+
+#: contents/ui/config/backup/BackupSection.qml:442
+msgid "Adds a file made by the export. Days and months that are already here are kept when they hold more time, so nothing is counted twice and importing the same file again changes nothing."
+msgstr "Přidá data ze souboru vytvořeného exportem. Dny a měsíce, které už zde jsou, zůstanou zachovány, pokud obsahují více zaznamenaného času – nic se tedy nezapočítá dvakrát a opakovaný import téhož souboru nic nezmění."
+
+#: contents/ui/components/widgets/AppPicker.qml:204
+#: contents/ui/config/backup/BackupSection.qml:378
+#: contents/ui/config/backup/BackupSection.qml:393
+msgid "All files (*)"
+msgstr "Všechny soubory (*)"
+
+#: contents/ui/config/backup/BackupSection.qml:476
+msgid "All recorded usage history will be deleted for good. Export it first if you want to keep a copy."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+msgid "All the items next to each other, one line."
+msgstr "Všechny položky vedle sebe na jednom řádku."
+
+#: contents/ui/config/configNotifications.qml:209
+msgid "Almost at the goal:"
+msgstr "Blíží se dosažení cíle:"
+
+#: contents/ui/config/configNotifications.qml:128
+msgid "Almost out of time:"
+msgstr "Čas brzy vyprší:"
+
+#: contents/ui/config/configGeneral.qml:321
+msgid "Always left out:"
+msgstr "Vždy vynecháno:"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:267
+msgid "An application without a color of its own gets one of these, the most used first."
+msgstr "Aplikace bez vlastní přiřazené barvy dostane jednu z těchto barev, počínaje tou nejpoužívanější."
+
+#: contents/config/config.qml:30
+msgid "Appearance"
+msgstr "Vzhled"
+
+#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/TimersSection.qml:498
+msgid "Application"
+msgstr "Aplikace"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:245
+msgid "Application color"
+msgstr "Barva aplikace"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:246
+msgid "Application no. %1"
+msgstr "%1. aplikace v pořadí"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/AppsGroup.qml:41
+msgid "Applications"
+msgstr "Aplikace"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:64
+msgid "Applications first shown:"
+msgstr "Počet zobrazených aplikací:"
+
+#: contents/ui/config/configGeneral.qml:180
+msgid "Applications:"
+msgstr "Aplikace:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:131
+msgid "As a clock"
+msgstr "Jako hodiny"
+
+#: contents/ui/config/editors/AppColorsEditor.qml:190
+#: contents/ui/config/tabs/ConfigPanelTab.qml:297
+msgid "Automatic"
+msgstr "Automaticky"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+msgid "Automatic (the system font)"
+msgstr "Automaticky (systémové písmo)"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:306
+msgid "Automatic fits as many rows as the panel's height allows. Items that do not fit take turns."
+msgstr "Volba Automaticky zobrazí tolik řádků, kolik dovolí výška panelu. Položky, které se nevejdou, se střídají."
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:767
+msgid "Average: %1"
+msgstr "Průměr: %1"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:626
+msgctxt "@label average usage in a chart, %1 is a duration like 2h 15m"
+msgid "Avg. %1"
+msgstr "Prům. %1"
+
+#: contents/ui/config/editors/AppColorsEditor.qml:211
+msgid "Back to automatic"
+msgstr "Zpět na automatickou barvu"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:257
+msgid "Back to the default colors"
+msgstr "Zpět na výchozí barvy"
+
+#: contents/ui/config/configGeneral.qml:408
+msgid "Backup"
+msgstr "Zálohování"
+
+#: contents/ui/components/sections/SectionFrame.qml:194
+msgid "Bars"
+msgstr "Sloupce"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:453
+msgid "Bold"
+msgstr "Tučné"
+
+#: contents/ui/components/widgets/AppPicker.qml:186
+msgid "Browse…"
+msgstr "Procházet…"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Bullet  •"
+msgstr "Odrážka  •"
+
+#: contents/ui/popup/ReportsView.qml:335
+msgid "By day"
+msgstr "Po dnech"
+
+#: contents/ui/popup/ReportsView.qml:342
+msgid "By month"
+msgstr "Po měsících"
+
+#: contents/ui/popup/ReportsView.qml:338 contents/ui/popup/ReportsView.qml:345
+msgid "By week"
+msgstr "Po týdnech"
+
+#: contents/ui/components/sections/CalendarSection.qml:249
+#: contents/ui/popup/DashboardView.qml:221
+msgid "Calendar"
+msgstr "Kalendář"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:418
+#: contents/ui/components/sections/TimersSection.qml:626
+#: contents/ui/config/backup/BackupSection.qml:561
+msgid "Cancel"
+msgstr "Zrušit"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/CategoriesGroup.qml:35
+#: contents/ui/popup/DashboardView.qml:139
+#: contents/ui/popup/DashboardView.qml:205
+msgid "Categories"
+msgstr "Kategorie"
+
+#: contents/ui/config/configGeneral.qml:205
+msgid "Categories are worked out from the time of the applications, so they need Applications to be turned on."
+msgstr "Kategorie se odvozují z času jednotlivých aplikací, proto vyžadují zapnuté sledování položky Aplikace."
+
+#: contents/ui/config/configGeneral.qml:190
+msgid "Categories:"
+msgstr "Kategorie:"
+
+#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/TimersSection.qml:498
+msgid "Category"
+msgstr "Kategorie"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:302
+msgid "Category color"
+msgstr "Barva kategorie"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+msgid "Change at once"
+msgstr "Přepnout okamžitě"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:315
+msgid "Change rows every:"
+msgstr "Střídat řádky každých:"
+
+#: contents/ui/config/configGeneral.qml:156
+msgid "Check screen lock every (seconds):"
+msgstr "Kontrolovat uzamčení obrazovky každých (s):"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:406
+msgid "Choose Font…"
+msgstr "Vybrat písmo…"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:88
+msgid "Choose a Panel Font"
+msgstr "Vybrat písmo panelu"
+
+#: contents/ui/components/widgets/AppPicker.qml:201
+msgid "Choose an application"
+msgstr "Vybrat aplikaci"
+
+#: contents/ui/components/sections/TimersSection.qml:534
+msgid "Choose an application…"
+msgstr "Vyberte aplikaci…"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:132
+msgid "Choose an icon"
+msgstr "Vybrat ikonu"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:359
+msgid "Choose what the panel shows and drag the items by their handle to put them in order. A goal or timer that is not set is left out."
+msgstr "Zvolte, co bude panel zobrazovat, a přetažením za úchyt upravte pořadí položek. Cíl nebo časovač, který není nastaven, se vynechá."
+
+#: contents/ui/config/backup/BackupSection.qml:502
+msgid "Choose what to import from %1."
+msgstr "Zvolte, co chcete naimportovat ze souboru %1."
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:774
+msgid "Click to open"
+msgstr "Kliknutím otevřete"
+
+#: contents/ui/config/configGeneral.qml:288
+msgid "Close the list"
+msgstr "Zavřít seznam"
+
+#: contents/ui/config/editors/AppColorsEditor.qml:99
+msgid "Color of %1"
+msgstr "Barva aplikace %1"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:225
+msgid "Colors: applications"
+msgstr "Barvy: aplikace"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:288
+msgid "Colors: categories"
+msgstr "Barvy: kategorie"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:185
+msgid "Colors: screen time"
+msgstr "Barvy: čas u obrazovky"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:135
+msgid "Configure button:"
+msgstr "Tlačítko nastavení:"
+
+#: contents/ui/popup/FullRepresentation.qml:123
+msgid "Configure…"
+msgstr "Nastavit…"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:48
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:37
+msgid "Content"
+msgstr "Obsah"
+
+#: contents/ui/config/configGeneral.qml:113
+msgid "Count time for:"
+msgstr "Započítávat čas pro:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:109
+msgid "Counted since the goal was set or last reset"
+msgstr "Počítáno od nastavení nebo posledního vynulování cíle"
+
+#: contents/ui/components/sections/TimersSection.qml:335
+msgid "Counted since the timer was set or last reset"
+msgstr "Počítáno od nastavení nebo posledního vynulování časovače"
+
+#: contents/ui/config/configGeneral.qml:109
+msgid "Counting"
+msgstr "Započítávání času"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:403
+#: contents/ui/components/sections/TimersSection.qml:611
+msgid "Counts from the moment you press Apply."
+msgstr "Počítá se od okamžiku, kdy stisknete Použít."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:403
+#: contents/ui/components/sections/TimersSection.qml:611
+msgid "Counts from the moment you save it."
+msgstr "Počítá se od okamžiku uložení."
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgctxt "Custom choice of days"
+msgid "Custom"
+msgstr "Vlastní"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Custom…"
+msgstr "Vlastní…"
+
+#: contents/ui/components/sections/CalendarSection.qml:294
+msgid "Daily average"
+msgstr "Denní průměr"
+
+#: contents/ui/config/configNotifications.qml:221
+#: contents/ui/config/configNotifications.qml:259
+msgid "Daily goal:"
+msgstr "Denní cíl:"
+
+#: contents/ui/components/sections/TimersSection.qml:578
+#: contents/ui/config/configNotifications.qml:140
+#: contents/ui/config/configNotifications.qml:178
+msgid "Daily limit:"
+msgstr "Denní limit:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:262
+msgid "Daily screen time"
+msgstr "Denní čas u obrazovky"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:370
+msgid "Daily screen time:"
+msgstr "Denní čas u obrazovky:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Dash  –"
+msgstr "Pomlčka  –"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:47
+#: contents/ui/popup/FullRepresentation.qml:86
+msgid "Dashboard"
+msgstr "Přehled"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:166
+msgid "Dashboard:"
+msgstr "Přehled:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:59
+msgid "Dates and times"
+msgstr "Data a časy"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:63
+msgid "Dates:"
+msgstr "Datum:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:69
+msgid "Day first"
+msgstr "Den na prvním místě"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:114
+msgid "Days:"
+msgstr "Dny:"
+
+#: contents/ui/config/controls/ColorField.qml:71
+#: contents/ui/config/controls/ColorSwatch.qml:64
+#: contents/ui/config/editors/MessageEditor.qml:99
+#: contents/ui/config/tabs/ConfigPanelTab.qml:138
+msgid "Default"
+msgstr "Výchozí"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:41
+msgid "Default tab:"
+msgstr "Výchozí karta:"
+
+#: contents/ui/config/backup/BackupSection.qml:479
+msgid "Delete"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:454
+msgid "Delete all history…"
+msgstr ""
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:332
+msgid "Delete goal"
+msgstr "Smazat cíl"
+
+#: contents/ui/components/sections/TimersSection.qml:449
+msgid "Delete timer"
+msgstr "Smazat časovač"
+
+#: contents/ui/config/backup/BackupSection.qml:449
+msgid "Delete:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:463
+msgid "Deletes the recorded usage history from this computer. The timers, the screen goal and the settings are kept."
+msgstr ""
+
+#: contents/ui/components/format/CategoryNames.qml:30
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:159
+msgctxt "App category"
+msgid "Development"
+msgstr "Vývoj"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:41
+msgid "Disabled"
+msgstr "Vypnuto"
+
+#: contents/ui/components/sections/ReorderableSections.qml:352
+msgid "Done"
+msgstr "Hotovo"
+
+#: contents/ui/components/sections/ReorderableSections.qml:337
+msgid "Drag a section by its handle, or use the arrows. Remove what you don't need; removed sections are listed at the end, to add again."
+msgstr "Přesuňte sekci přetažením za úchyt nebo pomocí šipek. Nepotřebné sekce odeberte; odebrané sekce najdete na konci stránky, odkud je lze znovu přidat."
+
+#: contents/ui/components/sections/SectionFrame.qml:182
+msgid "Drawn as"
+msgstr "Zobrazit jako"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+msgid "Drawn like the rest"
+msgstr "Vykresleno jako ostatní"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:274
+msgid "Each application:"
+msgstr "Jednotlivé aplikace:"
+
+#: contents/ui/components/sections/CalendarSection.qml:437
+msgid "Each circle shows how the day was split between applications, like the one above."
+msgstr "Každý kroužek znázorňuje rozdělení dne mezi aplikace, stejně jako graf výše."
+
+#: contents/ui/config/configGeneral.qml:149
+msgid "Each of these applications is credited with the whole time, so the times of the applications can add up to more than the day's total. The total counts the time in which at least one of them was in use."
+msgstr "Každé z těchto aplikací se přičítá celý čas, takže součet časů jednotlivých aplikací může převýšit celkový čas za den. Do celkového času se počítá doba, po kterou byla používána alespoň jedna z nich."
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:125
+msgid "Edit button:"
+msgstr "Tlačítko úprav:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:315
+msgid "Edit goal"
+msgstr "Upravit cíl"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:360
+msgid "Edit screen goal"
+msgstr "Upravit cíl času u obrazovky"
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Edit the Dashboard"
+msgstr "Upravit Přehled"
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Edit the Reports"
+msgstr "Upravit Statistiky"
+
+#: contents/ui/components/sections/TimersSection.qml:432
+#: contents/ui/components/sections/TimersSection.qml:488
+msgid "Edit timer"
+msgstr "Upravit časovač"
+
+#: contents/ui/components/format/CategoryNames.qml:36
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:165
+msgctxt "App category"
+msgid "Education"
+msgstr "Výuka"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+msgid "Enabled"
+msgstr "Zapnuto"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:173
+msgid "Ends at"
+msgstr "Končí v"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Ends at %1"
+msgstr "Končí v %1"
+
+#: contents/ui/components/format/NotificationTexts.qml:74
+msgid "Ends at {end}, in {left}."
+msgstr "Končí v {end} (zbývá: {left})."
+
+#: contents/ui/config/configGeneral.qml:125
+msgid "Every application with a visible window"
+msgstr "Každou aplikaci s viditelným oknem"
+
+#: contents/ui/components/format/ScheduleFormat.qml:92
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Every day"
+msgstr "Každý den"
+
+#: contents/ui/components/format/ScheduleFormat.qml:108
+msgid "Every day, all day"
+msgstr "Každý den, celý den"
+
+#: contents/ui/config/configGeneral.qml:133
+msgid "Every open application, even minimized"
+msgstr "Každou otevřenou aplikaci (i minimalizovanou)"
+
+#: contents/ui/components/sections/ReorderableSections.qml:407
+msgid "Every section is on this page."
+msgstr "Všechny sekce jsou na této stránce zobrazeny."
+
+#: contents/ui/config/configGeneral.qml:288
+msgid "Exclude an application…"
+msgstr "Vyloučit aplikaci…"
+
+#: contents/ui/config/configGeneral.qml:220
+msgid "Excluded applications"
+msgstr "Vyloučené aplikace"
+
+#: contents/ui/config/backup/BackupSection.qml:374
+msgid "Export to a JSON file"
+msgstr "Exportovat do souboru JSON"
+
+#: contents/ui/config/backup/BackupSection.qml:412
+msgid "Export to a JSON file…"
+msgstr "Exportovat do souboru JSON…"
+
+#: contents/ui/config/backup/BackupSection.qml:407
+msgid "Export:"
+msgstr "Export:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+msgid "Fade between the rows"
+msgstr "Prolínání mezi řádky"
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+msgid "Finish editing"
+msgstr "Dokončit úpravy"
+
+#: contents/ui/config/configNotifications.qml:51
+msgid "Firefox"
+msgstr "Firefox"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:374
+msgid "Font"
+msgstr "Písmo"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:382
+msgid "Font:"
+msgstr "Písmo:"
+
+#: contents/ui/config/configGeneral.qml:81
+msgid "Forever"
+msgstr "Navždy"
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Found the installed application %1."
+msgstr "Nalezena nainstalovaná aplikace %1."
+
+#: contents/ui/components/format/ScheduleFormat.qml:61
+msgctxt "Day of the week, short"
+msgid "Fri"
+msgstr "Pá"
+
+#: contents/ui/components/format/ScheduleFormat.qml:41
+msgctxt "Day of the week"
+msgid "Friday"
+msgstr "Pátek"
+
+#: contents/ui/components/format/CategoryNames.qml:31
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:160
+msgctxt "App category"
+msgid "Games"
+msgstr "Hry"
+
+#: contents/config/config.qml:25
+msgid "General"
+msgstr "Obecné"
+
+#: contents/ui/config/editors/MessageEditor.qml:103
+msgid "Go back to the default title and text"
+msgstr "Vrátit výchozí nadpis a text"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:650
+#: contents/ui/panel/PanelContent.qml:111
+msgid "Goal"
+msgstr "Cíl"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+msgid "Goal %1"
+msgstr "Cíl %1"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+msgid "Goal reached"
+msgstr "Cíl dosažen"
+
+#: contents/ui/config/configNotifications.qml:247
+msgid "Goal reached:"
+msgstr "Cíl dosažen:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:105
+msgid "Goal: %1 of screen time a day"
+msgstr "Cíl: %1 času u obrazovky denně"
+
+#: contents/ui/components/format/CategoryNames.qml:32
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:161
+msgctxt "App category"
+msgid "Graphics"
+msgstr "Grafika"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:90
+msgid "Height:"
+msgstr "Výška:"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+msgid "Hidden"
+msgstr "Skryto"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+msgid "Hidden, only the icon"
+msgstr "Skryto, pouze ikona"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+msgid "Hidden, only the information"
+msgstr "Skryto, pouze informace"
+
+#: contents/ui/config/configGeneral.qml:365
+msgid "History"
+msgstr "Historie"
+
+#: contents/ui/config/configGeneral.qml:394
+msgid "History is kept for %1: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so a long history stays small. Anything older than %1 is deleted for good; use Export below to keep a copy."
+msgstr "Historie se uchovává %1: po jednotlivých dnech za poslední rok a jako měsíční souhrny za starší období. Měsíční souhrny zabírají minimum místa, takže i dlouhá historie zůstává malá. Vše starší než %1 se trvale smaže; pro uchování kopie použijte možnost Export níže."
+
+#: contents/ui/config/configGeneral.qml:392
+msgid "History is kept for ever: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so even a very long history stays small."
+msgstr "Historie se uchovává navždy: po jednotlivých dnech za poslední rok a jako měsíční souhrny za starší období. Měsíční souhrny zabírají minimum místa, takže i velmi dlouhá historie zůstává malá."
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:579
+msgctxt "Horizontal offset"
+msgid "Horizontal:"
+msgstr "Vodorovně:"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:99
+msgid "How many (up to 5):"
+msgstr "Počet (nejvýše 5):"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:287
+#: contents/ui/config/tabs/ConfigPanelTab.qml:114
+msgid "Icon"
+msgstr "Ikona"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:119
+msgid "Icon:"
+msgstr "Ikona:"
+
+#: contents/ui/config/backup/BackupSection.qml:554
+msgid "Import"
+msgstr "Importovat"
+
+#: contents/ui/config/backup/BackupSection.qml:390
+msgid "Import from a JSON file"
+msgstr "Importovat ze souboru JSON"
+
+#: contents/ui/config/backup/BackupSection.qml:433
+msgid "Import from a JSON file…"
+msgstr "Importovat ze souboru JSON…"
+
+#: contents/ui/config/backup/BackupSection.qml:428
+msgid "Import:"
+msgstr "Import:"
+
+#: contents/ui/config/backup/BackupSection.qml:260
+msgid "Imported %1."
+msgstr "Naimportováno: %1."
+
+#: contents/ui/config/configNotifications.qml:117
+msgid "In a message you can use {name} (the application, category or \"Screen time\"), {used} (time used today), {limit} (the limit or goal), {left} (time left) and {end} (the end time of a schedule). Leave a field empty to use the default."
+msgstr "Ve zprávě můžete použít zástupné symboly {name} (aplikace, kategorie nebo „Čas u obrazovky“), {used} (dnes využitý čas), {limit} (limit nebo cíl), {left} (zbývající čas) a {end} (čas konce rozvrhu). Ponecháte-li pole prázdné, použije se výchozí text."
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:180
+msgid "In the System Tray, in a vertical panel and on the desktop only the icon is shown."
+msgstr "V systémové liště, ve svislém panelu a na ploše se zobrazuje pouze ikona."
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:129
+msgid "In words"
+msgstr "Slovy"
+
+#: contents/ui/config/configGeneral.qml:300
+msgid "Include all again"
+msgstr "Znovu zahrnout vše"
+
+#: contents/ui/config/configGeneral.qml:276
+msgid "Include this application again"
+msgstr "Znovu zahrnout tuto aplikaci"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:161
+msgid "Information"
+msgstr "Informace"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:167
+msgid "Information:"
+msgstr "Informace:"
+
+#: contents/ui/components/format/CategoryNames.qml:28
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:157
+msgctxt "App category"
+msgid "Internet"
+msgstr "Internet"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:459
+msgid "Italic"
+msgstr "Kurzíva"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:349
+msgid "Items"
+msgstr "Položky"
+
+#: contents/ui/config/backup/BackupSection.qml:378
+#: contents/ui/config/backup/BackupSection.qml:393
+msgid "JSON files (*.json)"
+msgstr "Soubory JSON (*.json)"
+
+#: contents/ui/config/configGeneral.qml:369
+msgid "Keep history for:"
+msgstr "Uchovávat historii:"
+
+#: contents/ui/components/widgets/AppPicker.qml:204
+msgid "Launchers (*.desktop)"
+msgstr "Spouštěče (*.desktop)"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:189
+msgid "Layout:"
+msgstr "Rozvržení:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:108
+#: contents/ui/components/sections/TimersSection.qml:334
+msgid "Left: %1"
+msgstr "Zbývá: %1"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:82
+msgid "Legend:"
+msgstr "Legenda:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:123
+msgid "Lengths of time:"
+msgstr "Délky trvání:"
+
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Limit %1"
+msgstr "Limit %1"
+
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Limit reached"
+msgstr "Limit vyčerpán"
+
+#: contents/ui/config/configNotifications.qml:166
+#: contents/ui/config/tabs/ConfigPanelTab.qml:483
+msgid "Limit reached:"
+msgstr "Limit vyčerpán:"
+
+#: contents/ui/components/sections/TimersSection.qml:331
+msgid "Limit: %1 a day"
+msgstr "Limit: %1 denně"
+
+#: contents/ui/components/sections/SectionFrame.qml:191
+msgid "Lines"
+msgstr "Křivky"
+
+#: contents/ui/components/widgets/ShowMoreButton.qml:44
+msgid "Load more"
+msgstr "Načíst další"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:38
+msgid "Locked"
+msgstr "Uzamčeno"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:204
+msgid "Locked screen color"
+msgstr "Barva uzamčené obrazovky"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:115
+msgid "Locked screen:"
+msgstr "Uzamčená obrazovka:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+msgid "Long (2 hours 5 minutes)"
+msgstr "Dlouhý (2 hodiny 5 minut)"
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+msgid "Looking for installed applications…"
+msgstr "Vyhledávání nainstalovaných aplikací…"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+msgid "Manual"
+msgstr "Ručně"
+
+#: contents/ui/config/configAppearance.qml:171
+msgid "Misc"
+msgstr "Různé"
+
+#: contents/ui/components/format/ScheduleFormat.qml:53
+msgctxt "Day of the week, short"
+msgid "Mon"
+msgstr "Po"
+
+#: contents/ui/components/format/ScheduleFormat.qml:33
+msgctxt "Day of the week"
+msgid "Monday"
+msgstr "Pondělí"
+
+#: contents/ui/config/configGeneral.qml:166
+msgid "Monitoring"
+msgstr "Sledování"
+
+#: contents/ui/popup/ReportsView.qml:80
+msgid "Month"
+msgstr "Měsíc"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:70
+msgid "Month first"
+msgstr "Měsíc na prvním místě"
+
+#: contents/ui/components/sections/DonutSection.qml:110
+msgid "Most used"
+msgstr "Nejpoužívanější"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:246 contents/ui/main.qml:193
+msgid "Most used application"
+msgstr "Nejpoužívanější aplikace"
+
+#: contents/ui/main.qml:193 contents/ui/popup/ReportsView.qml:269
+#: contents/ui/popup/ReportsView.qml:399
+msgid "Most used applications"
+msgstr "Nejpoužívanější aplikace"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
+msgid "Most used applications:"
+msgstr "Nejpoužívanější aplikace:"
+
+#: contents/ui/popup/ReportsView.qml:255 contents/ui/popup/ReportsView.qml:391
+msgid "Most used categories"
+msgstr "Nejpoužívanější kategorie"
+
+#: contents/ui/components/sections/SectionFrame.qml:160
+msgid "Move down"
+msgstr "Posunout dolů"
+
+#: contents/ui/components/sections/SectionFrame.qml:151
+msgid "Move up"
+msgstr "Posunout nahoru"
+
+#: contents/ui/components/format/CategoryNames.qml:29
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:158
+msgctxt "App category"
+msgid "Multimedia"
+msgstr "Multimédia"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+msgid "Multiple lines"
+msgstr "Více řádků"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:298
+msgid "Name"
+msgstr "Název"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:360
+msgid "New screen goal"
+msgstr "Nový cíl času u obrazovky"
+
+#: contents/ui/components/sections/TimersSection.qml:488
+msgid "New timer"
+msgstr "Nový časovač"
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next day"
+msgstr "Další den"
+
+#: contents/ui/components/sections/CalendarSection.qml:277
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next month"
+msgstr "Další měsíc"
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next week"
+msgstr "Další týden"
+
+#: contents/ui/popup/ReportsView.qml:317
+msgid "Next year"
+msgstr "Další rok"
+
+#: contents/ui/config/editors/AppColorsEditor.qml:225
+msgid "No application has been recorded yet. It is listed here once it has been used."
+msgstr "Zatím nebyla zaznamenána žádná aplikace. Objeví se zde, jakmile ji použijete."
+
+#: contents/ui/config/configGeneral.qml:238
+msgid "No application is left out."
+msgstr "Žádná aplikace není vyloučena."
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+#: contents/ui/config/editors/AppColorsEditor.qml:225
+msgid "No application matches “%1”."
+msgstr "Žádná aplikace neodpovídá výrazu „%1“."
+
+#: contents/ui/components/widgets/AppPicker.qml:175
+msgid "No applications found."
+msgstr "Nebyly nalezeny žádné aplikace."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:215
+msgid "No goal yet. Set a daily screen time goal and you will get a notification when you are nearly there and when you reach it."
+msgstr "Zatím není nastaven žádný cíl. Nastavte si denní cíl času u obrazovky a dostanete upozornění, až se k němu budete blížit a až jej dosáhnete."
+
+#: contents/ui/components/sections/TimersSection.qml:297
+msgid "No timers yet. Add a daily limit for an application or a category and you will get a notification when it is nearly used up and when it ends."
+msgstr "Zatím nejsou nastaveny žádné časovače. Přidejte denní limit pro aplikaci nebo kategorii a dostanete upozornění před jeho vyčerpáním i po jeho uplynutí."
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:728
+msgid "No usage"
+msgstr "Žádné využití"
+
+#: contents/ui/components/sections/CalendarSection.qml:90
+msgid "No usage recorded"
+msgstr "Žádné zaznamenané využití"
+
+#: contents/ui/components/sections/CalendarSection.qml:430
+msgid "No usage recorded in this month."
+msgstr "V tomto měsíci nebylo zaznamenáno žádné využití."
+
+#: contents/ui/components/sections/AppsGroup.qml:109
+#: contents/ui/components/sections/DonutSection.qml:171
+msgid "No usage recorded yet"
+msgstr "Zatím nebylo zaznamenáno žádné využití"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "None"
+msgstr "Žádný"
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Not an installed application: it is recognised by its window name “%1”."
+msgstr "Nejde o nainstalovanou aplikaci: rozpoznává se podle názvu okna „%1“."
+
+#: contents/ui/components/widgets/AppPicker.qml:191
+msgid "Not in the list? Pick its launcher (.desktop file) or the program itself."
+msgstr "Není v seznamu? Vyberte její spouštěč (soubor .desktop) nebo samotný program."
+
+#: contents/ui/config/configGeneral.qml:224
+msgid "Not monitored:"
+msgstr "Nesledováno:"
+
+#: contents/ui/config/configGeneral.qml:173
+#: contents/ui/config/configGeneral.qml:183
+msgid "Not recorded"
+msgstr "Nezaznamenává se"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:103
+#: contents/ui/components/sections/TimersSection.qml:329
+msgid "Not running now"
+msgstr "Nyní neběží"
+
+#: contents/ui/config/configGeneral.qml:195
+msgid "Not used"
+msgstr "Nepoužívá se"
+
+#: contents/ui/components/sections/SectionFrame.qml:213
+msgid "Nothing to show yet"
+msgstr "Zatím není co zobrazit"
+
+#: contents/config/config.qml:35 contents/ui/config/configNotifications.qml:79
+msgid "Notifications"
+msgstr "Upozornění"
+
+#: contents/ui/config/configNotifications.qml:83
+#: contents/ui/config/configNotifications.qml:290
+msgid "Notifications:"
+msgstr "Upozornění:"
+
+#: contents/ui/config/configNotifications.qml:133
+#: contents/ui/config/configNotifications.qml:214
+msgid "Notify shortly before the end"
+msgstr "Upozornit krátce před koncem"
+
+#: contents/ui/config/configNotifications.qml:252
+msgid "Notify when the goal is reached"
+msgstr "Upozornit při dosažení cíle"
+
+#: contents/ui/config/configNotifications.qml:171
+msgid "Notify when the limit is reached"
+msgstr "Upozornit při vyčerpání limitu"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:39
+#: contents/ui/config/configNotifications.qml:87
+msgid "Off"
+msgstr "Vypnuto"
+
+#: contents/ui/components/format/CategoryNames.qml:33
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:162
+msgctxt "App category"
+msgid "Office"
+msgstr "Kancelář"
+
+#: contents/ui/components/sections/CalendarSection.qml:446
+msgid "Older days of this month are only kept as part of the monthly total."
+msgstr "Starší dny tohoto měsíce jsou uchovány pouze jako součást měsíčního souhrnu."
+
+#: contents/ui/config/configNotifications.qml:87
+msgid "On"
+msgstr "Zapnuto"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+msgid "One line"
+msgstr "Jeden řádek"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:99
+msgid "Only on a schedule"
+msgstr "Pouze podle rozvrhu"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:148
+msgid "Opens these settings from the popup. In the System Tray the tray's own settings button is used instead."
+msgstr "Otevře tato nastavení z vyskakovacího okna. V systémové liště se místo něj používá vlastní tlačítko nastavení lišty."
+
+#: contents/ui/components/sections/DonutSection.qml:83
+msgid "Other"
+msgstr "Ostatní"
+
+#: contents/ui/components/format/CategoryNames.qml:38
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:167
+msgctxt "App category"
+msgid "Other"
+msgstr "Jiné"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:231
+msgid "Other applications:"
+msgstr "Ostatní aplikace:"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:108
+msgid "Over the goal by %1"
+msgstr "Překročení cíle: %1"
+
+#: contents/ui/components/sections/TimersSection.qml:334
+msgid "Over the limit by %1"
+msgstr "Překročení limitu: %1"
+
+#: contents/ui/config/configAppearance.qml:159
+msgid "Panel"
+msgstr "Panel"
+
+#: contents/ui/popup/ReportsView.qml:363
+msgid "Part of this period is only known as a monthly total, so some bars are incomplete."
+msgstr "Část tohoto období je uchována pouze jako měsíční souhrn, takže některé sloupce jsou neúplné."
+
+#: contents/ui/popup/FullRepresentation.qml:106
+msgid "Paused while the screen is locked"
+msgstr "Pozastaveno po dobu uzamčení obrazovky"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:190
+msgid "Pick at least one day."
+msgstr "Vyberte alespoň jeden den."
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Pipe  |"
+msgstr "Svislítko  |"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:111
+msgid "Popup header"
+msgstr "Záhlaví vyskakovacího okna"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:619
+msgid "Preview:"
+msgstr "Náhled:"
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous day"
+msgstr "Předchozí den"
+
+#: contents/ui/components/sections/CalendarSection.qml:261
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous month"
+msgstr "Předchozí měsíc"
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous week"
+msgstr "Předchozí týden"
+
+#: contents/ui/popup/ReportsView.qml:302
+msgid "Previous year"
+msgstr "Předchozí rok"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:87
+msgid "Put “Goal” in front of the goal"
+msgstr "Zobrazit před cílem popisek „Cíl“"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:85
+msgid "Put “Screen time” in front of the time"
+msgstr "Zobrazit před časem popisek „Čas u obrazovky“"
+
+#: contents/ui/config/configGeneral.qml:173
+msgid "Record the day's total and when the screen is on, locked or off"
+msgstr "Zaznamenávat denní součet a dobu, kdy je obrazovka zapnuta, uzamčena nebo vypnuta"
+
+#: contents/ui/config/configGeneral.qml:183
+msgid "Record the time of each application"
+msgstr "Zaznamenávat čas jednotlivých aplikací"
+
+#: contents/ui/components/sections/SectionFrame.qml:168
+msgid "Remove from this page"
+msgstr "Odebrat z této stránky"
+
+#: contents/ui/components/sections/ReorderableSections.qml:400
+msgid "Removed sections"
+msgstr "Odebrané sekce"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:51
+#: contents/ui/popup/FullRepresentation.qml:90
+msgid "Reports"
+msgstr "Statistiky"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:177
+msgid "Reports:"
+msgstr "Statistiky:"
+
+#: contents/ui/components/sections/ReorderableSections.qml:345
+#: contents/ui/config/configNotifications.qml:286
+#: contents/ui/config/controls/ColorField.qml:82
+msgid "Reset"
+msgstr "Obnovit"
+
+#: contents/ui/config/editors/AppColorsEditor.qml:135
+msgid "Reset all"
+msgstr "Obnovit vše"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:315
+msgid "Reset all colors to the default"
+msgstr "Obnovit všechny výchozí barvy"
+
+#: contents/ui/config/configNotifications.qml:293
+msgid "Reset all to default"
+msgstr "Obnovit vše na výchozí hodnoty"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:305
+msgid "Reset goal"
+msgstr "Vynulovat cíl"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:169
+#: contents/ui/config/tabs/ConfigMiscTab.qml:180
+msgid "Reset the sections to the default"
+msgstr "Obnovit výchozí rozvržení sekcí"
+
+#: contents/ui/components/sections/TimersSection.qml:422
+msgid "Reset timer"
+msgstr "Vynulovat časovač"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:289
+msgid "Rows at a time:"
+msgstr "Počet řádků najednou:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+msgid "Rows under each other that take turns: as many are shown at a time as fit in the panel, then the next ones fade in."
+msgstr "Řádky pod sebou, které se střídají: najednou se jich zobrazí tolik, kolik se vejde do panelu, a poté se prolne další skupina."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:103
+#: contents/ui/components/sections/TimersSection.qml:329
+msgid "Running now, %1 left"
+msgstr "Právě běží, %1 do konce"
+
+#: contents/ui/components/format/ScheduleFormat.qml:63
+msgctxt "Day of the week, short"
+msgid "Sat"
+msgstr "So"
+
+#: contents/ui/components/format/ScheduleFormat.qml:43
+msgctxt "Day of the week"
+msgid "Saturday"
+msgstr "Sobota"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:423
+#: contents/ui/components/sections/TimersSection.qml:631
+msgid "Save"
+msgstr "Uložit"
+
+#: contents/ui/config/backup/BackupSection.qml:328
+msgid "Saved %1, %2 and %3 to %4."
+msgstr "Do souboru %4 uloženo: %1, %2 a %3."
+
+#: contents/ui/config/backup/BackupSection.qml:421
+msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer."
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:153
+#: contents/ui/config/configNotifications.qml:191
+#: contents/ui/config/configNotifications.qml:234
+#: contents/ui/config/configNotifications.qml:272
+msgid "Schedule:"
+msgstr "Rozvrh:"
+
+#: contents/ui/components/format/CategoryNames.qml:37
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:166
+msgctxt "App category"
+msgid "Science"
+msgstr "Věda"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:87
+#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:174
+#: contents/ui/popup/ReportsView.qml:383
+msgid "Screen"
+msgstr "Obrazovka"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:201
+#: contents/ui/config/configNotifications.qml:205
+#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:170
+#: contents/ui/popup/DashboardView.qml:191
+msgid "Screen goal"
+msgstr "Cíl času u obrazovky"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:65
+msgid "Screen goal:"
+msgstr "Cíl času u obrazovky:"
+
+#: contents/ui/main.qml:156
+msgid "Screen locked"
+msgstr "Obrazovka uzamčena"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:201
+msgid "Screen locked:"
+msgstr "Obrazovka uzamčena:"
+
+#: contents/ui/main.qml:162
+msgid "Screen off"
+msgstr "Obrazovka vypnuta"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:216
+msgid "Screen off color"
+msgstr "Barva vypnuté obrazovky"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:213
+msgid "Screen off:"
+msgstr "Obrazovka vypnuta:"
+
+#: contents/ui/components/charts/lines/SeriesGraph.qml:81
+#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:150
+msgid "Screen on"
+msgstr "Obrazovka zapnuta"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:54
+msgid "Screen on, locked, off:"
+msgstr "Obrazovka zapnuta, uzamčena, vypnuta:"
+
+#: contents/ui/components/core/TimerEngine.qml:116
+#: contents/ui/config/configNotifications.qml:58
+#: contents/ui/config/editors/PanelItemsEditor.qml:54
+#: contents/ui/config/tabs/ConfigPanelTab.qml:640 contents/ui/main.qml:231
+#: contents/ui/main.qml:252 contents/ui/panel/PanelContent.qml:101
+msgid "Screen time"
+msgstr "Čas u obrazovky"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:192
+msgid "Screen time color"
+msgstr "Barva času u obrazovky"
+
+#: contents/ui/components/format/NotificationTexts.qml:97
+msgid "Screen time goal ended"
+msgstr "Cíl času u obrazovky skončil"
+
+#: contents/ui/components/format/NotificationTexts.qml:93
+msgid "Screen time goal reached"
+msgstr "Cíl času u obrazovky dosažen"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:189
+msgid "Screen time, screen on:"
+msgstr "Čas u obrazovky, obrazovka zapnuta:"
+
+#: contents/ui/config/configGeneral.qml:170
+msgid "Screen time:"
+msgstr "Čas u obrazovky:"
+
+#: contents/ui/components/sections/CalendarSection.qml:93
+msgid "Screen time: %1"
+msgstr "Čas u obrazovky: %1"
+
+#: contents/ui/components/format/NotificationTexts.qml:85
+msgid "Screen time: almost at your goal"
+msgstr "Čas u obrazovky: blížíte se k cíli"
+
+#: contents/ui/components/format/NotificationTexts.qml:89
+msgid "Screen time: goal ending soon"
+msgstr "Čas u obrazovky: cíl brzy končí"
+
+#: contents/ui/popup/DashboardView.qml:114
+#: contents/ui/popup/DashboardView.qml:184
+msgid "Screen today"
+msgstr "Obrazovka dnes"
+
+#: contents/ui/components/widgets/AppPicker.qml:105
+#: contents/ui/config/editors/AppColorsEditor.qml:127
+msgid "Search applications…"
+msgstr "Hledat aplikace…"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:162
+msgid "Sections"
+msgstr "Sekce"
+
+#: contents/ui/components/sections/AppsGroup.qml:78
+msgid "See all"
+msgstr "Zobrazit vše"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:226
+msgid "Separator:"
+msgstr "Oddělovač:"
+
+#: contents/ui/config/configTimers.qml:108
+msgid "Set a daily screen time goal and daily limits for applications and categories. Each can instead run on certain days of the week until an end time, and you get a notification when that time is near and when it arrives. Press Apply to save; the widget picks the changes up at once, and anything you set in the widget shows up here too."
+msgstr "Nastavte si denní cíl času u obrazovky a denní limity pro aplikace a kategorie. Každý z nich může místo toho běžet jen v určité dny v týdnu do stanoveného času – před jeho koncem i při jeho dosažení dostanete upozornění. Změny uložte stisknutím tlačítka Použít; widget je ihned převezme a cokoli nastavíte přímo ve widgetu, se zobrazí i zde."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:207
+msgid "Set goal"
+msgstr "Nastavit cíl"
+
+#: contents/ui/config/backup/BackupSection.qml:532
+msgid "Settings (none in the file)"
+msgstr "Nastavení (v souboru žádná nejsou)"
+
+#: contents/ui/config/backup/BackupSection.qml:532
+msgid "Settings: %1 value"
+msgid_plural "Settings: %1 values"
+msgstr[0] "Nastavení: %1 hodnota"
+msgstr[1] "Nastavení: %1 hodnoty"
+msgstr[2] "Nastavení: %1 hodnot"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:510
+msgid "Shadow Color"
+msgstr "Barva stínu"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:507
+msgid "Shadow color:"
+msgstr "Barva stínu:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:521
+msgid "Shadow intensity:"
+msgstr "Intenzita stínu:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:568
+msgid "Shadow offset:"
+msgstr "Posun stínu:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:546
+msgid "Shadow radius:"
+msgstr "Poloměr rozostření stínu:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:495
+msgid "Shadow:"
+msgstr "Stín:"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:130
+msgid "Short"
+msgstr "Krátce"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+msgid "Short (2h 5m)"
+msgstr "Krátký (2h 5m)"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
+msgid "Show a lock icon while counting is paused"
+msgstr "Zobrazit ikonu zámku, když je započítávání pozastaveno"
+
+#: contents/ui/popup/ReportsView.qml:325
+msgid "Show calendar"
+msgstr "Zobrazit kalendář"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
+msgid "Show how far each timer is"
+msgstr "Zobrazit stav jednotlivých časovačů"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
+msgid "Show how far the goal is"
+msgstr "Zobrazit plnění denního cíle"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
+msgid "Show how long the screen was on, locked and off today"
+msgstr "Zobrazit, jak dlouho dnes byla obrazovka zapnuta, uzamčena a vypnuta"
+
+#: contents/ui/components/widgets/ShowMoreButton.qml:44
+msgid "Show less"
+msgstr "Zobrazit méně"
+
+#: contents/ui/main.qml:89
+msgid "Show the Dashboard"
+msgstr "Zobrazit Přehled"
+
+#: contents/ui/main.qml:97
+msgid "Show the Reports"
+msgstr "Zobrazit Statistiky"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:149
+msgid "Show the icon:"
+msgstr "Zobrazit ikonu:"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:91
+msgid "Show the name of the application. An application with neither icon nor name shows it anyway."
+msgstr "Zobrazit název aplikace. Pokud by u aplikace nebyla zobrazena ikona ani název, název se zobrazí tak jako tak."
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:93
+msgid "Show the name of the category. A category with neither icon nor name shows it anyway."
+msgstr "Zobrazit název kategorie. Pokud by u kategorie nebyla zobrazena ikona ani název, název se zobrazí tak jako tak."
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:89
+msgid "Show the name of the timer. A timer with neither icon nor name shows it anyway."
+msgstr "Zobrazit název časovače. Pokud by u časovače nebyla zobrazena ikona ani název, název se zobrazí tak jako tak."
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+msgid "Shown"
+msgstr "Zobrazeno"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+msgid "Shown beside the information"
+msgstr "Zobrazeno vedle informací"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+msgid "Shown in the warning color"
+msgstr "Zobrazeno výstražnou barvou"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+msgid "Shown next to the icon"
+msgstr "Zobrazeno vedle ikony"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:41
+msgid "Shown over the icon"
+msgstr "Zobrazeno nad ikonou"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:75
+msgid "Size"
+msgstr "Velikost"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:425
+msgid "Size:"
+msgstr "Velikost:"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+msgid "Slash  /"
+msgstr "Lomítko  /"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:266
+msgid "Space around it:"
+msgstr "Mezera okolo:"
+
+#: contents/ui/components/format/ScheduleFormat.qml:128
+msgid "Starts %1 at %2"
+msgstr "Začíná: %1 v %2"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:158
+msgid "Starts at"
+msgstr "Začíná v"
+
+#: contents/ui/components/format/ScheduleFormat.qml:123
+msgid "Starts today at %1"
+msgstr "Začíná dnes v %1"
+
+#: contents/ui/components/format/ScheduleFormat.qml:126
+msgid "Starts tomorrow at %1"
+msgstr "Začíná zítra v %1"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:447
+msgid "Style:"
+msgstr "Styl:"
+
+#: contents/ui/components/format/ScheduleFormat.qml:51
+msgctxt "Day of the week, short"
+msgid "Sun"
+msgstr "Ne"
+
+#: contents/ui/components/format/ScheduleFormat.qml:31
+msgctxt "Day of the week"
+msgid "Sunday"
+msgstr "Neděle"
+
+#: contents/ui/components/format/CategoryNames.qml:34
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:163
+msgctxt "App category"
+msgid "System"
+msgstr "Systém"
+
+#: contents/ui/config/configAppearance.qml:159
+msgid "System Tray"
+msgstr "Systémová lišta"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:68
+#: contents/ui/config/tabs/ConfigMiscTab.qml:99
+msgid "System default"
+msgstr "Výchozí systémové"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:472
+msgid "Text Color"
+msgstr "Barva textu"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:469
+msgid "Text color:"
+msgstr "Barva textu:"
+
+#: contents/ui/config/configGeneral.qml:121
+msgid "The application in front"
+msgstr "Aplikaci v popředí"
+
+#: contents/ui/config/configGeneral.qml:129
+msgid "The application in front, and any playing sound"
+msgstr "Aplikaci v popředí a jakoukoli přehrávající zvuk"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:197
+msgid "The end time must be after the start time."
+msgstr "Čas konce musí být až po čase začátku."
+
+#: contents/ui/config/backup/BackupSection.qml:205
+msgid "The file could not be read as text."
+msgstr "Soubor se nepodařilo přečíst jako text."
+
+#: contents/ui/config/backup/BackupSection.qml:203
+msgid "The file could not be read."
+msgstr "Soubor se nepodařilo přečíst."
+
+#: contents/ui/config/backup/BackupSection.qml:332
+msgid "The file could not be written: %1"
+msgstr "Soubor se nepodařilo zapsat: %1"
+
+#: contents/ui/config/backup/BackupSection.qml:330
+msgid "The file was not written completely. Is there enough space on the disk?"
+msgstr "Soubor nebyl zapsán celý. Je na disku dostatek volného místa?"
+
+#: contents/ui/config/backup/BackupSection.qml:305
+msgid "The history could not be deleted."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:146
+msgid "The history could not be read."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:287
+msgid "The history could not be saved."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:404
+msgid "The history is kept in the settings file of the widget, because the Qt module QtQuick.LocalStorage is not installed. Install it to keep the history in a database instead (see the README)."
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:363
+msgid "The hourly split was not kept for this day."
+msgstr "Rozdělení po hodinách nebylo pro tento den uchováno."
+
+#: contents/ui/config/backup/BackupSection.qml:403
+msgid "The settings of the widget cannot be reached from this dialog, so the history cannot be exported or imported here."
+msgstr "Nastavení widgetu nejsou z tohoto dialogu dostupná, takže zde historii nelze exportovat ani importovat."
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:104
+msgid "The size is in grid units (about the height of a line of text). The popup is never larger than the screen allows."
+msgstr "Velikost je uvedena v jednotkách mřížky (přibližně výška jednoho řádku textu). Vyskakovací okno nikdy nepřesáhne velikost obrazovky."
+
+#: contents/ui/components/format/NotificationTexts.qml:82
+msgid "The time for {name} ended at {end}."
+msgstr "Vyhrazený čas ({name}) skončil v {end}."
+
+#: contents/ui/config/configGeneral.qml:231
+msgid "The time spent in these applications is not recorded at all: it counts neither for the application nor for the day's total. Time recorded before is kept."
+msgstr "Čas strávený v těchto aplikacích se vůbec nezaznamenává: nezapočítává se ani k aplikaci, ani do celkového denního času. Dříve zaznamenaný čas zůstane zachován."
+
+#: contents/ui/config/configAppearance.qml:206
+msgid "The tooltip is shown over the icon of the widget in a panel or in the System Tray. On the desktop the widget has no icon, so these settings are read-only and not used."
+msgstr "Nástrojový tip se zobrazuje nad ikonou widgetu v panelu nebo v systémové liště. Na ploše widget žádnou ikonu nemá, takže tato nastavení jsou pouze pro čtení a nepoužívají se."
+
+#: contents/ui/config/backup/BackupSection.qml:303
+msgid "The usage history was deleted."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:260
+msgid "There was nothing to import."
+msgstr "Nebylo co importovat."
+
+#: contents/ui/config/configGeneral.qml:328
+msgid "These are windows of the desktop itself and not applications you use: the Plasma shell, the launcher (KRunner), the lock screen and the logout screen. They are never counted, and this list cannot be changed."
+msgstr "Toto jsou okna samotného pracovního prostředí, nikoli běžné aplikace: prostředí Plasma, spouštěč (KRunner), zamykací obrazovka a odhlašovací obrazovka. Nikdy se nezapočítávají a tento seznam nelze měnit."
+
+#: contents/ui/config/configAppearance.qml:199
+msgid "These settings are not used when the widget is placed on the desktop: there it has no icon, and the popup is shown as it is. They apply when the widget is placed on a panel or in the System Tray."
+msgstr "Tato nastavení se nepoužívají, když je widget umístěn na ploše: tam nemá ikonu a přímo se zobrazuje obsah vyskakovacího okna. Uplatní se, když je widget umístěn v panelu nebo v systémové liště."
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:204
+msgid "This covers every hour of every day, so there is no end time. Pick fewer days or hours."
+msgstr "Tento rozvrh pokrývá každou hodinu každého dne, takže nemá žádný čas konce. Vyberte méně dnů nebo hodin."
+
+#: contents/ui/config/backup/BackupSection.qml:201
+msgid "This file was made by a newer version of the widget. Update the widget to import it."
+msgstr "Tento soubor byl vytvořen novější verzí widgetu. Pro jeho import widget aktualizujte."
+
+#: contents/ui/config/backup/BackupSection.qml:199
+msgid "This file was not made by the export of this widget."
+msgstr "Tento soubor nepochází z exportu tohoto widgetu."
+
+#: contents/ui/config/backup/BackupSection.qml:197
+msgid "This is not a JSON file."
+msgstr "Toto není soubor JSON."
+
+#: contents/ui/components/sections/CalendarSection.qml:288
+msgid "This month"
+msgstr "Tento měsíc"
+
+#: contents/ui/config/configAppearance.qml:192
+msgid "This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel."
+msgstr "Tento widget je umístěn ve svislém panelu, který je pro text příliš úzký, takže se zobrazuje pouze jeho ikona. Zde můžete zvolit ikonu; nastavení Informace, Položky a Písmo jsou pouze pro čtení. Uplatní se, když widget umístíte na vodorovný panel."
+
+#: contents/ui/config/configAppearance.qml:185
+msgid "This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel."
+msgstr "Tento widget je umístěn v systémové liště. Zde můžete zvolit jeho ikonu, ale o jejím vzhledu (velikosti a tom, že vedle ní není žádný text) rozhoduje systémová lišta, takže nastavení Informace, Položky a Písmo jsou pouze pro čtení. Uplatní se, když widget umístíte přímo na panel."
+
+#: contents/ui/components/format/ScheduleFormat.qml:59
+msgctxt "Day of the week, short"
+msgid "Thu"
+msgstr "Čt"
+
+#: contents/ui/components/format/ScheduleFormat.qml:39
+msgctxt "Day of the week"
+msgid "Thursday"
+msgstr "Čtvrtek"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:212
+msgid "Time format:"
+msgstr "Formát času:"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:352
+msgid "Time left"
+msgstr "Zbývající čas"
+
+#: contents/ui/components/format/NotificationTexts.qml:77
+msgid "Time limit reached"
+msgstr "Časový limit vyčerpán"
+
+#: contents/config/config.qml:40
+#: contents/ui/components/sections/TimersSection.qml:283
+#: contents/ui/config/configNotifications.qml:124
+#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:217
+#: contents/ui/popup/DashboardView.qml:198
+msgid "Timers"
+msgstr "Časovače"
+
+#: contents/ui/config/backup/BackupSection.qml:522
+msgid "Timers and screen goal (none in the file)"
+msgstr "Časovače a cíl času u obrazovky (v souboru žádné nejsou)"
+
+#: contents/ui/config/backup/BackupSection.qml:525
+msgid "Timers and screen goal: %1 and the goal"
+msgstr "Časovače a cíl času u obrazovky: %1 a cíl"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:76
+msgid "Timers:"
+msgstr "Časovače:"
+
+#: contents/ui/config/backup/BackupSection.qml:525
+msgid "Timers: %1"
+msgstr "Časovače: %1"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:94
+msgid "Times:"
+msgstr "Čas:"
+
+#: contents/ui/popup/ReportsView.qml:72
+msgid "Today"
+msgstr "Dnes"
+
+#: contents/ui/config/configAppearance.qml:167
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:33
+msgid "Tooltip"
+msgstr "Nástrojový tip"
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:37
+msgid "Tooltip:"
+msgstr "Nástrojový tip:"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:60
+#: contents/ui/popup/DashboardView.qml:150
+#: contents/ui/popup/DashboardView.qml:213
+msgid "Top applications"
+msgstr "Nejpoužívanější aplikace"
+
+#: contents/ui/components/sections/CalendarSection.qml:96
+msgid "Top applications:"
+msgstr "Nejpoužívanější aplikace:"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:62
+msgid "Top categories"
+msgstr "Nejpoužívanější kategorie"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:337
+msgid "Transition:"
+msgstr "Přechod:"
+
+#: contents/ui/components/format/ScheduleFormat.qml:55
+msgctxt "Day of the week, short"
+msgid "Tue"
+msgstr "Út"
+
+#: contents/ui/components/format/ScheduleFormat.qml:35
+msgctxt "Day of the week"
+msgid "Tuesday"
+msgstr "Úterý"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/components/sections/TimersSection.qml:385
+msgid "Until %1"
+msgstr "Do %1"
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:320
+msgid "Up to:"
+msgstr "Nejvýše:"
+
+#: contents/ui/config/backup/BackupSection.qml:510
+msgid "Usage history (none in the file)"
+msgstr "Historie používání (v souboru žádná není)"
+
+#: contents/ui/config/backup/BackupSection.qml:513
+msgid "Usage history: %1 and %2, from %3 to %4"
+msgstr "Historie používání: %1 a %2, od %3 do %4"
+
+#: contents/ui/config/configGeneral.qml:389
+msgid "Usage older than %1 is deleted for good, and the yearly reports can no longer go back further. Choose 5 years or more to keep a long history, or use Export below to keep a copy first."
+msgstr "Záznamy o používání starší než %1 se trvale smažou a roční statistiky již nebudou sahat dále do minulosti. Pro uchování dlouhé historie zvolte 5 let nebo více, případně si nejprve uložte kopii pomocí možnosti Export níže."
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:352
+msgid "Used / limit"
+msgstr "Využito / limit"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:155
+msgid "Used for the screen time and the times of the applications everywhere in the widget. The panel has its own choice for the text it shows (Appearance > Panel)."
+msgstr "Používá se pro čas u obrazovky a časy aplikací všude ve widgetu. Panel má pro zobrazovaný text vlastní volbu (Vzhled > Panel)."
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:107
+#: contents/ui/components/sections/TimersSection.qml:333
+msgid "Used: %1"
+msgstr "Využito: %1"
+
+#: contents/ui/components/format/CategoryNames.qml:35
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:164
+msgctxt "App category"
+msgid "Utilities"
+msgstr "Nástroje"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:594
+msgctxt "Vertical offset"
+msgid "Vertical:"
+msgstr "Svisle:"
+
+#: contents/ui/config/configNotifications.qml:94
+msgid "Warn before the end (minutes):"
+msgstr "Upozornit před koncem (v minutách):"
+
+#: contents/ui/components/format/ScheduleFormat.qml:57
+msgctxt "Day of the week, short"
+msgid "Wed"
+msgstr "St"
+
+#: contents/ui/components/format/ScheduleFormat.qml:37
+msgctxt "Day of the week"
+msgid "Wednesday"
+msgstr "Středa"
+
+#: contents/ui/popup/ReportsView.qml:76
+msgid "Week"
+msgstr "Týden"
+
+#: contents/ui/components/charts/lines/UsageGraph.qml:311
+msgid "Week %1 (%2)"
+msgstr "%1. týden (%2)"
+
+#: contents/ui/popup/ReportsView.qml:130
+msgid "Week %1 · %2 – %3"
+msgstr "%1. týden · %2 – %3"
+
+#: contents/ui/components/format/ScheduleFormat.qml:95
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Weekdays"
+msgstr "Pracovní dny"
+
+#: contents/ui/components/format/ScheduleFormat.qml:98
+#: contents/ui/components/widgets/ScheduleEditor.qml:119
+msgid "Weekends"
+msgstr "Víkendy"
+
+#: contents/ui/config/configGeneral.qml:216
+msgid "What is turned off is no longer recorded, and its sections are left out of the Dashboard, the Reports and the tooltip. Timers need Applications, and the screen goal and the calendar need Screen time. What was recorded before is kept, and shows again when you turn it back on."
+msgstr "Co je vypnuté, se již nezaznamenává a příslušné sekce se vynechají z Přehledu, ze Statistik i z nástrojového tipu. Časovače vyžadují zapnuté Aplikace a cíl času u obrazovky i kalendář vyžadují zapnutý Čas u obrazovky. Dříve zaznamenaná data zůstanou zachována a po opětovném zapnutí se znovu zobrazí."
+
+#: contents/ui/config/configAppearance.qml:163
+msgid "Widget"
+msgstr "Widget"
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:79
+msgid "Width:"
+msgstr "Šířka:"
+
+#: contents/ui/components/widgets/AppPicker.qml:50
+msgid "Windows of this application are recorded as “%1”."
+msgstr "Okna této aplikace se zaznamenávají jako „%1“."
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:72
+msgid "With dots"
+msgstr "S tečkami"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:610
+msgid "With no offset the shadow is an outline around the letters, which keeps text readable over a busy panel."
+msgstr "Při nulovém posunu tvoří stín obrys kolem písmen, díky čemuž zůstává text čitelný i na členitém pozadí panelu."
+
+#: contents/ui/config/configGeneral.qml:195
+msgid "Work out the category of each application"
+msgstr "Určovat kategorii každé aplikace"
+
+#: contents/ui/popup/ReportsView.qml:84
+msgid "Year"
+msgstr "Rok"
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:71
+msgid "Year first"
+msgstr "Rok na prvním místě"
+
+#: contents/ui/components/widgets/ScheduleEditor.qml:212
+msgid "You get a notification shortly before the end time and when it arrives."
+msgstr "Krátce před koncem i v okamžiku konce obdržíte upozornění."
+
+#: contents/ui/components/format/NotificationTexts.qml:94
+msgid "You have spent {used} on screen today, your goal was {limit}."
+msgstr "Dnešní čas u obrazovky: {used} (váš cíl: {limit})."
+
+#: contents/ui/components/format/NotificationTexts.qml:78
+msgid "You have used {name} for {limit} today."
+msgstr "{name}: dnešní čas používání dosáhl limitu ({limit})."
+
+#: contents/ui/components/format/NotificationTexts.qml:98
+msgid "Your screen time goal ended at {end}."
+msgstr "Váš cíl času u obrazovky skončil v {end}."
+
+#: contents/ui/components/format/NotificationTexts.qml:90
+msgid "Your screen time goal ends at {end}, in {left}."
+msgstr "Váš cíl času u obrazovky končí v {end} (zbývá: {left})."
+
+#: contents/ui/components/format/ScheduleFormat.qml:110
+msgid "all day"
+msgstr "celý den"
+
+#: contents/ui/components/sections/TimersSection.qml:326
+msgid "application"
+msgstr "aplikace"
+
+#: contents/ui/components/sections/TimersSection.qml:326
+msgid "category"
+msgstr "kategorie"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:256
+msgid "e.g. ›"
+msgstr "např. ›"
+
+#: contents/ui/components/format/DurationFormat.qml:59
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:64
+msgctxt "Hours, abbreviated, as in 2h 5m"
+msgid "h"
+msgstr "h"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:381
+#: contents/ui/components/sections/TimersSection.qml:589
+msgctxt "Unit next to the hours box of a limit"
+msgid "hours"
+msgstr "hod"
+
+#: contents/ui/components/format/DurationFormat.qml:60
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:65
+msgctxt "Minutes, abbreviated, as in 2h 5m"
+msgid "m"
+msgstr "m"
+
+#: contents/ui/components/sections/ScreenGoalSection.qml:392
+#: contents/ui/components/sections/TimersSection.qml:600
+msgctxt "Unit next to the minutes box of a limit"
+msgid "minutes"
+msgstr "min"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:438
+msgid "pt"
+msgstr "pt"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:279
+#: contents/ui/config/tabs/ConfigPanelTab.qml:559
+msgid "px"
+msgstr "px"
+
+#: contents/ui/components/format/DurationFormat.qml:61
+#: contents/ui/config/tabs/ConfigMiscTab.qml:53
+#: contents/ui/panel/PanelContent.qml:66
+msgctxt "Seconds, abbreviated, as in 42s"
+msgid "s"
+msgstr "s"
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:328
+msgid "seconds"
+msgstr "s"
+
+#: contents/ui/config/backup/BackupSection.qml:247
+msgid "the screen goal"
+msgstr "cíl času u obrazovky"
+
+#: contents/ui/panel/PanelContent.qml:81
+msgid "until %1"
+msgstr "do %1"
+
+#: contents/ui/main.qml:126
+msgid "until %1 (%2 left)"
+msgstr "do %1 (%2 do konce)"
+
+#: contents/ui/config/backup/BackupSection.qml:291
+msgid "usage history (%1 and %2 were new or more complete than what was here)"
+msgstr "historie používání (nové nebo úplnější než stávající záznamy: %1 a %2)"
+
+#: contents/ui/components/widgets/AppPicker.qml:161
+msgid "used before"
+msgstr "dříve použito"
+
+#: contents/ui/components/format/NotificationTexts.qml:70
+msgid "{left} left of today's {limit} limit."
+msgstr "Zbývající čas z dnešního limitu ({limit}): {left}."
+
+#: contents/ui/components/format/NotificationTexts.qml:86
+msgid "{left} left of today's {limit} screen time goal."
+msgstr "Zbývající čas do dnešního cíle u obrazovky ({limit}): {left}."
+
+#: contents/ui/components/format/NotificationTexts.qml:69
+msgid "{name}: almost out of time"
+msgstr "{name}: čas brzy vyprší"
+
+#: contents/ui/components/format/NotificationTexts.qml:73
+msgid "{name}: ending soon"
+msgstr "{name}: brzy končí"
+
+#: contents/ui/components/format/NotificationTexts.qml:81
+msgid "{name}: time is up"
+msgstr "{name}: čas vypršel"
+
+#: contents/ui/main.qml:211
+msgid "… and %1 more timer"
+msgid_plural "… and %1 more timers"
+msgstr[0] "… a %1 další časovač"
+msgstr[1] "… a %1 další časovače"
+msgstr[2] "… a %1 dalších časovačů"
+
+#~ msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe: the history is lost when the widget is removed."
+#~ msgstr "Uloží historii používání, časovače, cíl času u obrazovky i nastavení. Soubor uchovejte na bezpečném místě: při odebrání widgetu se historie ztratí."
+
+#~ msgid "Show today's total"
+#~ msgstr "Zobrazit dnešní celkový čas"

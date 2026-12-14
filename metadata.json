@@ -1,6 +1,13 @@
 {
     "KPackageStructure": "Plasma/Applet",
     "KPlugin": {
+            "Id": "org.kde.plasma.advanced-digital-wellbeing",
+            "Name": "Advanced Digital Wellbeing",
+            "Name[cs_CZ]": "Pokročilá digitální rovnováha",
+
+            "Description": "Screen time and per-application usage report",
+            "Description[cs_CZ]": "Přehled času u obrazovky a využití jednotlivých aplikací",
+
         "Authors": [
             {
              "Name": "Petar Nedyalkov",
@@ -9,13 +16,10 @@
             }
         ],
         "Category": "System Information",
-        "Description": "Screen time and per-application usage report",
         "EnabledByDefault": true,
         "Icon": "preferences-system-time",
-        "Id": "org.kde.plasma.advanced-digital-wellbeing",
         "License": "GPL-3.0-or-later",
-        "Name": "Advanced Digital Wellbeing",
-        "Version": "1.0.0",
+        "Version": "1.1.0",
         "Website": "https://github.com/pnedyalkov91/advanced-digital-wellbeing",
         "BugReportUrl": "https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues"
     },

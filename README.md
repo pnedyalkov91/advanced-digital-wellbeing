@@ -278,6 +278,10 @@ msgstr "Configurar ícone…"
 
 You can check the current translation coverage in translation-status.md.
 
+### Translators
+- Czech (cs_CZ / cs) - [maty5302](https://github.com/maty5302)
+
+
 ---
 
 # 🗂 Project structure

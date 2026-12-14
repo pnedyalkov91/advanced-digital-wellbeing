@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Digital Wellbeing\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues\n"
-"POT-Creation-Date: 2026-12-05 09:34+0200\n"
+"POT-Creation-Date: 2026-12-09 12:26+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,18 +18,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: contents/ui/panel/PanelContent.qml:83
+#: contents/ui/panel/PanelContent.qml:86
 msgid "%1 / %2"
 msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:38
-#: contents/ui/config/backup/BackupSection.qml:85
+#: contents/ui/config/backup/BackupSection.qml:92
 msgid "%1 day"
 msgid_plural "%1 days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:435
+#: contents/ui/config/backup/BackupSection.qml:547
 msgid "%1 entry in the file is not valid and will be left out."
 msgid_plural "%1 entries in the file are not valid and will be left out."
 msgstr[0] ""
@@ -48,7 +48,7 @@ msgstr[1] ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:137
 #: contents/ui/components/sections/TimersSection.qml:131
-#: contents/ui/panel/PanelContent.qml:78 contents/ui/panel/PanelContent.qml:81
+#: contents/ui/panel/PanelContent.qml:81 contents/ui/panel/PanelContent.qml:84
 msgid "%1 left"
 msgstr ""
 
@@ -61,14 +61,14 @@ msgid_plural "%1 minutes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:89
+#: contents/ui/config/backup/BackupSection.qml:96
 #: contents/ui/config/configGeneral.qml:83
 msgid "%1 month"
 msgid_plural "%1 months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:428
+#: contents/ui/config/backup/BackupSection.qml:540
 msgid "%1 month of this history is older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
 msgid_plural "%1 months of this history are older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
 msgstr[0] ""
@@ -91,15 +91,15 @@ msgid_plural "%1 seconds"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:190
+#: contents/ui/config/backup/BackupSection.qml:234
 msgid "%1 setting"
 msgid_plural "%1 settings"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:198
-#: contents/ui/config/backup/BackupSection.qml:254
-#: contents/ui/config/backup/BackupSection.qml:413
+#: contents/ui/config/backup/BackupSection.qml:242
+#: contents/ui/config/backup/BackupSection.qml:328
+#: contents/ui/config/backup/BackupSection.qml:525
 msgid "%1 timer"
 msgid_plural "%1 timers"
 msgstr[0] ""
@@ -163,14 +163,18 @@ msgstr ""
 msgid "Add timer"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:368
+#: contents/ui/config/backup/BackupSection.qml:442
 msgid "Adds a file made by the export. Days and months that are already here are kept when they hold more time, so nothing is counted twice and importing the same file again changes nothing."
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:204
-#: contents/ui/config/backup/BackupSection.qml:304
-#: contents/ui/config/backup/BackupSection.qml:319
+#: contents/ui/config/backup/BackupSection.qml:378
+#: contents/ui/config/backup/BackupSection.qml:393
 msgid "All files (*)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:476
+msgid "All recorded usage history will be deleted for good. Export it first if you want to keep a copy."
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:203
@@ -257,7 +261,7 @@ msgstr ""
 msgid "Back to the default colors"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:399
+#: contents/ui/config/configGeneral.qml:408
 msgid "Backup"
 msgstr ""
 
@@ -296,7 +300,7 @@ msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:418
 #: contents/ui/components/sections/TimersSection.qml:626
-#: contents/ui/config/backup/BackupSection.qml:449
+#: contents/ui/config/backup/BackupSection.qml:561
 msgid "Cancel"
 msgstr ""
 
@@ -360,7 +364,7 @@ msgstr ""
 msgid "Choose what the panel shows and drag the items by their handle to put them in order. A goal or timer that is not set is left out."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:390
+#: contents/ui/config/backup/BackupSection.qml:502
 msgid "Choose what to import from %1."
 msgstr ""
 
@@ -499,12 +503,28 @@ msgstr ""
 msgid "Default tab:"
 msgstr ""
 
+#: contents/ui/config/backup/BackupSection.qml:479
+msgid "Delete"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:454
+msgid "Delete all history…"
+msgstr ""
+
 #: contents/ui/components/sections/ScreenGoalSection.qml:332
 msgid "Delete goal"
 msgstr ""
 
 #: contents/ui/components/sections/TimersSection.qml:449
 msgid "Delete timer"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:449
+msgid "Delete:"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:463
+msgid "Deletes the recorded usage history from this computer. The timers, the screen goal and the settings are kept."
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:30
@@ -623,15 +643,15 @@ msgstr ""
 msgid "Excluded applications"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:300
+#: contents/ui/config/backup/BackupSection.qml:374
 msgid "Export to a JSON file"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:338
+#: contents/ui/config/backup/BackupSection.qml:412
 msgid "Export to a JSON file…"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:333
+#: contents/ui/config/backup/BackupSection.qml:407
 msgid "Export:"
 msgstr ""
 
@@ -688,7 +708,7 @@ msgid "Go back to the default title and text"
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigPanelTab.qml:650
-#: contents/ui/panel/PanelContent.qml:108
+#: contents/ui/panel/PanelContent.qml:111
 msgid "Goal"
 msgstr ""
 
@@ -721,8 +741,7 @@ msgstr ""
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:57
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:68
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:79
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:118
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:128
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:139
@@ -754,7 +773,7 @@ msgctxt "Horizontal offset"
 msgid "Horizontal:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:110
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:99
 msgid "How many (up to 5):"
 msgstr ""
 
@@ -767,23 +786,23 @@ msgstr ""
 msgid "Icon:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:442
+#: contents/ui/config/backup/BackupSection.qml:554
 msgid "Import"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:316
+#: contents/ui/config/backup/BackupSection.qml:390
 msgid "Import from a JSON file"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:359
+#: contents/ui/config/backup/BackupSection.qml:433
 msgid "Import from a JSON file…"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:354
+#: contents/ui/config/backup/BackupSection.qml:428
 msgid "Import:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:216
+#: contents/ui/config/backup/BackupSection.qml:260
 msgid "Imported %1."
 msgstr ""
 
@@ -829,8 +848,8 @@ msgstr ""
 msgid "Items"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:304
-#: contents/ui/config/backup/BackupSection.qml:319
+#: contents/ui/config/backup/BackupSection.qml:378
+#: contents/ui/config/backup/BackupSection.qml:393
 msgid "JSON files (*.json)"
 msgstr ""
 
@@ -909,7 +928,7 @@ msgstr ""
 msgid "Manual"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:173
+#: contents/ui/config/configAppearance.qml:171
 msgid "Misc"
 msgstr ""
 
@@ -939,16 +958,16 @@ msgstr ""
 msgid "Most used"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:246 contents/ui/main.qml:201
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:246 contents/ui/main.qml:193
 msgid "Most used application"
 msgstr ""
 
-#: contents/ui/main.qml:201 contents/ui/popup/ReportsView.qml:269
+#: contents/ui/main.qml:193 contents/ui/popup/ReportsView.qml:269
 #: contents/ui/popup/ReportsView.qml:399
 msgid "Most used applications"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:98
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
 msgid "Most used applications:"
 msgstr ""
 
@@ -1155,7 +1174,7 @@ msgstr ""
 msgid "Over the limit by %1"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:161
+#: contents/ui/config/configAppearance.qml:159
 msgid "Panel"
 msgstr ""
 
@@ -1292,12 +1311,12 @@ msgstr ""
 msgid "Save"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:254
+#: contents/ui/config/backup/BackupSection.qml:328
 msgid "Saved %1, %2 and %3 to %4."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:347
-msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe: the history is lost when the widget is removed."
+#: contents/ui/config/backup/BackupSection.qml:421
+msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer."
 msgstr ""
 
 #: contents/ui/config/configNotifications.qml:153
@@ -1314,23 +1333,23 @@ msgid "Science"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:87
-#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:182
+#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:174
 #: contents/ui/popup/ReportsView.qml:383
 msgid "Screen"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:201
 #: contents/ui/config/configNotifications.qml:205
-#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:178
+#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:170
 #: contents/ui/popup/DashboardView.qml:191
 msgid "Screen goal"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:76
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:65
 msgid "Screen goal:"
 msgstr ""
 
-#: contents/ui/main.qml:164
+#: contents/ui/main.qml:156
 msgid "Screen locked"
 msgstr ""
 
@@ -1338,7 +1357,7 @@ msgstr ""
 msgid "Screen locked:"
 msgstr ""
 
-#: contents/ui/main.qml:170
+#: contents/ui/main.qml:162
 msgid "Screen off"
 msgstr ""
 
@@ -1351,19 +1370,19 @@ msgid "Screen off:"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:81
-#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:158
+#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:150
 msgid "Screen on"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:65
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:54
 msgid "Screen on, locked, off:"
 msgstr ""
 
 #: contents/ui/components/core/TimerEngine.qml:116
 #: contents/ui/config/configNotifications.qml:58
 #: contents/ui/config/editors/PanelItemsEditor.qml:54
-#: contents/ui/config/tabs/ConfigPanelTab.qml:640 contents/ui/main.qml:239
-#: contents/ui/main.qml:260 contents/ui/panel/PanelContent.qml:98
+#: contents/ui/config/tabs/ConfigPanelTab.qml:640 contents/ui/main.qml:231
+#: contents/ui/main.qml:252 contents/ui/panel/PanelContent.qml:101
 msgid "Screen time"
 msgstr ""
 
@@ -1384,7 +1403,6 @@ msgid "Screen time, screen on:"
 msgstr ""
 
 #: contents/ui/config/configGeneral.qml:170
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:54
 msgid "Screen time:"
 msgstr ""
 
@@ -1430,11 +1448,11 @@ msgstr ""
 msgid "Set goal"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:420
+#: contents/ui/config/backup/BackupSection.qml:532
 msgid "Settings (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:420
+#: contents/ui/config/backup/BackupSection.qml:532
 msgid "Settings: %1 value"
 msgid_plural "Settings: %1 values"
 msgstr[0] ""
@@ -1480,15 +1498,15 @@ msgstr ""
 msgid "Show calendar"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
 msgid "Show how far each timer is"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:79
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
 msgid "Show how far the goal is"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:68
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
 msgid "Show how long the screen was on, locked and off today"
 msgstr ""
 
@@ -1520,11 +1538,7 @@ msgstr ""
 msgid "Show the name of the timer. A timer with neither icon nor name shows it anyway."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:57
-msgid "Show today's total"
-msgstr ""
-
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:128
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:139
 msgid "Shown"
@@ -1598,7 +1612,7 @@ msgctxt "App category"
 msgid "System"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:161
+#: contents/ui/config/configAppearance.qml:159
 msgid "System Tray"
 msgstr ""
 
@@ -1627,27 +1641,43 @@ msgstr ""
 msgid "The end time must be after the start time."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:161
+#: contents/ui/config/backup/BackupSection.qml:205
 msgid "The file could not be read as text."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:159
+#: contents/ui/config/backup/BackupSection.qml:203
 msgid "The file could not be read."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:258
+#: contents/ui/config/backup/BackupSection.qml:332
 msgid "The file could not be written: %1"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:256
+#: contents/ui/config/backup/BackupSection.qml:330
 msgid "The file was not written completely. Is there enough space on the disk?"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:305
+msgid "The history could not be deleted."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:146
+msgid "The history could not be read."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:287
+msgid "The history could not be saved."
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:404
+msgid "The history is kept in the settings file of the widget, because the Qt module QtQuick.LocalStorage is not installed. Install it to keep the history in a database instead (see the README)."
 msgstr ""
 
 #: contents/ui/popup/ReportsView.qml:363
 msgid "The hourly split was not kept for this day."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:329
+#: contents/ui/config/backup/BackupSection.qml:403
 msgid "The settings of the widget cannot be reached from this dialog, so the history cannot be exported or imported here."
 msgstr ""
 
@@ -1663,11 +1693,15 @@ msgstr ""
 msgid "The time spent in these applications is not recorded at all: it counts neither for the application nor for the day's total. Time recorded before is kept."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:208
+#: contents/ui/config/configAppearance.qml:206
 msgid "The tooltip is shown over the icon of the widget in a panel or in the System Tray. On the desktop the widget has no icon, so these settings are read-only and not used."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:216
+#: contents/ui/config/backup/BackupSection.qml:303
+msgid "The usage history was deleted."
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:260
 msgid "There was nothing to import."
 msgstr ""
 
@@ -1675,7 +1709,7 @@ msgstr ""
 msgid "These are windows of the desktop itself and not applications you use: the Plasma shell, the launcher (KRunner), the lock screen and the logout screen. They are never counted, and this list cannot be changed."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:201
+#: contents/ui/config/configAppearance.qml:199
 msgid "These settings are not used when the widget is placed on the desktop: there it has no icon, and the popup is shown as it is. They apply when the widget is placed on a panel or in the System Tray."
 msgstr ""
 
@@ -1683,15 +1717,15 @@ msgstr ""
 msgid "This covers every hour of every day, so there is no end time. Pick fewer days or hours."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:157
+#: contents/ui/config/backup/BackupSection.qml:201
 msgid "This file was made by a newer version of the widget. Update the widget to import it."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:155
+#: contents/ui/config/backup/BackupSection.qml:199
 msgid "This file was not made by the export of this widget."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:153
+#: contents/ui/config/backup/BackupSection.qml:197
 msgid "This is not a JSON file."
 msgstr ""
 
@@ -1699,11 +1733,11 @@ msgstr ""
 msgid "This month"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:194
+#: contents/ui/config/configAppearance.qml:192
 msgid "This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:187
+#: contents/ui/config/configAppearance.qml:185
 msgid "This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel."
 msgstr ""
 
@@ -1732,24 +1766,24 @@ msgstr ""
 #: contents/config/config.qml:40
 #: contents/ui/components/sections/TimersSection.qml:283
 #: contents/ui/config/configNotifications.qml:124
-#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:225
+#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:217
 #: contents/ui/popup/DashboardView.qml:198
 msgid "Timers"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:410
+#: contents/ui/config/backup/BackupSection.qml:522
 msgid "Timers and screen goal (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:413
+#: contents/ui/config/backup/BackupSection.qml:525
 msgid "Timers and screen goal: %1 and the goal"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:76
 msgid "Timers:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:413
+#: contents/ui/config/backup/BackupSection.qml:525
 msgid "Timers: %1"
 msgstr ""
 
@@ -1757,11 +1791,11 @@ msgstr ""
 msgid "Times:"
 msgstr ""
 
-#: contents/ui/main.qml:148 contents/ui/popup/ReportsView.qml:72
+#: contents/ui/popup/ReportsView.qml:72
 msgid "Today"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:169
+#: contents/ui/config/configAppearance.qml:167
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:33
 msgid "Tooltip"
 msgstr ""
@@ -1807,11 +1841,11 @@ msgstr ""
 msgid "Up to:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:398
+#: contents/ui/config/backup/BackupSection.qml:510
 msgid "Usage history (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:401
+#: contents/ui/config/backup/BackupSection.qml:513
 msgid "Usage history: %1 and %2, from %3 to %4"
 msgstr ""
 
@@ -1883,7 +1917,7 @@ msgstr ""
 msgid "What is turned off is no longer recorded, and its sections are left out of the Dashboard, the Reports and the tooltip. Timers need Applications, and the screen goal and the calendar need Screen time. What was recorded before is kept, and shows again when you turn it back on."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:165
+#: contents/ui/config/configAppearance.qml:163
 msgid "Widget"
 msgstr ""
 
@@ -1953,7 +1987,7 @@ msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:59
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:61
+#: contents/ui/panel/PanelContent.qml:64
 msgctxt "Hours, abbreviated, as in 2h 5m"
 msgid "h"
 msgstr ""
@@ -1966,7 +2000,7 @@ msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:60
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:62
+#: contents/ui/panel/PanelContent.qml:65
 msgctxt "Minutes, abbreviated, as in 2h 5m"
 msgid "m"
 msgstr ""
@@ -1988,7 +2022,7 @@ msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:61
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:63
+#: contents/ui/panel/PanelContent.qml:66
 msgctxt "Seconds, abbreviated, as in 42s"
 msgid "s"
 msgstr ""
@@ -1997,11 +2031,11 @@ msgstr ""
 msgid "seconds"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:203
+#: contents/ui/config/backup/BackupSection.qml:247
 msgid "the screen goal"
 msgstr ""
 
-#: contents/ui/panel/PanelContent.qml:78
+#: contents/ui/panel/PanelContent.qml:81
 msgid "until %1"
 msgstr ""
 
@@ -2009,7 +2043,7 @@ msgstr ""
 msgid "until %1 (%2 left)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:241
+#: contents/ui/config/backup/BackupSection.qml:291
 msgid "usage history (%1 and %2 were new or more complete than what was here)"
 msgstr ""
 
@@ -2037,7 +2071,7 @@ msgstr ""
 msgid "{name}: time is up"
 msgstr ""
 
-#: contents/ui/main.qml:219
+#: contents/ui/main.qml:211
 msgid "… and %1 more timer"
 msgid_plural "… and %1 more timers"
 msgstr[0] ""
