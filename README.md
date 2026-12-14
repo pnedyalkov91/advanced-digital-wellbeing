@@ -119,6 +119,14 @@ A few things are **optional**: the widget starts without them and falls back to 
 
 > Check with `find /usr -type d -path '*qt6/qml/QtQuick/LocalStorage' 2>/dev/null`.
 
+
+## 🛍 Install from KDE Store (Recommended)
+1. Right-click your Panel or Desktop.
+2. Select **Add Widgets...** -> **Get New Widgets** -> **Download New Plasma Widgets**.
+3. Search for **Advanced Digital Wellbeing**.
+4. Click **Install**.
+
+
 ## 🛠 Manual Installation (Development)
 Install from source:
 ```bash
@@ -152,8 +160,6 @@ Version 1.0.0 kept the usage history in `~/.config/plasma-org.kde.plasma.desktop
 ---
 
 # 🖼️ Screenshots
-
-> Screenshots will be added here soon.
 
 ### Panel
 | One line | Multiline (rotating rows) | System tray |
