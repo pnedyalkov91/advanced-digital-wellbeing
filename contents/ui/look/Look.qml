@@ -47,6 +47,14 @@ QtObject {
         return Looks.hourText(hour, use12Hours, Qt.locale().amText, Qt.locale().pmText);
     }
 
+    // The time of day of a date: 09:05, or 9:05 AM (the system's own style by default)
+    function formatTime(date) {
+        if (timeStyle === "system") {
+            return date.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+        }
+        return Qt.formatTime(date, use12Hours ? "h:mm AP" : "HH:mm");
+    }
+
     // A date, of the kind: "long" (a title: Friday, 4 December 2026), "short" (4 Dec),
     // "shortYear" (4 Dec 2026) or "month" (December 2026)
     function formatDate(date, kind) {

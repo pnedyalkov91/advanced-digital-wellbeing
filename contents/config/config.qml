@@ -37,6 +37,11 @@ ConfigModel {
         source: "config/configNotifications.qml"
     }
     ConfigCategory {
+        name: i18n("Focus")
+        icon: "appointment-soon"
+        source: "config/configFocus.qml"
+    }
+    ConfigCategory {
         name: i18n("Timers")
         icon: "chronometer"
         source: "config/configTimers.qml"

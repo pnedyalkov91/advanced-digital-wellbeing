@@ -29,12 +29,17 @@ PlasmaExtras.Representation {
     // Injected from main.qml
     property var store: null
     property var tracker: null
+    // The Focus timer (a FocusEngine)
+    property var focusEngine: null
     // In the system tray the edit button is in the tray's header (main.qml)
     property bool inTray: false
 
     // Tabs, in display order. The StackLayout below keeps the same order.
     readonly property int tabDashboard: 0
     readonly property int tabReports: 1
+    // The Focus tab only exists while the Focus timer is on (Focus settings)
+    readonly property int tabFocus: 2
+    readonly property bool focusOn: focusEngine !== null && focusEngine.moduleEnabled
     // The popup's settings (Appearance page); the store hands out the configuration
     readonly property var cfg: store ? store.config : null
     // Opens on the tab chosen in the settings; later it follows the user
@@ -45,6 +50,12 @@ PlasmaExtras.Representation {
     // added, graphs drawn as lines or as bars); it ends when another tab is opened
     property bool editMode: false
     onActiveTabChanged: editMode = false
+    // The Focus timer was turned off while its tab was shown
+    onFocusOnChanged: {
+        if (!focusOn && activeTab === tabFocus) {
+            activeTab = tabDashboard;
+        }
+    }
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 26
     Layout.minimumHeight: Kirigami.Units.gridUnit * 30
@@ -82,12 +93,15 @@ PlasmaExtras.Representation {
                     }
                 }
 
-                PlasmaComponents3.TabButton {
-                    text: i18n("Dashboard")
-                }
+                // One button for each tab. A Repeater, so the Focus tab can be left out
+                // while the Focus timer is off (a button cannot be taken out of a bar).
+                Repeater {
+                    model: full.focusOn ? [i18n("Dashboard"), i18n("Reports"), i18n("Focus")] : [i18n("Dashboard"), i18n("Reports")]
 
-                PlasmaComponents3.TabButton {
-                    text: i18n("Reports")
+                    PlasmaComponents3.TabButton {
+                        required property string modelData
+                        text: modelData
+                    }
                 }
             }
 
@@ -127,7 +141,7 @@ PlasmaExtras.Representation {
 
             // Turns the shown tab into edit mode: move, remove and add its sections
             PlasmaComponents3.ToolButton {
-                visible: !full.inTray && (!full.cfg || full.cfg.showEditButton || full.editMode)
+                visible: !full.inTray && (!full.cfg || full.cfg.showEditButton || full.editMode) && (full.editMode || full.activeTab !== full.tabFocus)
                 icon.name: "edit-entry"
                 checkable: true
                 checked: full.editMode
@@ -168,6 +182,8 @@ PlasmaExtras.Representation {
                     active: dashboardTab.StackLayout.isCurrentItem || item !== null
                     sourceComponent: DashboardView {
                         store: full.store
+                        focusEngine: full.focusEngine
+                        onShowFocus: full.activeTab = full.tabFocus
                         editMode: full.editMode && full.activeTab === full.tabDashboard
                         onEditDone: full.editMode = false
                         onShowReports: {
@@ -200,6 +216,7 @@ PlasmaExtras.Representation {
                     active: reportsTab.StackLayout.isCurrentItem || item !== null
                     sourceComponent: ReportsView {
                         store: full.store
+                        focusEngine: full.focusEngine
                         editMode: full.editMode && full.activeTab === full.tabReports
                         onEditDone: full.editMode = false
                         onShowCalendar: {
@@ -217,6 +234,20 @@ PlasmaExtras.Representation {
                             item.showDay(full.pendingDay);
                             full.pendingDay = "";
                         }
+                    }
+                }
+            }
+
+            // Focus
+            Item {
+                id: focusTab
+
+                Loader {
+                    anchors.fill: parent
+                    asynchronous: true
+                    active: full.focusOn && (focusTab.StackLayout.isCurrentItem || item !== null)
+                    sourceComponent: FocusView {
+                        engine: full.focusEngine
                     }
                 }
             }

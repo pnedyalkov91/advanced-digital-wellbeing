@@ -47,12 +47,22 @@ Item {
     id: view
 
     property var store: null
+    // The Focus timer (a FocusEngine); its section is on the page while it is on
+    property var focusEngine: null
     // What is monitored (General settings): a section of something that is not
     // monitored is not on the page. The categories need the applications.
     readonly property var cfg: store ? store.config : null
     readonly property bool screenMonitored: !cfg || cfg.monitorScreenTime !== false
     readonly property bool appsMonitored: !cfg || cfg.monitorApps !== false
     readonly property bool categoriesMonitored: appsMonitored && (!cfg || cfg.monitorCategories !== false)
+    readonly property bool focusOn: focusEngine !== null && focusEngine.moduleEnabled
+    // The focus sessions of the shown period: { count, completed, secs }. The section is
+    // only on the page when there were any; it follows the sessions (historyRevision).
+    readonly property var focusStats: focusOn && focusEngine.historyRevision >= 0 && report.range.start !== "" ? focusEngine.statsFor(report.range.start, report.range.end) : ({
+            count: 0,
+            completed: 0,
+            secs: 0
+        })
     // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
     // The day the periods are around, as a day key; empty means today (it then
@@ -249,6 +259,19 @@ Item {
     }
 
     Component {
+        id: focusSection
+
+        FocusReportSection {
+            engine: view.focusEngine
+            first: view.report.range.start
+            last: view.report.range.end
+            stats: view.focusStats
+            showApps: view.appsMonitored
+            icons: view.store ? view.store.appIcons : null
+        }
+    }
+
+    Component {
         id: categoriesSection
 
         CategoriesGroup {
@@ -385,6 +408,13 @@ Item {
                     shown: !!(view.report.screen && view.report.screen.tracked >= 1),
                     graph: true,
                     content: screenSection
+                },
+                {
+                    id: "focus",
+                    title: i18n("Focus"),
+                    enabled: view.focusOn,
+                    shown: view.focusStats.count > 0,
+                    content: focusSection
                 },
                 {
                     id: "categories",

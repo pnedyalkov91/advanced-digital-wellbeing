@@ -418,7 +418,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
-            text: i18n("Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer.")
+            text: i18n("Saves the usage history, the timers, the screen goal and the settings (not the focus sessions). Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
         }

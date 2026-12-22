@@ -40,6 +40,8 @@ Item {
     // Whether the screen state is recorded (General > Monitoring): the screen time
     // is the time the screen was on; without it, the time in applications
     property bool monitorScreenTime: true
+    // The Focus timer (a FocusEngine); the "focus" item shows it while a phase runs
+    property var focusEngine: null
 
     CategoryNames {
         id: categoryNames
@@ -149,6 +151,19 @@ Item {
                     out.push({
                         icon: item.icon ? categoryNames.icon(cats[c].id) : "",
                         text: _join(item.label || !item.icon ? categoryNames.label(cats[c].id) : "", duration(cats[c].secs)),
+                        over: false
+                    });
+                }
+                break;
+
+            case "focus":
+                // Only while a focus session or a break runs or is paused: waiting for
+                // the next one, the panel has nothing to say
+                if (focusEngine && focusEngine.moduleEnabled && !focusEngine.idle) {
+                    var clock = focusEngine.paused ? i18n("%1 (paused)", focusEngine.clockText) : focusEngine.clockText;
+                    out.push({
+                        icon: item.icon ? focusEngine.phaseIcon : "",
+                        text: _join(item.label || !item.icon ? focusEngine.phaseTitle : "", clock),
                         over: false
                     });
                 }

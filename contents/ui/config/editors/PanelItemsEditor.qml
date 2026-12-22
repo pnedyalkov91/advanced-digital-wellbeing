@@ -58,6 +58,8 @@ ColumnLayout {
             return i18n("Timers");
         case "topApps":
             return i18n("Top applications");
+        case "focus":
+            return i18n("Focus timer");
         default:
             return i18n("Top categories");
         }
@@ -73,6 +75,8 @@ ColumnLayout {
             return "chronometer";
         case "topApps":
             return "applications-all";
+        case "focus":
+            return "appointment-soon";
         default:
             return "view-list-icons";
         }
@@ -89,6 +93,8 @@ ColumnLayout {
             return i18n("Show the name of the timer. A timer with neither icon nor name shows it anyway.");
         case "topApps":
             return i18n("Show the name of the application. An application with neither icon nor name shows it anyway.");
+        case "focus":
+            return i18n("Put “Focus” or “Break” in front of the time. With neither icon nor name it shows it anyway. Shown only while a focus session or break is running.");
         default:
             return i18n("Show the name of the category. A category with neither icon nor name shows it anyway.");
         }

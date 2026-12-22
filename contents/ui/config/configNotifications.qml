@@ -35,6 +35,9 @@ KCM.SimpleKCM {
     property bool cfg_notifyTimerOver: true
     property bool cfg_notifyGoalWarn: true
     property bool cfg_notifyGoalOver: true
+    property bool cfg_notifyFocusEnd: true
+    property bool cfg_notifyBreakEnd: true
+    property bool cfg_notifyFocusReminder: true
     property int cfg_timerWarnMinutes: 5
     property string cfg_notificationTexts: "{}"
 
@@ -43,6 +46,9 @@ KCM.SimpleKCM {
     property bool cfg_notifyTimerOverDefault: true
     property bool cfg_notifyGoalWarnDefault: true
     property bool cfg_notifyGoalOverDefault: true
+    property bool cfg_notifyFocusEndDefault: true
+    property bool cfg_notifyBreakEndDefault: true
+    property bool cfg_notifyFocusReminderDefault: true
     property int cfg_timerWarnMinutesDefault: 5
     property string cfg_notificationTextsDefault: "{}"
 
@@ -62,6 +68,12 @@ KCM.SimpleKCM {
             end: "22:00"
         })
 
+    readonly property var focusSample: ({
+            minutes: 25,
+            next: 5,
+            count: 3
+        })
+
     // Everything on this page back to how it was when the widget was installed
     function resetAll() {
         cfg_notificationsEnabled = cfg_notificationsEnabledDefault;
@@ -69,6 +81,9 @@ KCM.SimpleKCM {
         cfg_notifyTimerOver = cfg_notifyTimerOverDefault;
         cfg_notifyGoalWarn = cfg_notifyGoalWarnDefault;
         cfg_notifyGoalOver = cfg_notifyGoalOverDefault;
+        cfg_notifyFocusEnd = cfg_notifyFocusEndDefault;
+        cfg_notifyBreakEnd = cfg_notifyBreakEndDefault;
+        cfg_notifyFocusReminder = cfg_notifyFocusReminderDefault;
         cfg_timerWarnMinutes = cfg_timerWarnMinutesDefault;
         cfg_notificationTexts = cfg_notificationTextsDefault;
     }
@@ -279,6 +294,107 @@ KCM.SimpleKCM {
                 sample: page.goalSample
                 Layout.fillWidth: true
             }
+        }
+
+        // ── Focus ────────────────────────────────────────────────
+        SectionHeader {
+            title: i18n("Focus")
+        }
+
+        FormRow {
+            label: i18n("Focus session ends:")
+            enabled: masterSwitch.checked
+
+            LabeledSwitch {
+                id: focusEndSwitch
+                text: i18n("Notify when a focus session is over")
+                checked: page.cfg_notifyFocusEnd
+                onToggled: page.cfg_notifyFocusEnd = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Message:")
+            labelOnTop: true
+            enabled: masterSwitch.checked && focusEndSwitch.checked
+
+            MessageEditor {
+                settings: page
+                messageKey: "focusDone"
+                sample: page.focusSample
+                Layout.fillWidth: true
+            }
+        }
+
+        FormRow {
+            label: i18n("Break ends:")
+            enabled: masterSwitch.checked
+
+            LabeledSwitch {
+                id: breakEndSwitch
+                text: i18n("Notify when a break is over")
+                checked: page.cfg_notifyBreakEnd
+                onToggled: page.cfg_notifyBreakEnd = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Message:")
+            labelOnTop: true
+            enabled: masterSwitch.checked && breakEndSwitch.checked
+
+            MessageEditor {
+                settings: page
+                messageKey: "breakDone"
+                sample: page.focusSample
+                Layout.fillWidth: true
+            }
+        }
+
+        FormRow {
+            label: i18n("Reminders:")
+            enabled: masterSwitch.checked
+
+            LabeledSwitch {
+                id: focusReminderSwitch
+                text: i18n("Remind me while the next phase waits to be started")
+                checked: page.cfg_notifyFocusReminder
+                onToggled: page.cfg_notifyFocusReminder = checked
+            }
+        }
+
+        FormRow {
+            label: i18n("Break is waiting:")
+            labelOnTop: true
+            enabled: masterSwitch.checked && focusReminderSwitch.checked
+
+            MessageEditor {
+                settings: page
+                messageKey: "breakWaiting"
+                sample: page.focusSample
+                Layout.fillWidth: true
+            }
+        }
+
+        FormRow {
+            label: i18n("Focus is waiting:")
+            labelOnTop: true
+            enabled: masterSwitch.checked && focusReminderSwitch.checked
+
+            MessageEditor {
+                settings: page
+                messageKey: "focusWaiting"
+                sample: page.focusSample
+                Layout.fillWidth: true
+            }
+        }
+
+        PlasmaComponents3.Label {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: i18n("In these messages you can use {minutes} (the length of the phase that ended), {next} (the length of the next one, in minutes) and {count} (focus sessions finished today). How often the reminders come is set in the Focus settings.")
+            font.pointSize: Kirigami.Theme.smallFont.pointSize
+            opacity: 0.75
         }
 
         // ── Reset ────────────────────────────────────────────────

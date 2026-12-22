@@ -26,6 +26,9 @@ import "../../js/notifications.js" as Notify
 // Placeholders: {name} the application, category or "Screen time", {used} the time
 // used today, {limit} the limit or goal, {left} the time left, {end} the end time
 // of a schedule.
+// The focus messages (Focus tab) have their own: {minutes} the length of the phase
+// that ended, {next} the length of the phase that comes next, {count} the focus
+// sessions finished today.
 QtObject {
     // The messages, in the order the settings page shows them. `flag` is the
     // config entry that turns the message on.
@@ -61,6 +64,22 @@ QtObject {
         {
             key: "goalOverScheduled",
             flag: "notifyGoalOver"
+        },
+        {
+            key: "focusDone",
+            flag: "notifyFocusEnd"
+        },
+        {
+            key: "breakDone",
+            flag: "notifyBreakEnd"
+        },
+        {
+            key: "breakWaiting",
+            flag: "notifyFocusReminder"
+        },
+        {
+            key: "focusWaiting",
+            flag: "notifyFocusReminder"
         }
     ]
 
@@ -96,6 +115,22 @@ QtObject {
             goalOverScheduled: {
                 title: i18n("Screen time goal ended"),
                 text: i18n("Your screen time goal ended at {end}.")
+            },
+            focusDone: {
+                title: i18n("Focus session finished"),
+                text: i18n("Well done! Next up: a {next}-minute break. Focus sessions today: {count}.")
+            },
+            breakDone: {
+                title: i18n("Break is over"),
+                text: i18n("Next up: a {next}-minute focus session.")
+            },
+            breakWaiting: {
+                title: i18n("Time for a break"),
+                text: i18n("Your focus session has ended. A {next}-minute break is waiting.")
+            },
+            focusWaiting: {
+                title: i18n("Ready to focus again?"),
+                text: i18n("Your break is over. Start the next {next}-minute focus session when you are ready.")
             }
         })
 

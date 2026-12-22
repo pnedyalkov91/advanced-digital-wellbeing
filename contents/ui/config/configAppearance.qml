@@ -81,6 +81,7 @@ KCM.SimpleKCM {
     property bool cfg_tooltipShowScreen: false
     property bool cfg_tooltipShowGoal: false
     property bool cfg_tooltipShowTimers: false
+    property bool cfg_tooltipShowFocus: true
     property bool cfg_tooltipShowTopApp: false
     property int cfg_tooltipTopAppsCount: 3
     // Widget: the header
@@ -134,6 +135,7 @@ KCM.SimpleKCM {
     property bool cfg_tooltipShowScreenDefault: false
     property bool cfg_tooltipShowGoalDefault: false
     property bool cfg_tooltipShowTimersDefault: false
+    property bool cfg_tooltipShowFocusDefault: true
     property bool cfg_tooltipShowTopAppDefault: false
     property int cfg_tooltipTopAppsCountDefault: 3
     property bool cfg_showLockedHintDefault: true

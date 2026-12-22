@@ -37,6 +37,8 @@ Item {
 
     // Injected from FullRepresentation
     property var store: null
+    // The Focus timer (a FocusEngine); its section is on the page while it is on
+    property var focusEngine: null
     // True while the sections are being edited (the pencil in the header)
     property bool editMode: false
 
@@ -46,8 +48,10 @@ Item {
     readonly property bool screenMonitored: !cfg || cfg.monitorScreenTime !== false
     readonly property bool appsMonitored: !cfg || cfg.monitorApps !== false
     readonly property bool categoriesMonitored: appsMonitored && (!cfg || cfg.monitorCategories !== false)
+    readonly property bool focusOn: focusEngine !== null && focusEngine.moduleEnabled
 
     signal showReports
+    signal showFocus
     signal showDay(string key)
     signal editDone
 
@@ -133,6 +137,15 @@ Item {
     }
 
     Component {
+        id: focusSection
+
+        FocusSection {
+            engine: view.focusEngine
+            onOpenRequested: view.showFocus()
+        }
+    }
+
+    Component {
         id: categoriesSection
 
         CategoriesGroup {
@@ -199,6 +212,13 @@ Item {
                 enabled: view.appsMonitored,
                 shown: true,
                 content: timersSection
+            },
+            {
+                id: "focus",
+                title: i18n("Focus"),
+                enabled: view.focusOn,
+                shown: true,
+                content: focusSection
             },
             {
                 id: "categories",

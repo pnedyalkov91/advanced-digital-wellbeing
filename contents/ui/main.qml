@@ -75,8 +75,8 @@ PlasmoidItem {
             text: editing ? i18n("Finish editing") : (!!full && full.activeTab === full.tabReports ? i18n("Edit the Reports") : i18n("Edit the Dashboard"))
             icon.name: editing ? "dialog-ok-apply" : "edit-entry"
             priority: root.inSystemTray ? PlasmaCore.Action.HighPriority : PlasmaCore.Action.NormalPriority
-            // The same rule as for the popup's own edit button
-            visible: (root.inSystemTray || root.onDesktop) && !!full && (!full.cfg || full.cfg.showEditButton || editing)
+            // The same rule as for the popup's own edit button; the Focus tab has nothing to edit
+            visible: (root.inSystemTray || root.onDesktop) && !!full && (!full.cfg || full.cfg.showEditButton || editing) && (editing || full.activeTab !== full.tabFocus)
             onTriggered: {
                 if (full) {
                     full.editMode = !full.editMode;
@@ -98,6 +98,33 @@ PlasmoidItem {
             icon.name: "office-chart-bar"
             visible: root.onDesktop && !!full && full.activeTab !== full.tabReports
             onTriggered: full.activeTab = full.tabReports
+        },
+        PlasmaCore.Action {
+            readonly property var full: root.fullRepresentationItem
+
+            text: i18n("Show the Focus timer")
+            icon.name: "appointment-soon"
+            visible: root.onDesktop && focusTimer.moduleEnabled && !!full && full.activeTab !== full.tabFocus
+            onTriggered: full.activeTab = full.tabFocus
+        },
+        // The Focus timer, from the menu of a right click
+        PlasmaCore.Action {
+            text: focusTimer.running ? i18n("Pause the focus timer") : focusTimer.paused ? i18n("Resume the focus timer") : focusTimer.breakWaiting ? i18n("Start the break") : i18n("Start a focus session")
+            icon.name: focusTimer.running ? "media-playback-pause" : "media-playback-start"
+            visible: focusTimer.moduleEnabled
+            onTriggered: focusTimer.toggle()
+        },
+        PlasmaCore.Action {
+            text: i18n("Stop the focus session")
+            icon.name: "media-playback-stop"
+            visible: focusTimer.moduleEnabled && focusTimer.phase === "focus"
+            onTriggered: focusTimer.stop()
+        },
+        PlasmaCore.Action {
+            text: i18n("Skip the break")
+            icon.name: "media-skip-forward"
+            visible: focusTimer.moduleEnabled && focusTimer.canSkipBreak
+            onTriggered: focusTimer.skipBreak()
         }
     ]
 
@@ -218,6 +245,34 @@ PlasmoidItem {
                 rows: timerRows
             });
         }
+
+        // The Focus timer: the phase and the time left while one runs (to the minute, so
+        // the tooltip does not change every second), and how much was focused today
+        if (cfg.tooltipShowFocus && focusTimer.moduleEnabled && (!focusTimer.idle || focusTimer.todayCount > 0)) {
+            var focusRows = [];
+            if (!focusTimer.idle) {
+                focusRows.push({
+                    icon: focusTimer.phaseIcon,
+                    label: focusTimer.paused ? i18n("%1 (paused)", focusTimer.phaseTitle) : focusTimer.phaseTitle,
+                    value: i18n("%1 left", fmtDuration.text(Math.ceil(focusTimer.remainingMs / 60000) * 60)),
+                    over: false
+                });
+            }
+            if (focusTimer.todayCount > 0) {
+                focusRows.push({
+                    icon: "dialog-ok-apply",
+                    label: i18np("Focus today (%1 session finished)", "Focus today (%1 sessions finished)", focusTimer.todayCompleted),
+                    value: fmtDuration.text(focusTimer.todaySecs),
+                    over: false
+                });
+            }
+            if (focusRows.length > 0) {
+                groups.push({
+                    title: i18n("Focus"),
+                    rows: focusRows
+                });
+            }
+        }
         return groups;
     }
 
@@ -299,6 +354,15 @@ PlasmoidItem {
         store: usageStore
     }
 
+    // The Pomodoro timer of the Focus tab (a clock that keeps its state in a database of its own)
+    FocusEngine {
+        id: focusTimer
+        config: Plasmoid.configuration
+        tracker: usageTracker
+        retentionMonths: Plasmoid.configuration.retentionMonths
+        monitorApps: root.monitorApps
+    }
+
     UsageTracker {
         id: usageTracker
         store: usageStore
@@ -325,6 +389,7 @@ PlasmoidItem {
         store: usageStore
         config: Plasmoid.configuration
         monitorScreenTime: root.monitorScreenTime
+        focusEngine: focusTimer
     }
 
     property Component panelCompactView: CompactRepresentation {
@@ -338,11 +403,13 @@ PlasmoidItem {
     fullRepresentation: FullRepresentation {
         store: usageStore
         tracker: usageTracker
+        focusEngine: focusTimer
         inTray: root.inSystemTray
     }
 
     Component.onDestruction: {
         usageTracker.commit();
         usageStore.flush();
+        focusTimer.saveNow();
     }
 }
