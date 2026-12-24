@@ -52,6 +52,9 @@ RowLayout {
 
     RowLayout {
         id: trailingRow
+        // Only as wide as its buttons: without this an empty row takes half of the width
+        // and the line above stops halfway
+        Layout.fillWidth: false
         spacing: Kirigami.Units.smallSpacing
     }
 }

@@ -363,6 +363,36 @@ PlasmoidItem {
         monitorApps: root.monitorApps
     }
 
+    // The music of the Focus tab. It is here, not in the popup, so that it goes on when the
+    // popup is closed. It plays nothing until it is asked to.
+    FocusSounds {
+        id: focusMusic
+        engine: focusTimer
+        config: Plasmoid.configuration
+    }
+
+    // The alarm sound at the end of a focus session or a break (the person's choice in the
+    // Focus settings; one of the sounds that come with the widget, a file, or none)
+    FocusAlarm {
+        id: focusAlarm
+        engine: focusTimer
+        config: Plasmoid.configuration
+    }
+
+    // To-dos from calendar files, brought in when the person asks (off unless turned on)
+    FocusCalendar {
+        id: focusCalendar
+        engine: focusTimer
+        config: Plasmoid.configuration
+    }
+
+    // Do Not Disturb while a focus session runs (off unless the person turns it on)
+    FocusQuiet {
+        id: focusQuiet
+        engine: focusTimer
+        config: Plasmoid.configuration
+    }
+
     UsageTracker {
         id: usageTracker
         store: usageStore
@@ -404,6 +434,8 @@ PlasmoidItem {
         store: usageStore
         tracker: usageTracker
         focusEngine: focusTimer
+        focusSounds: focusMusic
+        focusCalendar: focusCalendar
         inTray: root.inSystemTray
     }
 

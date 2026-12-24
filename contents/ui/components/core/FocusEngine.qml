@@ -20,6 +20,7 @@ import QtQuick
 import org.kde.notification
 import "../format"
 import "../../js/focus.js" as Focus
+import "../../js/focusdb.js" as Db
 import "../../js/notifications.js" as Notify
 import "../../js/usage.js" as Usage
 
@@ -77,13 +78,19 @@ Item {
     readonly property bool canSkipBreak: Focus.hasBreak(phaseState)
     // What a click on Start begins or resumes: "focus", "short" or "long"
     readonly property string shownPhase: idle ? phaseState.next : phase
-    readonly property real plannedMs: idle ? Focus.phaseMs(settings, phaseState.next) : phaseState.plannedMs
+    readonly property real plannedMs: idle ? Focus.plannedNext(phaseState, settings) : phaseState.plannedMs
     // The time to show: what is left, or while waiting the length of what comes next
     readonly property real displayMs: idle ? plannedMs : Focus.remaining(phaseState, nowMs)
     readonly property real remainingMs: idle ? 0 : displayMs
     readonly property string clockText: Focus.clock(displayMs)
     // 0..1, how much of the phase is over
     readonly property real progress: idle || plannedMs <= 0 ? 0 : Math.min(1, Math.max(0, 1 - displayMs / plannedMs))
+    // The length of what waits to be started, in minutes, and where it comes from: the
+    // settings (`defaultMinutes`) or a length chosen in the Focus tab for this phase only
+    readonly property int lengthMinutes: Math.round(plannedMs / 60000)
+    readonly property int defaultMinutes: Math.round(Focus.phaseMs(settings, shownPhase) / 60000)
+    readonly property int maxMinutes: Focus.maxMinutes(shownPhase)
+    readonly property bool lengthChosen: idle && phaseState.nextMin > 0
     // Focus sessions done since the last long break, and how many make a cycle
     readonly property int cycle: phaseState.cycle
     readonly property int cycleLength: settings.longEvery
@@ -116,6 +123,169 @@ Item {
         autoFocus: config ? config.autoStartFocus === true : false
     })
 
+    // ── Tasks ─────────────────────────────────────────────────
+    // The person's own to-do list (Tasks sub-tab). It lives in the focus database, so it
+    // is there only where the database is: `tasksAvailable`.
+
+    readonly property bool tasksEnabled: moduleEnabled && (config ? config.focusTasksEnabled !== false : true)
+    readonly property bool tasksAvailable: persistent
+    // Every task: [{ id, title, done, created, finished, sessions, secs }], open ones first
+    property var tasks: []
+    // The task that the focus sessions are for now (an id, 0 for none)
+    property int activeTaskId: 0
+    readonly property var openTasks: tasks.filter(t => !t.done)
+    readonly property var doneTasks: tasks.filter(t => t.done)
+    // The open task that is chosen, or null
+    readonly property var activeTask: {
+        var list = openTasks;
+        for (var i = 0; i < list.length; i++) {
+            if (list[i].id === activeTaskId) {
+                return list[i];
+            }
+        }
+        return null;
+    }
+    readonly property int maxTasks: Db.MAX_TASKS
+    // Importing to-dos from calendar files is on (Settings > Focus; off by default)
+    readonly property bool calendarEnabled: tasksEnabled && persistent && config !== null && config.focusCalendarEnabled === true
+
+    // Puts the to-dos that were read from calendar files among the tasks:
+    // [{ uid, title, done }] -> { added, completed, renamed, skipped, full }, or null
+    function importTasks(items) {
+        if (!calendarEnabled) {
+            return null
+        }
+        var result = backend.importTasks(items)
+        if (result !== null) {
+            _loadLists()
+        }
+        return result
+    }
+    readonly property int maxTitle: Db.MAX_TITLE
+
+    // Adds a task. "ok", "empty" (nothing typed), "limit" (there are maxTasks) or
+    // "unavailable" (no database)
+    function addTask(title) {
+        if (!tasksEnabled || !persistent) {
+            return "unavailable";
+        }
+        _syncFromStore();
+        if (Db.cleanTitle(title) === "") {
+            return "empty";
+        }
+        if (tasks.length >= Db.MAX_TASKS) {
+            return "limit";
+        }
+        var id = backend.addTask(title);
+        _loadLists();
+        return id > 0 ? "ok" : "limit";
+    }
+
+    function renameTask(id, title) {
+        if (tasksEnabled && persistent && backend.renameTask(id, title)) {
+            _loadLists();
+            return true;
+        }
+        return false;
+    }
+
+    // A task that is done is no longer the chosen one, except while a focus session for it
+    // goes on: that session still counts for it, and the choice ends with the session
+    function setTaskDone(id, done) {
+        if (!tasksEnabled || !persistent) {
+            return;
+        }
+        backend.setTaskDone(id, done);
+        if (done && id === activeTaskId && phase !== "focus") {
+            backend.writeActiveTask(0);
+        }
+        _loadLists();
+    }
+
+    // Deletes a task; the sessions that were for it stay, without it
+    function deleteTask(id) {
+        if (tasksEnabled && persistent) {
+            backend.deleteTask(id);
+            _loadLists();
+            historyRevision++;
+        }
+    }
+
+    function clearDoneTasks() {
+        if (tasksEnabled && persistent) {
+            backend.clearDoneTasks();
+            _loadLists();
+            historyRevision++;
+        }
+    }
+
+    // Chooses the task that the focus sessions are for; 0 for none
+    function selectTask(id) {
+        if (!tasksEnabled || !persistent) {
+            return;
+        }
+        var ok = id === 0 || openTasks.some(t => t.id === id);
+        if (ok && backend.writeActiveTask(id)) {
+            _loadLists();
+        }
+    }
+
+    // ── Sounds ────────────────────────────────────────────────
+    // The playlist of the Sounds sub-tab, in the focus database like the tasks. The
+    // playing itself is FocusSounds.qml.
+
+    readonly property bool soundsEnabled: moduleEnabled && (config ? config.focusSoundsEnabled !== false : true)
+    // Internet addresses can be added and played only when this is turned on (off by default)
+    readonly property bool soundsOnline: soundsEnabled && (config ? config.focusSoundsOnline === true : false)
+    readonly property bool soundsAvailable: persistent
+    // [{ id, title, source, online, added }]
+    property var sounds: []
+    readonly property int maxSounds: Db.MAX_SOUNDS
+
+    // A change of the focus timer that this widget made (not one that it took over from
+    // another widget): `phase` is what runs now ("idle", "focus", "short", "long") and
+    // `running` whether it is counting (not paused). The sound follows it.
+    signal timerChanged(string phase, bool running)
+    // A phase ended by itself, and this widget is the one that records it: "focus" (a
+    // session) or "break". It is what the alarm sound follows.
+    signal phaseEnded(string kind)
+
+    // Adds a sound: a file:// address, or with `online` an internet address. "ok",
+    // "invalid", "blocked" (internet addresses are not allowed), "limit" or "unavailable"
+    function addSound(title, source, online) {
+        if (!soundsEnabled || !persistent) {
+            return "unavailable";
+        }
+        if (online && !soundsOnline) {
+            return "blocked";
+        }
+        _syncFromStore();
+        if (Db.cleanSource(source, online) === "") {
+            return "invalid";
+        }
+        if (sounds.length >= Db.MAX_SOUNDS) {
+            return "limit";
+        }
+        var id = backend.addSound(title, source, online);
+        _loadLists();
+        return id > 0 ? "ok" : "limit";
+    }
+
+    function renameSound(id, title) {
+        if (soundsEnabled && persistent && backend.renameSound(id, title)) {
+            _loadLists();
+            return true;
+        }
+        return false;
+    }
+
+    function deleteSound(id) {
+        if (soundsEnabled && persistent) {
+            backend.deleteSound(id);
+            _loadLists();
+        }
+    }
+
     // ── Actions ───────────────────────────────────────────────
 
     // Starts the next phase, or resumes a paused one
@@ -136,6 +306,32 @@ Item {
         }
         _syncFromStore();
         var next = Focus.pause(phaseState, Date.now(), "user");
+        if (next !== phaseState) {
+            _commit(next, null);
+        }
+    }
+
+    // The tabs of the Focus tab: what Start begins ("focus", "short" or "long"). Only
+    // while nothing runs.
+    function selectPhase(name) {
+        if (!moduleEnabled) {
+            return;
+        }
+        _syncFromStore();
+        var next = Focus.setNext(phaseState, name);
+        if (next !== phaseState) {
+            _commit(next, null);
+        }
+    }
+
+    // The length of what waits, chosen in the Focus tab. It is for that one phase; the
+    // lengths in the settings are not changed. 0 goes back to the settings' length.
+    function setLength(minutes) {
+        if (!moduleEnabled) {
+            return;
+        }
+        _syncFromStore();
+        var next = Focus.setNextMinutes(phaseState, settings, minutes > 0 ? minutes : defaultMinutes);
         if (next !== phaseState) {
             _commit(next, null);
         }
@@ -285,6 +481,7 @@ Item {
         function onFocusHistoryRevisionChanged() {
             if (engine._ready) {
                 engine._refreshToday();
+                engine._loadLists();
                 engine.historyRevision++;
             }
         }
@@ -338,6 +535,7 @@ Item {
             }
             _prune();
             _refreshToday();
+            _loadLists();
             historyRevision++;
         } else {
             _adopt(Focus.idleState("focus", 0, 0, 0));
@@ -438,6 +636,7 @@ Item {
         }
         var values = { minutes: out.event.minutes, next: out.event.nextMinutes, count: todayCompleted };
         var waiting = out.state.phase === "idle";
+        phaseEnded(out.event.kind === "focusDone" ? "focus" : "break");
         if (out.event.kind === "focusDone") {
             _notify("focusDone", values, "face-smile", waiting ? "break" : "");
         } else {
@@ -453,7 +652,7 @@ Item {
         }
         var kind = Focus.reminderKind(s);
         if (_commit(Focus.markReminded(s), null)) {
-            var values = { minutes: 0, next: Math.round(Focus.phaseMs(settings, s.next) / 60000), count: todayCompleted };
+            var values = { minutes: 0, next: Math.round(Focus.plannedNext(s, settings) / 60000), count: todayCompleted };
             _notify(kind, values, kind === "breakWaiting" ? "face-smile" : "chronometer", kind === "breakWaiting" ? "break" : "focus");
         }
     }
@@ -509,10 +708,12 @@ Item {
             }
         }
         _adopt(next);
+        timerChanged(next.phase, next.running === true);
         if (session) {
             historyRevision++;
             if (persistent) {
                 _refreshToday();
+                _afterSession();
             } else if (session.day === _day) {
                 todayCount++;
                 todaySecs += session.secs;
@@ -520,6 +721,20 @@ Item {
             }
         }
         return true;
+    }
+
+    // A session was stored: its task has more sessions now, and a task that was finished
+    // during the session is no longer the chosen one
+    function _afterSession() {
+        if (!tasksEnabled) {
+            return;
+        }
+        _loadLists();
+        var chosen = tasks.find(t => t.id === activeTaskId);
+        if (chosen !== undefined && chosen.done) {
+            backend.writeActiveTask(0);
+            _loadLists();
+        }
     }
 
     // The stored timer is not the one a change was made from: another widget changed it.
@@ -554,6 +769,28 @@ Item {
             _refreshToday();
             historyRevision++;
         }
+        // The tasks, or the chosen task, were changed by another widget
+        if (backend.tasksRev() !== _tasksRev) {
+            _loadLists();
+        }
+    }
+
+    property int _tasksRev: 0
+
+    // Reads the tasks and the chosen task. Not before the sessions are known: a finished
+    // session changes the counts of its task.
+    function _loadLists() {
+        if (backend === null) {
+            tasks = [];
+            sounds = [];
+            activeTaskId = 0;
+            return;
+        }
+        _tasksRev = backend.tasksRev();
+        sounds = backend.sounds();
+        tasks = backend.tasks();
+        var chosen = backend.activeTask();
+        activeTaskId = tasks.some(t => t.id === chosen) ? chosen : 0;
     }
 
     // Takes `next` as the timer. The applications belong to one focus session: a
@@ -579,6 +816,7 @@ Item {
         }
         session.day = Usage.dateKey(session.started);
         session.apps = monitorApps ? Focus.topApps(_apps, 5) : [];
+        session.task = tasksEnabled && persistent ? activeTaskId : 0;
     }
 
     function _saveApps() {
@@ -606,5 +844,8 @@ Item {
         if (backend.pruneBefore(cutoff)) {
             historyRevision++;
         }
+        // The done tasks that are older than the history go with it
+        var parts = cutoff.split("-");
+        backend.pruneTasksBefore(new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getTime());
     }
 }

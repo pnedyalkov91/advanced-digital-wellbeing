@@ -31,6 +31,8 @@ PlasmaExtras.Representation {
     property var tracker: null
     // The Focus timer (a FocusEngine)
     property var focusEngine: null
+    property var focusSounds: null
+    property var focusCalendar: null
     // In the system tray the edit button is in the tray's header (main.qml)
     property bool inTray: false
 
@@ -248,6 +250,8 @@ PlasmaExtras.Representation {
                     active: full.focusOn && (focusTab.StackLayout.isCurrentItem || item !== null)
                     sourceComponent: FocusView {
                         engine: full.focusEngine
+                        music: full.focusSounds
+                        calendar: full.focusCalendar
                     }
                 }
             }

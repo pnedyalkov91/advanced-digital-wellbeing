@@ -38,7 +38,7 @@ ConfigModel {
     }
     ConfigCategory {
         name: i18n("Focus")
-        icon: "appointment-soon"
+        icon: "preferences-system-time"
         source: "config/configFocus.qml"
     }
     ConfigCategory {

@@ -20,8 +20,8 @@ import QtQuick
 import QtQuick.LocalStorage
 import "../../js/focusdb.js" as Db
 
-// The database of the Focus tab (QtQuick.LocalStorage): the timer and the focus
-// sessions. Used by FocusEngine and by the Focus settings page (to delete the sessions).
+// The database of the Focus tab (QtQuick.LocalStorage): the timer, the focus
+// sessions and the tasks. Used by FocusEngine and by the Focus settings page (to delete the sessions).
 //
 // Like SqlBackend it is always loaded through a Loader: where the Qt module
 // QtQuick.LocalStorage is not installed the Loader fails, and the timer still works,
@@ -153,7 +153,141 @@ Item {
         })
     }
 
-    // { sessions }, or null
+    // ── Tasks ─────────────────────────────────────────────────
+
+    // All tasks: [{ id, title, done, created, finished, sessions, secs }], see Db.tasks
+    function tasks() {
+        return _read(function (tx) {
+            return Db.tasks(tx)
+        }, [])
+    }
+
+    // Changes whenever a task or the chosen task changes (a second widget reads it
+    // to know that it has to read them again)
+    function tasksRev() {
+        return _read(function (tx) {
+            return Db.readTasksRev(tx)
+        }, 0)
+    }
+
+    // The id of the task the sessions are for now, 0 for none
+    function activeTask() {
+        return _read(function (tx) {
+            return Db.readActiveTask(tx)
+        }, 0)
+    }
+
+    function writeActiveTask(id) {
+        return _write(function (tx) {
+            Db.writeActiveTask(tx, id)
+            return true
+        })
+    }
+
+    // Adds a task; its id, 0 when it was not added (empty title, too many tasks)
+    function addTask(title) {
+        var id = 0
+        var ok = _write(function (tx) {
+            id = Db.addTask(tx, title, Date.now())
+            return true
+        })
+        return ok ? id : 0
+    }
+
+    function renameTask(id, title) {
+        return _write(function (tx) {
+            return Db.renameTask(tx, id, title)
+        })
+    }
+
+    function setTaskDone(id, done) {
+        return _write(function (tx) {
+            return Db.setTaskDone(tx, id, done, Date.now())
+        })
+    }
+
+    function deleteTask(id) {
+        return _write(function (tx) {
+            Db.deleteTask(tx, id)
+            return true
+        })
+    }
+
+    function clearDoneTasks() {
+        return _write(function (tx) {
+            Db.clearDoneTasks(tx)
+            return true
+        })
+    }
+
+    // Puts the to-dos of a calendar file among the tasks (see Db.importTasks); the result
+    // { added, completed, renamed, skipped, full }, or null when the database refused
+    function importTasks(items) {
+        var result = null
+        var ok = _write(function (tx) {
+            result = Db.importTasks(tx, items, Date.now())
+            return true
+        })
+        return ok ? result : null
+    }
+
+    // Deletes every task (the sessions stay, without a task). True when it ran
+    function deleteAllTasks() {
+        return _write(function (tx) {
+            Db.deleteAllTasks(tx)
+            return true
+        })
+    }
+
+    // Deletes the done tasks that were finished before `ms`; true when it ran
+    function pruneTasksBefore(ms) {
+        return _write(function (tx) {
+            Db.pruneTasksBefore(tx, ms)
+            return true
+        })
+    }
+
+    // ── Sounds ────────────────────────────────────────────────
+
+    // The playlist: [{ id, title, source, online, added }], see Db.sounds
+    function sounds() {
+        return _read(function (tx) {
+            return Db.sounds(tx)
+        }, [])
+    }
+
+    // Adds a sound; its id, 0 when it was not added (not a file or an address, too many)
+    function addSound(title, source, online) {
+        var id = 0
+        var ok = _write(function (tx) {
+            id = Db.addSound(tx, title, source, online, Date.now())
+            return true
+        })
+        return ok ? id : 0
+    }
+
+    function renameSound(id, title) {
+        return _write(function (tx) {
+            return Db.renameSound(tx, id, title)
+        })
+    }
+
+    function deleteSound(id) {
+        return _write(function (tx) {
+            Db.deleteSound(tx, id)
+            return true
+        })
+    }
+
+    // Deletes the whole playlist; true when it ran
+    function deleteAllSounds() {
+        return _write(function (tx) {
+            Db.deleteAllSounds(tx)
+            return true
+        })
+    }
+
+    // { sessions, tasks, sounds }, or null
     function counts() {
         return _read(function (tx) {
             return Db.counts(tx)

@@ -96,6 +96,15 @@ ColumnLayout {
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
+
+            PlasmaComponents3.Label {
+                visible: section.engine !== null && section.engine.tasksEnabled && section.engine.activeTask !== null
+                text: section.engine && section.engine.activeTask ? i18n("Task: %1", section.engine.activeTask.title) : ""
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                opacity: 0.75
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
         }
 
         PlasmaComponents3.Label {

@@ -258,6 +258,60 @@
             <label>Start the next focus session by itself when a break ends</label>
             <default>false</default>
         </entry>
+        <entry name="focusAlarmEnabled" type="Bool">
+            <label>Play a sound when a focus session or a break ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmFocusSound" type="String">
+            <label>The sound for the end of a focus session: builtin:bell, builtin:chime, builtin:beeps, builtin:clock, a file:// address, or empty for none</label>
+            <default>builtin:bell</default>
+        </entry>
+        <entry name="focusAlarmBreakSound" type="String">
+            <label>The sound for the end of a break</label>
+            <default>builtin:chime</default>
+        </entry>
+        <entry name="focusSoundsSelected" type="Int">
+            <label>The sound that is played (the id of a sound of the list, negative for those that come with the widget; 0: the first)</label>
+            <default>0</default>
+        </entry>
+        <entry name="focusSoundsAll" type="Bool">
+            <label>Play the whole list one after the other instead of one sound again and again</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusSoundsEnabled" type="Bool">
+            <label>Music: the Play music button on the Timer page and the music list in the settings</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusSoundsOnline" type="Bool">
+            <label>Allow internet addresses (streams) in the music list</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusSoundsWithTimer" type="Bool">
+            <label>Play the music during focus sessions</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusDoNotDisturb" type="Bool">
+            <label>Hold back Plasma's notifications while a focus session runs</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusCalendarEnabled" type="Bool">
+            <label>Bring in to-dos from calendar files (.ics) as tasks</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusCalendarSources" type="String">
+            <label>The calendar files and folders to read, a JSON list of paths</label>
+            <default>[]</default>
+        </entry>
+        <entry name="focusCalendarMinutes" type="Int">
+            <label>Read the calendar files again every this many minutes (0: only on request)</label>
+            <default>0</default>
+            <min>0</min>
+            <max>1440</max>
+        </entry>
+        <entry name="focusTasksEnabled" type="Bool">
+            <label>Show the Tasks sub-tab in the Focus tab</label>
+            <default>true</default>
+        </entry>
         <entry name="focusPauseOnLock" type="Bool">
             <label>Pause a focus session while the screen is locked</label>
             <default>true</default>

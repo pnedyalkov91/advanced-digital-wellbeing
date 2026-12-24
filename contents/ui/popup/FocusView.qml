@@ -23,21 +23,49 @@ import org.kde.kirigami as Kirigami
 import "../components/focus"
 import "../components/widgets"
 
-// "Focus" tab: the Pomodoro timer. The tab has sub-tabs, so that what comes later
-// (tasks, sounds) has a place; with only one, the row of sub-tabs is not shown.
+// "Focus" tab: the Pomodoro timer and the tasks. The tab has sub-tabs; with only one (the
+// Tasks are turned off in the Focus settings) the row of sub-tabs is not shown. The sounds
+// are set in the Focus settings; the Timer page has the button that plays the music.
 // `engine` is the FocusEngine.
 Item {
     id: view
 
     property var engine: null
 
-    // [{ label }], in display order; the StackLayout below keeps the same order
-    readonly property var subtabs: [
-        {
-            label: i18n("Timer")
+    // The music player (FocusSounds, which lives in main.qml so that the music goes on when
+    // the popup is closed)
+    property var music: null
+    // The import of to-dos from calendar files (FocusCalendar, in main.qml)
+    property var calendar: null
+
+    readonly property bool tasksOn: engine !== null && engine.tasksEnabled
+    // The sub-tabs that are shown: [{ key, label }]. The StackLayout below has one page for
+    // each possible key, in the order of `pageKeys`.
+    readonly property var pageKeys: ["timer", "tasks"]
+    readonly property var subtabs: {
+        var tabs = [
+            {
+                key: "timer",
+                label: i18n("Timer")
+            }
+        ];
+        if (tasksOn) {
+            tabs.push({
+                key: "tasks",
+                label: i18n("Tasks")
+            });
         }
-    ]
-    property int subIndex: 0
+        return tabs;
+    }
+    property string subKey: "timer"
+    readonly property int subIndex: {
+        for (var i = 0; i < subtabs.length; i++) {
+            if (subtabs[i].key === subKey) {
+                return i;
+            }
+        }
+        return 0;
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -47,13 +75,13 @@ Item {
             visible: view.subtabs.length > 1
             model: view.subtabs
             currentIndex: view.subIndex
-            onTabSelected: index => view.subIndex = index
+            onTabSelected: index => view.subKey = view.subtabs[index].key
             Layout.fillWidth: true
             Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.7)
         }
 
         StackLayout {
-            currentIndex: view.subIndex
+            currentIndex: Math.max(0, view.pageKeys.indexOf(view.subtabs[view.subIndex].key))
             Layout.fillWidth: true
             Layout.fillHeight: true
 
@@ -76,10 +104,43 @@ Item {
                     flickable: scroll
                 }
 
+                // The wheel over the ring sets the minutes (the ring has a handler for it
+                // too; this one is the second path, and does not scroll the page then)
+                WheelHandler {
+                    enabled: page.canSetLength && page.ringHovered
+                    onWheel: event => page.handleWheel(event)
+                }
+
                 FocusTimerPage {
                     id: page
                     width: scroll.width - scrollGap.current
                     engine: view.engine
+                    music: view.music
+                }
+            }
+
+            // Tasks
+            Flickable {
+                id: tasksScroll
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                contentWidth: width
+                contentHeight: tasksPage.implicitHeight
+
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                }
+
+                ScrollGap {
+                    id: tasksGap
+                    flickable: tasksScroll
+                }
+
+                FocusTasksPage {
+                    id: tasksPage
+                    width: tasksScroll.width - tasksGap.current
+                    engine: view.engine
+                    calendar: view.calendar
                 }
             }
         }

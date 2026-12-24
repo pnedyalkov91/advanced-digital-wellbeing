@@ -31,21 +31,51 @@
 // personal than the time in an application, so it can be exported, kept and deleted on
 // its own.
 //
-//   sessions ( id, day, started, ended, planned, secs, completed, apps )
+//   sessions ( id, day, started, ended, planned, secs, completed, apps, task_id )
 //       one row per focus session that was finished or stopped after a minute.
 //       day "2026-12-21", started / ended in ms since epoch, planned (the length it
 //       was set to) and secs (the time really run) in seconds, completed 1 (ran to
 //       its end) or 0 (stopped), apps a JSON list
 //       [{ key, name, secs }] of the most used applications (application ids only;
-//       window titles are never read)
+//       window titles are never read). task_id (schema 2) the task the session was for,
+//       NULL for none; only the number is kept with the session, never the title.
+//   tasks    ( id, title, done, created, finished )                        (schema 2)
+//       the person's own to-do list of the Focus tab: the title they typed, whether it is
+//       done, and when it was made and finished (ms since epoch, 0 = not finished).
+//       Kept in this database only; not exported with the settings.
+//   tasks also has, from schema 4, ext_uid and ext_title: for a task that was imported from
+//       a calendar file (see ical.js) the UID of the to-do in that file and the title it had
+//       there, NULL for a task of the person's own.
+//   ext_skipped ( uid )                                                       (schema 4)
+//       the UIDs of imported tasks that the person deleted, so that an import does not bring
+//       them back. At most MAX_SKIPPED.
+//   sounds   ( id, title, source, online, added )                           (schema 3)
+//       the playlist of the Sounds sub-tab: a name, the file (file:// address) or the
+//       internet address the person added, whether it is an internet address, and when.
+//       Nothing is added by the widget itself. Kept in this database only; not exported.
 //   kv       ( key, value )
 //       schema   the schema version
 //       state    the timer, as JSON (see focus.js), changed only through commit()
 //       tick     when the timer last ran, ms (heartbeat: tells how long the computer was off)
 //       apps     the applications of the focus session that is running, so a restart of
 //                the shell does not lose them
+//       task     the task that the focus sessions are for now (an id; absent for none)
+//       tasksrev counts every change of the tasks and of that choice, so that a second
+//                widget can tell cheaply that it has to read them again
 
-var SCHEMA_VERSION = 1
+var SCHEMA_VERSION = 4
+
+// How many tasks can be stored, and how long a title can be
+var MAX_TASKS = 200
+var MAX_TITLE = 120
+
+// How many deleted imported tasks are remembered, and how many to-dos one import reads
+var MAX_SKIPPED = 2000
+var MAX_IMPORT = 2000
+
+// How many sounds the playlist can hold, and how long an address can be
+var MAX_SOUNDS = 50
+var MAX_SOURCE = 2000
 
 var STATEMENTS = [
     "CREATE TABLE IF NOT EXISTS sessions (" +
@@ -103,9 +133,74 @@ function create(tx) {
     for (var i = 0; i < STATEMENTS.length; i++) {
         tx.executeSql(STATEMENTS[i])
     }
-    if (_getKv(tx, "schema") === null) {
-        _setKv(tx, "schema", SCHEMA_VERSION)
+    // The tables above are those of schema 1; a database with no version is a new one
+    var version = Number(_getKv(tx, "schema"))
+    if (!(version > 0)) {
+        version = 1
     }
+    if (version < 2) {
+        migrateTo2(tx)
+        version = 2
+    }
+    if (version < 3) {
+        migrateTo3(tx)
+        version = 3
+    }
+    if (version < 4) {
+        migrateTo4(tx)
+        version = 4
+    }
+    _setKv(tx, "schema", version)
+}
+
+// Schema 1 -> 2: the tasks, and the task of a session
+function migrateTo2(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'sessions'")
+    if (sql.length > 0 && String(sql[0].sql).indexOf("task_id") < 0) {
+        tx.executeSql("ALTER TABLE sessions ADD COLUMN task_id INTEGER")
+    }
+    tx.executeSql("CREATE TABLE IF NOT EXISTS tasks (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+        "title TEXT NOT NULL, " +
+        "done INTEGER NOT NULL DEFAULT 0, " +
+        "created INTEGER NOT NULL, " +
+        "finished INTEGER NOT NULL DEFAULT 0)")
+    tx.executeSql("CREATE INDEX IF NOT EXISTS sessions_task ON sessions (task_id)")
+}
+
+// Schema 2 -> 3: the playlist of the Sounds sub-tab
+function migrateTo3(tx) {
+    tx.executeSql("CREATE TABLE IF NOT EXISTS sounds (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+        "title TEXT NOT NULL, " +
+        "source TEXT NOT NULL, " +
+        "online INTEGER NOT NULL DEFAULT 0, " +
+        "added INTEGER NOT NULL)")
+}
+
+// Schema 3 -> 4: tasks that come from a calendar file
+function migrateTo4(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    if (sql.length > 0 && String(sql[0].sql).indexOf("ext_uid") < 0) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN ext_uid TEXT")
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN ext_title TEXT")
+    }
+    tx.executeSql("CREATE UNIQUE INDEX IF NOT EXISTS tasks_ext ON tasks (ext_uid) WHERE ext_uid IS NOT NULL")
+    tx.executeSql("CREATE TABLE IF NOT EXISTS ext_skipped (uid TEXT PRIMARY KEY)")
+}
+
+function hasExt(tx) {
+    return _all(tx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'ext_skipped'").length > 0
+}
+
+function hasSounds(tx) {
+    return _all(tx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'sounds'").length > 0
+}
+
+// Does this database have the tasks (schema 2)? A database of schema 1 that the settings
+// page only looks at has not been changed yet.
+function hasTasks(tx) {
+    return _all(tx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tasks'").length > 0
 }
 
 // The schema version of the database, 0 when it has none.
@@ -141,17 +236,19 @@ function writeApps(tx, value) {
     _setKv(tx, "apps", JSON.stringify(value))
 }
 
-// Saves a focus session: { day, started, ended, planned, secs, completed, apps }
-// (apps is a list). A session with the same start is already there: it is left alone.
+// Saves a focus session: { day, started, ended, planned, secs, completed, apps, task }
+// (apps is a list, task the id of its task or 0). A session with the same start is already there: it is left alone.
 function addSession(tx, s) {
-    tx.executeSql("INSERT OR IGNORE INTO sessions (day, started, ended, planned, secs, completed, apps) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+    var task = Math.floor(Number(s.task))
+    tx.executeSql("INSERT OR IGNORE INTO sessions (day, started, ended, planned, secs, completed, apps, task_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
         String(s.day),
         Math.floor(s.started),
         Math.floor(s.ended),
         Math.round(s.planned / 1000),
         Math.max(0, Math.round(s.secs)),
         s.completed ? 1 : 0,
-        JSON.stringify(Array.isArray(s.apps) ? s.apps : [])
+        JSON.stringify(Array.isArray(s.apps) ? s.apps : []),
+        task > 0 ? task : null
     ])
 }
 
@@ -194,10 +291,14 @@ function appLists(tx, first, last) {
     })
 }
 
-// The latest sessions, newest first: [{ started, ended, secs, completed }]
+// The latest sessions, newest first: [{ started, ended, secs, completed, task }], task
+// being the title of the session's task ("" for none, or when it was deleted)
 function recent(tx, limit) {
-    return _all(tx, "SELECT started, ended, secs, completed FROM sessions ORDER BY started DESC LIMIT ?", [Math.max(1, Math.floor(limit))]).map(function (row) {
-        return { started: Number(row.started), ended: Number(row.ended), secs: Number(row.secs), completed: Number(row.completed) === 1 }
+    var sql = hasTasks(tx) ?
+        "SELECT s.started, s.ended, s.secs, s.completed, t.title AS title FROM sessions s LEFT JOIN tasks t ON t.id = s.task_id ORDER BY s.started DESC LIMIT ?" :
+        "SELECT started, ended, secs, completed, NULL AS title FROM sessions ORDER BY started DESC LIMIT ?"
+    return _all(tx, sql, [Math.max(1, Math.floor(limit))]).map(function (row) {
+        return { started: Number(row.started), ended: Number(row.ended), secs: Number(row.secs), completed: Number(row.completed) === 1, task: row.title ? String(row.title) : "" }
     })
 }
 
@@ -212,6 +313,294 @@ function deleteSessions(tx) {
     tx.executeSql("DELETE FROM sessions")
 }
 
+// { sessions, tasks, sounds }
 function counts(tx) {
-    return { sessions: Number(_all(tx, "SELECT COUNT(*) AS n FROM sessions")[0].n) }
+    return {
+        sessions: Number(_all(tx, "SELECT COUNT(*) AS n FROM sessions")[0].n),
+        tasks: hasTasks(tx) ? Number(_all(tx, "SELECT COUNT(*) AS n FROM tasks")[0].n) : 0,
+        sounds: hasSounds(tx) ? Number(_all(tx, "SELECT COUNT(*) AS n FROM sounds")[0].n) : 0
+    }
+}
+
+// Tasks ------------------------------------------------------------------------------
+
+function _bump(tx) {
+    _setKv(tx, "tasksrev", (Number(_getKv(tx, "tasksrev")) || 0) + 1)
+}
+
+// What a title can be: the text with the white space made single, cut to MAX_TITLE;
+// "" when nothing is left
+function cleanTitle(text) {
+    var t = String(text === undefined || text === null ? "" : text).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim()
+    return t.length > MAX_TITLE ? t.slice(0, MAX_TITLE).trim() : t
+}
+
+// The counter that changes with every change of the tasks (0 when there is none yet)
+function readTasksRev(tx) {
+    return Number(_getKv(tx, "tasksrev")) || 0
+}
+
+// All tasks: the open ones in the order they were made, then the done ones, the latest
+// first: [{ id, title, done, created, finished, imported, sessions, secs }] where `sessions` and `secs` are
+// the focus sessions that were for the task and the time they ran
+function tasks(tx) {
+    return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " +
+        "COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
+        "FROM tasks t LEFT JOIN sessions s ON s.task_id = t.id GROUP BY t.id " +
+        "ORDER BY t.done, CASE t.done WHEN 0 THEN t.id ELSE -t.finished END, t.id DESC").map(function (row) {
+        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
+    })
+}
+
+// Adds a task; its id, or 0 when the title is empty or there are MAX_TASKS already
+function addTask(tx, title, now) {
+    var clean = cleanTitle(title)
+    if (clean === "") {
+        return 0
+    }
+    var rs = tx.executeSql("INSERT INTO tasks (title, done, created, finished) SELECT ?, 0, ?, 0 WHERE (SELECT COUNT(*) FROM tasks) < ?", [clean, Math.floor(now), MAX_TASKS])
+    if (!(rs.rowsAffected > 0)) {
+        return 0
+    }
+    _bump(tx)
+    return Number(_all(tx, "SELECT MAX(id) AS id FROM tasks")[0].id)
+}
+
+// Changes the title of a task; false when it is empty or the task is not there
+function renameTask(tx, id, title) {
+    var clean = cleanTitle(title)
+    if (clean === "") {
+        return false
+    }
+    var rs = tx.executeSql("UPDATE tasks SET title = ? WHERE id = ?", [clean, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
+}
+
+// Marks a task done (at `now`) or open again
+function setTaskDone(tx, id, done, now) {
+    var rs = tx.executeSql("UPDATE tasks SET done = ?, finished = ? WHERE id = ?", [done ? 1 : 0, done ? Math.floor(now) : 0, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
+}
+
+// Remembers the UIDs of the imported tasks that match `where`, because they are about to
+// be deleted: an import must not bring them back
+function _skipImported(tx, where, args) {
+    if (!hasExt(tx)) {
+        return
+    }
+    tx.executeSql("INSERT OR IGNORE INTO ext_skipped (uid) SELECT ext_uid FROM tasks WHERE ext_uid IS NOT NULL AND (" + where + ")", args)
+    tx.executeSql("DELETE FROM ext_skipped WHERE rowid NOT IN (SELECT rowid FROM ext_skipped ORDER BY rowid DESC LIMIT " + MAX_SKIPPED + ")")
+}
+
+// Deletes a task. Its sessions stay, without a task: the title is gone everywhere.
+function deleteTask(tx, id) {
+    id = Math.floor(id)
+    _skipImported(tx, "id = ?", [id])
+    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id = ?", [id])
+    tx.executeSql("DELETE FROM tasks WHERE id = ?", [id])
+    if (readActiveTask(tx) === id) {
+        _setKv(tx, "task", 0)
+    }
+    _bump(tx)
+}
+
+// Deletes the done tasks
+function clearDoneTasks(tx) {
+    _skipImported(tx, "done = 1", [])
+    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (SELECT id FROM tasks WHERE done = 1)")
+    tx.executeSql("DELETE FROM tasks WHERE done = 1")
+    _bump(tx)
+}
+
+// Deletes every task (the sessions stay, without a task)
+function deleteAllTasks(tx) {
+    if (!hasTasks(tx)) {
+        return
+    }
+    tx.executeSql("UPDATE sessions SET task_id = NULL")
+    tx.executeSql("DELETE FROM tasks")
+    if (hasExt(tx)) {
+        // a fresh start: everything can be imported again
+        tx.executeSql("DELETE FROM ext_skipped")
+    }
+    _setKv(tx, "task", 0)
+    _bump(tx)
+}
+
+// Deletes the done tasks that were finished before `ms` (the retention of the history)
+function pruneTasksBefore(tx, ms) {
+    _skipImported(tx, "done = 1 AND finished > 0 AND finished < ?", [Math.floor(ms)])
+    var old = "SELECT id FROM tasks WHERE done = 1 AND finished > 0 AND finished < ?"
+    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (" + old + ")", [Math.floor(ms)])
+    var rs = tx.executeSql("DELETE FROM tasks WHERE done = 1 AND finished > 0 AND finished < ?", [Math.floor(ms)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected
+}
+
+// Tasks from a calendar file: `items` is what ical.js parse() returns, [{ uid, title, done }].
+// - a to-do that is not here yet and is open becomes a task (unless the person deleted it
+//   before, or there are MAX_TASKS already)
+// - one that is here and is now finished in the file is marked done (never the other way
+//   round: the widget changes nothing in the file, and a task that the person finished
+//   here stays done)
+// - one whose title changed in the file gets the new title, unless the person renamed it
+// Returns { added, completed, renamed, skipped, full }.
+function importTasks(tx, items, now) {
+    var result = { added: 0, completed: 0, renamed: 0, skipped: 0, full: false }
+    if (!hasExt(tx) || !Array.isArray(items)) {
+        return result
+    }
+    var count = Number(_all(tx, "SELECT COUNT(*) AS n FROM tasks")[0].n)
+    for (var i = 0; i < items.length && i < MAX_IMPORT; i++) {
+        var uid = String(items[i] && items[i].uid !== undefined ? items[i].uid : "")
+        var title = cleanTitle(items[i] ? items[i].title : "")
+        if (uid === "" || uid.length > 500 || title === "") {
+            continue
+        }
+        var done = items[i].done === true
+        var rows = _all(tx, "SELECT id, title, done, ext_title FROM tasks WHERE ext_uid = ?", [uid])
+        if (rows.length > 0) {
+            var row = rows[0]
+            if (done && Number(row.done) !== 1) {
+                tx.executeSql("UPDATE tasks SET done = 1, finished = ? WHERE id = ?", [Math.floor(now), Number(row.id)])
+                result.completed++
+            }
+            if (String(row.ext_title) !== title) {
+                var untouched = String(row.title) === String(row.ext_title)
+                tx.executeSql("UPDATE tasks SET ext_title = ?, title = ? WHERE id = ?", [title, untouched ? title : String(row.title), Number(row.id)])
+                if (untouched) {
+                    result.renamed++
+                }
+            }
+            continue
+        }
+        if (done) {
+            continue
+        }
+        if (_all(tx, "SELECT uid FROM ext_skipped WHERE uid = ?", [uid]).length > 0) {
+            result.skipped++
+            continue
+        }
+        if (count >= MAX_TASKS) {
+            result.full = true
+            continue
+        }
+        tx.executeSql("INSERT INTO tasks (title, done, created, finished, ext_uid, ext_title) VALUES (?, 0, ?, 0, ?, ?)", [title, Math.floor(now), uid, title])
+        count++
+        result.added++
+    }
+    if (result.added + result.completed + result.renamed > 0) {
+        _bump(tx)
+    }
+    return result
+}
+
+// Sounds -----------------------------------------------------------------------------
+
+// What a sound can be, or "" if it cannot: an internet address (http or https, no spaces)
+// when `online`, otherwise a file:// address. Nothing else is accepted (no javascript:,
+// ftp:, relative paths, ...).
+function cleanSource(text, online) {
+    var t = String(text === undefined || text === null ? "" : text).trim()
+    if (t === "" || t.length > MAX_SOURCE || /[\s\u0000-\u001f\u007f]/.test(t)) {
+        return ""
+    }
+    if (online) {
+        return /^https?:\/\/[^\/?#]+/i.test(t) ? t : ""
+    }
+    return /^file:\/\/\/[^]+/i.test(t) ? t : ""
+}
+
+// A name for a sound whose person gave none: the file name without its ending, or the
+// host of the address
+function defaultSoundTitle(source) {
+    var t = String(source)
+    var m = /^https?:\/\/([^\/?#:]+)/i.exec(t)
+    if (m) {
+        return m[1]
+    }
+    var name = t.replace(/[?#].*$/, "").split("/").pop()
+    try {
+        name = decodeURIComponent(name)
+    } catch (e) {
+    }
+    name = name.replace(/\.[A-Za-z0-9]{1,5}$/, "")
+    return cleanTitle(name)
+}
+
+// The playlist, in the order it was made:
+// [{ id, title, source, online, added }]
+function sounds(tx) {
+    if (!hasSounds(tx)) {
+        return []
+    }
+    return _all(tx, "SELECT id, title, source, online, added FROM sounds ORDER BY id").map(function (row) {
+        return { id: Number(row.id), title: String(row.title), source: String(row.source), online: Number(row.online) === 1, added: Number(row.added) }
+    })
+}
+
+// Adds a sound. Its id, or 0 when the address is not one (see cleanSource) or there are
+// MAX_SOUNDS already. An empty title becomes the file name or the host.
+function addSound(tx, title, source, online, now) {
+    var clean = cleanSource(source, online)
+    if (clean === "") {
+        return 0
+    }
+    var name = cleanTitle(title)
+    if (name === "") {
+        name = defaultSoundTitle(clean)
+    }
+    if (name === "") {
+        name = "?"
+    }
+    var rs = tx.executeSql("INSERT INTO sounds (title, source, online, added) SELECT ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM sounds) < ?", [name, clean, online ? 1 : 0, Math.floor(now), MAX_SOUNDS])
+    if (!(rs.rowsAffected > 0)) {
+        return 0
+    }
+    _bump(tx)
+    return Number(_all(tx, "SELECT MAX(id) AS id FROM sounds")[0].id)
+}
+
+function renameSound(tx, id, title) {
+    var clean = cleanTitle(title)
+    if (clean === "") {
+        return false
+    }
+    var rs = tx.executeSql("UPDATE sounds SET title = ? WHERE id = ?", [clean, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
+}
+
+function deleteSound(tx, id) {
+    tx.executeSql("DELETE FROM sounds WHERE id = ?", [Math.floor(id)])
+    _bump(tx)
+}
+
+// Deletes the whole playlist
+function deleteAllSounds(tx) {
+    if (!hasSounds(tx)) {
+        return
+    }
+    tx.executeSql("DELETE FROM sounds")
+    _bump(tx)
+}
+
+// The task the sessions are for now: an id, 0 for none
+function readActiveTask(tx) {
+    return Math.floor(Number(_getKv(tx, "task"))) || 0
+}
+
+function writeActiveTask(tx, id) {
+    _setKv(tx, "task", Math.max(0, Math.floor(id) || 0))
+    _bump(tx)
 }

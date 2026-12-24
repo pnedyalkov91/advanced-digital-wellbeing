@@ -115,16 +115,31 @@ function phaseMs(settings, phase) {
     return minutes * 60000
 }
 
+// The longest a phase can be, in minutes (the same as the settings allow)
+function maxMinutes(phase) {
+    return phase === "long" ? 120 : phase === "short" ? 60 : 180
+}
+
+// What Start begins from waiting: the length chosen in the Focus tab for this one
+// phase, or the one of the settings
+function plannedNext(state, settings) {
+    var chosen = state.nextMin > 0 ? state.nextMin : 0
+    return chosen > 0 ? chosen * 60000 : phaseMs(settings, state.next)
+}
+
 function _minutes(settings, phase) {
     return Math.round(phaseMs(settings, phase) / 60000)
 }
 
-// Nothing running; `next` is what Start begins
+// Nothing running; `next` is what Start begins. `nextMin` is a length in minutes that
+// was chosen in the Focus tab for it (0: the length of the settings); it is for that one
+// phase and is gone when the phase is over.
 function idleState(next, cycle, rev, waitingSince) {
     return {
         rev: rev,
         phase: "idle",
         next: NEXT_PHASES.indexOf(next) >= 0 ? next : "focus",
+        nextMin: 0,
         running: false,
         pausedBy: "",
         endsAt: 0,
@@ -150,6 +165,7 @@ function normalizeState(raw) {
     if (phase === "idle") {
         var waiting = idleState(raw.next, cycle, rev, _num(raw.waitingSince))
         waiting.reminders = _int(raw.reminders, 0, 0, REMINDER_MAX)
+        waiting.nextMin = _int(raw.nextMin, 0, 0, maxMinutes(waiting.next))
         return waiting
     }
     var planned = _num(raw.plannedMs)
@@ -161,6 +177,7 @@ function normalizeState(raw) {
         rev: rev,
         phase: phase,
         next: "focus",
+        nextMin: 0,
         running: running,
         pausedBy: running ? "" : (raw.pausedBy === "lock" ? "lock" : "user"),
         endsAt: running ? _num(raw.endsAt) : 0,
@@ -175,13 +192,15 @@ function normalizeState(raw) {
     }
 }
 
-// Starts `phase` from the beginning, running
-function begin(state, settings, now, phase) {
-    var length = phaseMs(settings, phase)
+// Starts `phase` from the beginning, running; `lengthMs` (optional) instead of the length
+// of the settings
+function begin(state, settings, now, phase, lengthMs) {
+    var length = lengthMs > 0 ? lengthMs : phaseMs(settings, phase)
     return {
         rev: state.rev + 1,
         phase: phase,
         next: "focus",
+        nextMin: 0,
         running: true,
         pausedBy: "",
         endsAt: now + length,
@@ -202,14 +221,53 @@ function start(state, settings, now) {
     if (state.phase === "idle") {
         var phase = state.next
         var from = state
+        var length = plannedNext(state, settings)
         if (state.waitingSince > 0 && now - state.waitingSince > STALE_WAIT_MS) {
+            if (phase !== "focus") {
+                length = 0
+            }
             phase = "focus"
             from = _copy(state)
             from.cycle = 0
         }
-        return begin(from, settings, now, phase)
+        return begin(from, settings, now, phase, length)
     }
     return state.running ? state : resume(state, now)
+}
+
+// The tabs of the Focus tab: what Start begins from waiting ("focus", "short" or "long").
+// Only while nothing runs. The length chosen for another phase is dropped, and the
+// reminders of what was waiting stop, as the person chose something else.
+function setNext(state, phase) {
+    if (state.phase !== "idle" || NEXT_PHASES.indexOf(phase) < 0 || phase === state.next) {
+        return state
+    }
+    var out = _copy(state)
+    out.rev = state.rev + 1
+    out.next = phase
+    out.nextMin = 0
+    out.waitingSince = 0
+    out.reminders = 0
+    return out
+}
+
+// The length of what Start begins, chosen in the Focus tab, in minutes; the settings keep
+// their own. A length that is the one of the settings is no choice at all.
+function setNextMinutes(state, settings, minutes) {
+    if (state.phase !== "idle") {
+        return state
+    }
+    var chosen = _int(minutes, 0, 1, maxMinutes(state.next))
+    if (chosen * 60000 === phaseMs(settings, state.next)) {
+        chosen = 0
+    }
+    if (chosen === state.nextMin) {
+        return state
+    }
+    var out = _copy(state)
+    out.rev = state.rev + 1
+    out.nextMin = chosen
+    return out
 }
 
 // Pauses a running phase; `by` is "user" or "lock"
@@ -312,7 +370,11 @@ function complete(state, settings, now) {
         }
     }
     nextPhase = "focus"
-    nextState = settings.autoFocus && !stale ? begin(state, settings, now, nextPhase) : idleState(nextPhase, state.cycle, state.rev + 1, stale ? 0 : now)
+    // A long break, even one chosen by hand, ends the cycle
+    var cycleAfter = state.phase === "long" ? 0 : state.cycle
+    base = _copy(state)
+    base.cycle = cycleAfter
+    nextState = settings.autoFocus && !stale ? begin(base, settings, now, nextPhase) : idleState(nextPhase, cycleAfter, state.rev + 1, stale ? 0 : now)
     return {
         state: nextState,
         session: null,
