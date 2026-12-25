@@ -104,13 +104,6 @@ Item {
                     flickable: scroll
                 }
 
-                // The wheel over the ring sets the minutes (the ring has a handler for it
-                // too; this one is the second path, and does not scroll the page then)
-                WheelHandler {
-                    enabled: page.canSetLength && page.ringHovered
-                    onWheel: event => page.handleWheel(event)
-                }
-
                 FocusTimerPage {
                     id: page
                     width: scroll.width - scrollGap.current

@@ -881,6 +881,9 @@ KCM.SimpleKCM {
             enabled: enabledSwitch.checked && page.cfg_focusSoundsEnabled
 
             PlasmaComponents3.ComboBox {
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 18
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 18
+                Layout.fillWidth: true
                 model: [i18n("The chosen sound again and again"), i18n("The whole list, one after the other")]
                 currentIndex: page.cfg_focusSoundsAll ? 1 : 0
                 onActivated: index => page.cfg_focusSoundsAll = index === 1
@@ -981,21 +984,45 @@ KCM.SimpleKCM {
                         onClicked: deleteSoundsMessage.visible = true
                     }
                 }
+            }
+        }
 
-                // An internet address, only when they are allowed (below)
+        // The switch and the fields that it unlocks, together. The fields are always
+        // there, and read-only while addresses are not allowed.
+        FormRow {
+            label: i18n("Internet addresses:")
+            labelOnTop: true
+            enabled: enabledSwitch.checked && page.cfg_focusSoundsEnabled
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.maximumWidth: Kirigami.Units.gridUnit * 40
+                spacing: Kirigami.Units.smallSpacing
+
+                LabeledSwitch {
+                    text: checked ? i18n("Allowed: you can add the address of a stream") : i18n("Not allowed: only files on this computer")
+                    checked: page.cfg_focusSoundsOnline
+                    onToggled: page.cfg_focusSoundsOnline = checked
+                }
+
+                PlasmaComponents3.TextField {
+                    id: addressField
+                    objectName: "addressField"
+                    Layout.fillWidth: true
+                    readOnly: !page.cfg_focusSoundsOnline
+                    opacity: readOnly ? 0.6 : 1
+                    placeholderText: i18n("https://… address of a stream or of an audio file")
+                }
+
                 RowLayout {
                     Layout.fillWidth: true
-                    visible: page.cfg_focusSoundsOnline
-
-                    PlasmaComponents3.TextField {
-                        id: addressField
-                        Layout.fillWidth: true
-                        placeholderText: i18n("https://… address of a stream or of an audio file")
-                    }
 
                     PlasmaComponents3.TextField {
                         id: addressName
-                        Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+                        objectName: "addressName"
+                        Layout.fillWidth: true
+                        readOnly: !page.cfg_focusSoundsOnline
+                        opacity: readOnly ? 0.6 : 1
                         placeholderText: i18n("Name")
                         maximumLength: 120
                     }
@@ -1003,7 +1030,7 @@ KCM.SimpleKCM {
                     PlasmaComponents3.Button {
                         text: i18n("Add address")
                         icon.name: "list-add"
-                        enabled: addressField.text.trim() !== ""
+                        enabled: page.cfg_focusSoundsOnline && addressField.text.trim() !== ""
                         onClicked: {
                             if (page.addSoundAddress(addressName.text, addressField.text)) {
                                 addressField.text = "";
@@ -1020,17 +1047,6 @@ KCM.SimpleKCM {
                     color: Kirigami.Theme.negativeTextColor
                     text: page.soundProblem
                 }
-            }
-        }
-
-        FormRow {
-            label: i18n("Internet addresses:")
-            enabled: enabledSwitch.checked && page.cfg_focusSoundsEnabled
-
-            LabeledSwitch {
-                text: checked ? i18n("Allowed: you can add the address of a stream") : i18n("Not allowed: only files on this computer")
-                checked: page.cfg_focusSoundsOnline
-                onToggled: page.cfg_focusSoundsOnline = checked
             }
         }
 

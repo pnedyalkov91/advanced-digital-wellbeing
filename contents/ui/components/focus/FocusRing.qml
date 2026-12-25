@@ -30,6 +30,9 @@ Item {
     property color color: Kirigami.Theme.highlightColor
     property real lineWidth: Kirigami.Units.smallSpacing * 2
     default property alias content: inner.data
+    // The mouse wheel or a touchpad scroll over the ring, while `wheelEnabled`
+    property bool wheelEnabled: false
+    signal wheeled(var event)
 
     implicitWidth: Kirigami.Units.gridUnit * 11
     implicitHeight: implicitWidth
@@ -75,6 +78,16 @@ Item {
                 sweepAngle: Math.max(0, Math.min(359.9, ring.progress * 360))
             }
         }
+    }
+
+    // A MouseArea and not a WheelHandler: a WheelHandler takes the wheel only from the
+    // kinds of device it is told about (by default a mouse, not a touchpad). It takes no
+    // clicks and lies under the content, over the whole ring.
+    MouseArea {
+        anchors.fill: parent
+        enabled: ring.wheelEnabled
+        acceptedButtons: Qt.NoButton
+        onWheel: event => ring.wheeled(event)
     }
 
     Item {

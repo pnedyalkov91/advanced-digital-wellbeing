@@ -86,8 +86,6 @@ ColumnLayout {
 
     // The length of what starts next can be set: nothing runs or waits
     readonly property bool canSetLength: engine !== null && engine.idle
-    // Whether the pointer is over the ring (for the wheel handler of the scrolling page)
-    readonly property bool ringHovered: ringHover.hovered
     // What the wheel has turned so far (a touchpad sends many small steps)
     property real wheelCollected: 0
 
@@ -96,7 +94,7 @@ ColumnLayout {
     // pixels only, then 40 pixels count as a notch. Returns nothing; the event is accepted.
     function handleWheel(event) {
         event.accepted = true;
-        if (!canSetLength || event.phase === Qt.ScrollMomentum) {
+        if (!canSetLength) {
             return;
         }
         var delta = event.angleDelta.y !== 0 ? event.angleDelta.y : event.pixelDelta.y * 3;
@@ -171,18 +169,9 @@ ColumnLayout {
         color: page.phaseColor
 
         // The mouse wheel or the touchpad changes the length of what starts next, while
-        // the timer is not running (see handleWheel). The popup's scrolling page has a
-        // second handler that takes over when the pointer is over the ring (FocusView),
-        // in case this one is not reached first.
-        WheelHandler {
-            id: wheel
-            enabled: page.canSetLength
-            onWheel: event => page.handleWheel(event)
-        }
-
-        HoverHandler {
-            id: ringHover
-        }
+        // the timer is not running (see handleWheel); otherwise the page scrolls
+        wheelEnabled: page.canSetLength
+        onWheeled: event => page.handleWheel(event)
 
         ColumnLayout {
             anchors.centerIn: parent
@@ -356,8 +345,54 @@ ColumnLayout {
     }
 
     // ── Music ────────────────────────────────────────────────────
-    // The sound is chosen in the Focus settings; this only plays it or pauses it
+    // What is played is chosen here or in the Focus settings (it is the same choice)
+    PlasmaComponents3.ComboBox {
+        id: soundBox
+        objectName: "soundBox"
+        Layout.alignment: Qt.AlignHCenter
+        Layout.preferredWidth: Kirigami.Units.gridUnit * 13
+        visible: musicRow.visible
+
+        readonly property var entries: page.music === null ? [] : page.music.playable.map(x => ({
+                        id: x.id,
+                        title: x.title
+                    })).concat([
+            {
+                id: 0,
+                title: i18n("All sounds, one after the other")
+            }
+        ])
+        readonly property int chosen: {
+            if (page.music === null) {
+                return -1;
+            }
+            var id = page.music.playAll ? 0 : (page.music.selected !== null ? page.music.selected.id : 0);
+            for (var i = 0; i < entries.length; i++) {
+                if (entries[i].id === id) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        model: entries.map(x => x.title)
+        onActivated: index => page.music.choose(entries[index].id)
+
+        // A ComboBox goes back to the first entry when its list is replaced, so the
+        // choice is put back after every change (like the task box above)
+        function show() {
+            Qt.callLater(function () {
+                soundBox.currentIndex = soundBox.chosen;
+            });
+        }
+        Component.onCompleted: show()
+        onModelChanged: show()
+        onCountChanged: show()
+        onChosenChanged: show()
+    }
+
     RowLayout {
+        id: musicRow
         Layout.alignment: Qt.AlignHCenter
         spacing: Kirigami.Units.smallSpacing
         visible: page.music !== null && page.engine !== null && page.engine.soundsEnabled && page.music.playerAvailable && page.music.playlist.length > 0
@@ -369,8 +404,10 @@ ColumnLayout {
             onClicked: page.music.toggle()
         }
 
+        // With the whole list: which of them it is
         PlasmaComponents3.Label {
-            text: page.music && page.music.current !== null ? page.music.current.title : (page.music && page.music.selected !== null ? page.music.selected.title : "")
+            visible: page.music !== null && page.music.playAll && page.music.current !== null
+            text: visible ? page.music.current.title : ""
             elide: Text.ElideRight
             opacity: 0.65
             Layout.maximumWidth: Kirigami.Units.gridUnit * 9

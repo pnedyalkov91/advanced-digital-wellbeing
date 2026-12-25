@@ -162,17 +162,42 @@ Item {
         }
     }
 
-    // The settings chose another sound while one is playing: the new one is played, for the
-    // same reason as the old one (the whole list goes on as it is)
-    onSelectedChanged: {
-        if (_requested && currentId !== 0 && !playAll && selected !== null && selected.id !== currentId) {
+    // Another sound was chosen (in the settings or on the Timer page). If one is playing,
+    // the chosen one takes over, for the same reason as the old one. If one is only
+    // paused, it is let go, so that "play" (by hand or by the timer) starts the chosen one
+    // instead of carrying on with the old one. The whole list goes on as it is.
+    function _follow() {
+        if (playAll || currentId === 0 || selected === null || selected.id === currentId) {
+            return;
+        }
+        if (_requested) {
             var byTimer = _byTimer;
             play(selected.id);
             _byTimer = byTimer;
+        } else {
+            stop();
         }
     }
 
+    // Chooses what is played: the sound with this id, or with 0 the whole list. Kept in
+    // the settings, so it is the same choice as the one there.
+    function choose(id) {
+        if (!config) {
+            return;
+        }
+        if (id === 0) {
+            config.focusSoundsAll = true;
+        } else {
+            // (in this order: with the whole list still on, the first line changes nothing)
+            config.focusSoundsSelected = id;
+            config.focusSoundsAll = false;
+        }
+    }
+
+    onSelectedChanged: _follow()
+
     onPlayAllChanged: {
+        _follow();
         if (playerLoader.item) {
             playerLoader.item.loop = playlist.length === 1;
         }
