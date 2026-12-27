@@ -63,6 +63,18 @@ QtObject {
     }
 
     // ── Colors ────────────────────────────────────────────────
+    // The colors of the Pomodoro timer: red to focus, green for a short break, blue for a
+    // long one. White text is readable on all three.
+    readonly property color pomodoroColor: "#e5484d"
+    readonly property color shortBreakColor: "#23915a"
+    readonly property color longBreakColor: "#2f7fd6"
+    readonly property color flowColor: "#8e5bd6"
+
+    // `phase`: "focus", "flow" (a Flowmodoro session), "short" or "long"
+    function phaseColor(phase) {
+        return phase === "short" ? shortBreakColor : phase === "long" ? longBreakColor : phase === "flow" ? flowColor : pomodoroColor;
+    }
+
     // The colors of the screen state: the chosen ones, else fixed defaults (the
     // settings show the same ones, see Looks.SCREEN_COLORS)
     readonly property color screenOn: Looks.pickColor(config ? config.colorScreenOn : "", Looks.SCREEN_COLORS.on)

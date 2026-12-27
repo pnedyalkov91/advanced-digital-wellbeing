@@ -115,6 +115,12 @@ PlasmoidItem {
             onTriggered: focusTimer.toggle()
         },
         PlasmaCore.Action {
+            text: i18np("Take a %1-minute break", "Take a %1-minute break", focusTimer.flowBreakMinutes)
+            icon.name: "media-skip-forward"
+            visible: focusTimer.moduleEnabled && focusTimer.canFinishFlow
+            onTriggered: focusTimer.finishFlow()
+        },
+        PlasmaCore.Action {
             text: i18n("Stop the focus session")
             icon.name: "media-playback-stop"
             visible: focusTimer.moduleEnabled && focusTimer.phase === "focus"
@@ -254,7 +260,7 @@ PlasmoidItem {
                 focusRows.push({
                     icon: focusTimer.phaseIcon,
                     label: focusTimer.paused ? i18n("%1 (paused)", focusTimer.phaseTitle) : focusTimer.phaseTitle,
-                    value: i18n("%1 left", fmtDuration.text(Math.ceil(focusTimer.remainingMs / 60000) * 60)),
+                    value: focusTimer.flowSession ? i18n("%1 so far", fmtDuration.text(Math.floor(focusTimer.displayMs / 60000) * 60)) : i18n("%1 left", fmtDuration.text(Math.ceil(focusTimer.remainingMs / 60000) * 60)),
                     over: false
                 });
             }
@@ -372,7 +378,7 @@ PlasmoidItem {
     }
 
     // The alarm sound at the end of a focus session or a break (the person's choice in the
-    // Focus settings; one of the sounds that come with the widget, a file, or none)
+    // Focus settings; a sound of the system, a file, or none)
     FocusAlarm {
         id: focusAlarm
         engine: focusTimer

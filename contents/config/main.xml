@@ -226,6 +226,10 @@
             <label>Turn on the Focus tab: a Pomodoro timer with focus sessions and breaks. Off removes the tab and stops the timer</label>
             <default>true</default>
         </entry>
+        <entry name="focusCustomLengths" type="String">
+            <label>Lengths of the person's own, "focus,short break,long break,sessions", kept while a template is used</label>
+            <default></default>
+        </entry>
         <entry name="focusMinutes" type="Int">
             <label>Length of a focus session in minutes</label>
             <default>25</default>
@@ -259,19 +263,53 @@
             <default>false</default>
         </entry>
         <entry name="focusAlarmEnabled" type="Bool">
-            <label>Play a sound when a focus session or a break ends</label>
+            <label>Play the sounds of the focus timer</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmFocusStartSound" type="String">
+            <label>The sound for the start of a focus session</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="focusAlarmBreakStartSound" type="String">
+            <label>The sound for the start of a break</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="focusAlarmFocusStartOn" type="Bool">
+            <label>Play a sound when a focus session starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAlarmFocusEndOn" type="Bool">
+            <label>Play a sound when a focus session ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmBreakStartOn" type="Bool">
+            <label>Play a sound when a break starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAlarmBreakEndOn" type="Bool">
+            <label>Play a sound when a break ends</label>
             <default>true</default>
         </entry>
         <entry name="focusAlarmFocusSound" type="String">
-            <label>The sound for the end of a focus session: builtin:bell, builtin:chime, builtin:beeps, builtin:clock, a file:// address, or empty for none</label>
-            <default>builtin:bell</default>
+            <label>The sound for the end of a focus session: system:&lt;name&gt; (a system sound), a file:// address, or empty for none</label>
+            <default>system:dialog-question</default>
         </entry>
         <entry name="focusAlarmBreakSound" type="String">
             <label>The sound for the end of a break</label>
-            <default>builtin:chime</default>
+            <default>system:dialog-question</default>
+        </entry>
+        <entry name="focusFlowRatio" type="Int">
+            <label>Flowmodoro: minutes of focus for one minute of break</label>
+            <default>5</default>
+            <min>2</min>
+            <max>10</max>
+        </entry>
+        <entry name="focusMusicHintHidden" type="Bool">
+            <label>The message about adding music on the Timer page was closed for good</label>
+            <default>false</default>
         </entry>
         <entry name="focusSoundsSelected" type="Int">
-            <label>The sound that is played (the id of a sound of the list, negative for those that come with the widget; 0: the first)</label>
+            <label>The sound that is played (the id of a sound of the list; 0: the first)</label>
             <default>0</default>
         </entry>
         <entry name="focusSoundsAll" type="Bool">
@@ -322,6 +360,14 @@
             <min>0</min>
             <max>60</max>
         </entry>
+        <entry name="notifyFocusStart" type="Bool">
+            <label>Notify when a focus session starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyBreakStart" type="Bool">
+            <label>Notify when a break starts</label>
+            <default>false</default>
+        </entry>
         <entry name="notifyFocusEnd" type="Bool">
             <label>Notify when a focus session ends</label>
             <default>true</default>
@@ -369,7 +415,7 @@
             <max>60</max>
         </entry>
         <entry name="notificationsEnabled" type="Bool">
-            <label>Send notifications for timers and the screen goal</label>
+            <label>Send notifications and play their sounds (all events)</label>
             <default>true</default>
         </entry>
         <entry name="notifyTimerWarn" type="Bool">
@@ -387,6 +433,38 @@
         <entry name="notifyGoalOver" type="Bool">
             <label>Notify when the screen goal is reached</label>
             <default>true</default>
+        </entry>
+        <entry name="notifyTimerWarnSoundOn" type="Bool">
+            <label>Play a sound when a timer is about to end</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyTimerWarnSound" type="String">
+            <label>The sound when a timer is about to end</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="notifyTimerOverSoundOn" type="Bool">
+            <label>Play a sound when a timer is reached</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyTimerOverSound" type="String">
+            <label>The sound when a timer is reached</label>
+            <default>system:message-attention</default>
+        </entry>
+        <entry name="notifyGoalWarnSoundOn" type="Bool">
+            <label>Play a sound when the screen goal is about to end</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyGoalWarnSound" type="String">
+            <label>The sound when the screen goal is about to end</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="notifyGoalOverSoundOn" type="Bool">
+            <label>Play a sound when the screen goal is reached</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyGoalOverSound" type="String">
+            <label>The sound when the screen goal is reached</label>
+            <default>system:message-attention</default>
         </entry>
         <entry name="notificationTexts" type="String">
             <label>The user's own notification titles and texts, stored as JSON; a message not in it uses the default</label>

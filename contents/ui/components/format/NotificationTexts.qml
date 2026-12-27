@@ -27,7 +27,7 @@ import "../../js/notifications.js" as Notify
 // used today, {limit} the limit or goal, {left} the time left, {end} the end time
 // of a schedule.
 // The focus messages (Focus tab) have their own: {minutes} the length of the phase
-// that ended, {next} the length of the phase that comes next, {count} the focus
+// that starts or ended, {next} the length of the phase that comes next, {count} the focus
 // sessions finished today.
 QtObject {
     // The messages, in the order the settings page shows them. `flag` is the
@@ -64,6 +64,14 @@ QtObject {
         {
             key: "goalOverScheduled",
             flag: "notifyGoalOver"
+        },
+        {
+            key: "focusStart",
+            flag: "notifyFocusStart"
+        },
+        {
+            key: "breakStart",
+            flag: "notifyBreakStart"
         },
         {
             key: "focusDone",
@@ -115,6 +123,14 @@ QtObject {
             goalOverScheduled: {
                 title: i18n("Screen time goal ended"),
                 text: i18n("Your screen time goal ended at {end}.")
+            },
+            focusStart: {
+                title: i18n("Focus session started"),
+                text: i18n("{minutes} minutes of focus. Focus sessions finished today: {count}.")
+            },
+            breakStart: {
+                title: i18n("Break started"),
+                text: i18n("Enjoy your {minutes}-minute break.")
             },
             focusDone: {
                 title: i18n("Focus session finished"),

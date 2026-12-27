@@ -21,27 +21,24 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 
-// The choice of an alarm sound: none, one of those that come with the widget, or a file of
-// the person's own, and a button to hear it. `value` is the setting ("", "builtin:<key>" or
-// a file:// address).
+// The choice of a sound for an event: a sound of the system (/usr/share/sounds), or a
+// file of the person's own.
+// `value` is the setting ("system:<name>" or a file:// address).
 RowLayout {
     id: box
 
     property string value: ""
-    // The FocusSoundCatalog (names of the sounds that come with the widget)
+    // The FocusSoundCatalog (the system sounds that can be chosen)
     property var catalog: null
-    // Whether this sound is playing now (set by the page, which owns the one player)
-    property bool previewing: false
 
     signal picked(string value)
-    signal preview(string value)
 
     // The entries of the box: { text, value }
     readonly property var choices: {
-        var list = [{ text: i18n("No sound"), value: "" }];
+        var list = [];
         if (catalog) {
-            for (var i = 0; i < catalog.alarms.length; i++) {
-                list.push({ text: catalog.alarms[i].title, value: "builtin:" + catalog.alarms[i].key });
+            for (var s = 0; s < catalog.system.length; s++) {
+                list.push({ text: catalog.system[s] + ".oga", value: "system:" + catalog.system[s] });
             }
         }
         if (value.indexOf("file:///") === 0) {
@@ -51,19 +48,20 @@ RowLayout {
         return list;
     }
     readonly property int valueIndex: {
+        var wanted = catalog ? catalog.normalize(value) : value;
         for (var i = 0; i < choices.length; i++) {
-            if (choices[i].value === value) {
+            if (choices[i].value === wanted) {
                 return i;
             }
         }
         return 0;
     }
 
-    spacing: 4
-
     PlasmaComponents3.ComboBox {
         id: combo
         Layout.preferredWidth: 260
+        Layout.minimumWidth: 80
+        Layout.fillWidth: true
         model: box.choices
         textRole: "text"
 
@@ -95,19 +93,12 @@ RowLayout {
         }
     }
 
-    PlasmaComponents3.ToolButton {
-        icon.name: box.previewing ? "media-playback-stop" : "media-playback-start"
-        enabled: box.value !== ""
-        onClicked: box.preview(box.value)
-        PlasmaComponents3.ToolTip.visible: hovered
-        PlasmaComponents3.ToolTip.text: box.previewing ? i18n("Stop") : i18n("Hear it")
-    }
-
     FileDialog {
         id: dialog
         title: i18n("Choose a sound")
         fileMode: FileDialog.OpenFile
-        nameFilters: [i18n("Audio files (*.ogg *.oga *.opus *.mp3 *.flac *.wav *.m4a *.aac)"), i18n("All files (*)")]
+        currentFolder: "file:///usr/share/sounds"
+        nameFilters: [i18n("Audio files (*.ogg *.oga *.opus *.mp3 *.flac *.wav *.m4a *.aac *.wma *.aif *.aiff *.ape *.mka *.wv *.mpc *.webm)"), i18n("All files (*)")]
         onAccepted: box.picked(String(selectedFile))
     }
 }

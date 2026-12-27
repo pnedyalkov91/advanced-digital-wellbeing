@@ -47,6 +47,30 @@ Item {
 
     // The time (ms) this widget set, 0 when it set nothing
     property real _mine: 0
+    // For how long Do Not Disturb is set in a session without an end (ms)
+    readonly property int openEnded: 3600000
+
+    // Moves the end on while such a session runs. It still ends by itself when the
+    // widget is gone; when the person changed it, it is left alone.
+    function extend() {
+        if (_mine <= 0 || !available || _mine - Date.now() > openEnded / 2) {
+            return;
+        }
+        if (loader.item.untilMs() !== _mine || !loader.item.busy()) {
+            _mine = 0;
+            return;
+        }
+        var until = Date.now() + openEnded;
+        loader.item.setUntil(until);
+        _mine = until;
+    }
+
+    Timer {
+        interval: 60000
+        repeat: true
+        running: quiet.engaged && quiet.engine !== null && quiet.engine.flowSession
+        onTriggered: quiet.extend()
+    }
 
     Loader {
         id: loader
@@ -64,7 +88,8 @@ Item {
             return;
         }
         var item = loader.item;
-        var until = engine.phaseState.endsAt - margin;
+        // A Flowmodoro session has no end: an hour at a time (see the Timer below)
+        var until = engine.flowSession ? Date.now() + openEnded : engine.phaseState.endsAt - margin;
         if (_mine > 0) {
             // resumed: the end moved
             if (item.untilMs() === _mine || !item.busy()) {

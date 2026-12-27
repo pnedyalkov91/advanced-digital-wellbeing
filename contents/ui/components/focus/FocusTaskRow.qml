@@ -21,10 +21,12 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../format"
+import "../widgets"
 
 // One task of the Tasks sub-tab: a check box, the title (double-click or the pencil to
-// change it), how much focus time went into it, and buttons to choose and delete it.
-// `task` is { id, title, done, imported, sessions, secs }; `engine` the FocusEngine.
+// change it), when it is due, how much focus time went into it, and buttons to choose it,
+// to set the due date and to delete it.
+// `task` is { id, title, done, due, imported, sessions, secs }; `engine` the FocusEngine.
 Rectangle {
     id: row
 
@@ -32,6 +34,10 @@ Rectangle {
     property var engine: null
 
     property bool editing: false
+    // The due date is being chosen
+    property bool picking: false
+    readonly property string today: engine !== null ? engine.todayKey : ""
+    readonly property string due: task.due || ""
     // This task is the one the focus sessions are for
     readonly property bool chosen: engine !== null && !task.done && engine.activeTaskId === task.id
 
@@ -63,7 +69,11 @@ Rectangle {
         id: fmt
     }
 
-    RowLayout {
+    DueFormat {
+        id: dueFormat
+    }
+
+    ColumnLayout {
         id: content
         anchors {
             left: parent.left
@@ -74,80 +84,121 @@ Rectangle {
         }
         spacing: Kirigami.Units.smallSpacing
 
-        PlasmaComponents3.CheckBox {
-            checked: row.task.done
-            onToggled: row.engine.setTaskDone(row.task.id, checked)
-        }
-
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 0
+            spacing: Kirigami.Units.smallSpacing
 
-            PlasmaComponents3.Label {
-                visible: !row.editing
-                Layout.fillWidth: true
-                text: row.task.title
-                elide: Text.ElideRight
-                font.strikeout: row.task.done
-                opacity: row.task.done ? 0.55 : 1
-
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: !row.task.done
-                    onDoubleClicked: row.startEditing()
-                }
+            PlasmaComponents3.CheckBox {
+                checked: row.task.done
+                onToggled: row.engine.setTaskDone(row.task.id, checked)
             }
 
-            PlasmaComponents3.TextField {
-                id: editor
-                visible: row.editing
+            ColumnLayout {
                 Layout.fillWidth: true
-                maximumLength: row.engine ? row.engine.maxTitle : 120
-                onAccepted: row.finishEditing(true)
-                Keys.onEscapePressed: row.finishEditing(false)
-                onActiveFocusChanged: {
-                    if (!activeFocus) {
-                        row.finishEditing(true);
+                spacing: 0
+
+                PlasmaComponents3.Label {
+                    visible: !row.editing
+                    Layout.fillWidth: true
+                    text: row.task.title
+                    elide: Text.ElideRight
+                    font.strikeout: row.task.done
+                    opacity: row.task.done ? 0.55 : 1
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !row.task.done
+                        onDoubleClicked: row.startEditing()
                     }
                 }
+
+                PlasmaComponents3.TextField {
+                    id: editor
+                    visible: row.editing
+                    Layout.fillWidth: true
+                    maximumLength: row.engine ? row.engine.maxTitle : 120
+                    onAccepted: row.finishEditing(true)
+                    Keys.onEscapePressed: row.finishEditing(false)
+                    onActiveFocusChanged: {
+                        if (!activeFocus) {
+                            row.finishEditing(true);
+                        }
+                    }
+                }
+
+                PlasmaComponents3.Label {
+                    objectName: "dueText" + row.task.id
+                    readonly property bool late: !row.task.done && dueFormat.overdue(row.due, row.today)
+                    visible: row.due !== "" && !row.task.done && !row.editing
+                    text: dueFormat.text(row.due, row.today)
+                    color: late ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.textColor
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: late || row.due === row.today ? 1 : 0.65
+                }
+
+                PlasmaComponents3.Label {
+                    visible: row.task.imported === true && !row.editing
+                    text: i18n("From a calendar file")
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.65
+                }
+
+                PlasmaComponents3.Label {
+                    visible: row.task.sessions > 0 && !row.editing
+                    text: i18np("%1 focus session", "%1 focus sessions", row.task.sessions) + " · " + fmt.text(row.task.secs)
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.65
+                }
             }
 
-            PlasmaComponents3.Label {
-                visible: row.task.imported === true && !row.editing
-                text: i18n("From a calendar file")
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                opacity: 0.65
+            PlasmaComponents3.ToolButton {
+                visible: !row.task.done && !row.editing
+                text: row.chosen ? i18n("Focusing on it") : i18n("Focus on it")
+                checkable: true
+                checked: row.chosen
+                onClicked: row.engine.selectTask(row.chosen ? 0 : row.task.id)
             }
 
-            PlasmaComponents3.Label {
-                visible: row.task.sessions > 0 && !row.editing
-                text: i18np("%1 focus session", "%1 focus sessions", row.task.sessions) + " · " + fmt.text(row.task.secs)
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                opacity: 0.65
+            PlasmaComponents3.ToolButton {
+                objectName: "dueButton" + row.task.id
+                visible: !row.task.done && !row.editing
+                icon.name: "view-calendar"
+                checkable: true
+                checked: row.picking
+                onToggled: row.picking = checked
+                Accessible.name: row.due === "" ? i18n("Set a due date") : i18n("Change the due date")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: Accessible.name
+            }
+
+            PlasmaComponents3.ToolButton {
+                visible: !row.task.done && !row.editing
+                icon.name: "document-edit"
+                onClicked: row.startEditing()
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Change the title")
+            }
+
+            PlasmaComponents3.ToolButton {
+                icon.name: "edit-delete"
+                onClicked: row.engine.deleteTask(row.task.id)
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: i18n("Delete the task")
             }
         }
 
-        PlasmaComponents3.ToolButton {
-            visible: !row.task.done && !row.editing
-            text: row.chosen ? i18n("Focusing on it") : i18n("Focus on it")
-            checkable: true
-            checked: row.chosen
-            onClicked: row.engine.selectTask(row.chosen ? 0 : row.task.id)
-        }
-
-        PlasmaComponents3.ToolButton {
-            visible: !row.task.done && !row.editing
-            icon.name: "document-edit"
-            onClicked: row.startEditing()
-            PlasmaComponents3.ToolTip.visible: hovered
-            PlasmaComponents3.ToolTip.text: i18n("Change the title")
-        }
-
-        PlasmaComponents3.ToolButton {
-            icon.name: "edit-delete"
-            onClicked: row.engine.deleteTask(row.task.id)
-            PlasmaComponents3.ToolTip.visible: hovered
-            PlasmaComponents3.ToolTip.text: i18n("Delete the task")
+        Loader {
+            Layout.fillWidth: true
+            active: row.picking && !row.task.done
+            visible: active
+            sourceComponent: DuePicker {
+                due: row.due
+                today: row.today
+                onPicked: due => {
+                    row.picking = false;
+                    row.engine.setTaskDue(row.task.id, due);
+                }
+            }
         }
     }
 }

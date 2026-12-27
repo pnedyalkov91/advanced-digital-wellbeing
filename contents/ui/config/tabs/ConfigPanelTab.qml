@@ -175,7 +175,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("In the System Tray, in a vertical panel and on the desktop only the icon is shown.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -198,7 +197,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: tab.multiline ? i18n("Rows under each other that take turns: as many are shown at a time as fit in the panel, then the next ones fade in.") : i18n("All the items next to each other, one line.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -301,7 +299,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Automatic fits as many rows as the panel's height allows. Items that do not fit take turns.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -605,7 +602,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("With no offset the shadow is an outline around the letters, which keeps text readable over a busy panel.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -620,7 +616,6 @@ ConfigGrid {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             implicitHeight: previewRow.implicitHeight + Kirigami.Units.largeSpacing * 2
             radius: 4
             color: Kirigami.Theme.backgroundColor

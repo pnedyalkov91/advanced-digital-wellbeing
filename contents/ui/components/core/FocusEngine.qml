@@ -78,19 +78,28 @@ Item {
     readonly property bool canSkipBreak: Focus.hasBreak(phaseState)
     // What a click on Start begins or resumes: "focus", "short" or "long"
     readonly property string shownPhase: idle ? phaseState.next : phase
+    // Flowmodoro is chosen (it stays through the breaks); a Flowmodoro session runs or
+    // is paused; and the same as `shownPhase`, with "flow" for its focus sessions
+    readonly property bool flow: phaseState.flow === true
+    readonly property bool flowSession: Focus.isFlow(phaseState)
+    readonly property string shownMode: flow && shownPhase === "focus" ? "flow" : shownPhase
     readonly property real plannedMs: idle ? Focus.plannedNext(phaseState, settings) : phaseState.plannedMs
-    // The time to show: what is left, or while waiting the length of what comes next
-    readonly property real displayMs: idle ? plannedMs : Focus.remaining(phaseState, nowMs)
-    readonly property real remainingMs: idle ? 0 : displayMs
+    // The time to show: what is left, or while waiting the length of what comes next; a
+    // Flowmodoro session shows the time focused so far
+    readonly property real displayMs: flowSession ? Math.floor(Focus.activeMs(phaseState, nowMs) / 1000) * 1000 : idle ? plannedMs : Focus.remaining(phaseState, nowMs)
+    readonly property real remainingMs: idle || flowSession ? 0 : displayMs
+    // The break a Flowmodoro session has earned so far; it can be taken after a minute
+    readonly property int flowBreakMinutes: flowSession ? Focus.flowBreakMinutes(displayMs, settings.flowRatio) : 0
+    readonly property bool canFinishFlow: flowSession && displayMs >= Focus.MIN_RECORD_MS
     readonly property string clockText: Focus.clock(displayMs)
-    // 0..1, how much of the phase is over
-    readonly property real progress: idle || plannedMs <= 0 ? 0 : Math.min(1, Math.max(0, 1 - displayMs / plannedMs))
+    // 0..1, how much of the phase is over; a Flowmodoro session goes round once an hour
+    readonly property real progress: flowSession ? (displayMs % 3600000) / 3600000 : idle || plannedMs <= 0 ? 0 : Math.min(1, Math.max(0, 1 - displayMs / plannedMs))
     // The length of what waits to be started, in minutes, and where it comes from: the
     // settings (`defaultMinutes`) or a length chosen in the Focus tab for this phase only
     readonly property int lengthMinutes: Math.round(plannedMs / 60000)
     readonly property int defaultMinutes: Math.round(Focus.phaseMs(settings, shownPhase) / 60000)
     readonly property int maxMinutes: Focus.maxMinutes(shownPhase)
-    readonly property bool lengthChosen: idle && phaseState.nextMin > 0
+    readonly property bool lengthChosen: idle && phaseState.nextMin > 0 && phaseState.earned !== true
     // Focus sessions done since the last long break, and how many make a cycle
     readonly property int cycle: phaseState.cycle
     readonly property int cycleLength: settings.longEvery
@@ -99,7 +108,10 @@ Item {
         if (idle) {
             return Focus.isBreak(phaseState.next) ? i18n("Time for a break") : i18n("Ready to focus");
         }
-        return phase === "focus" ? i18n("Focus") : phase === "long" ? i18n("Long break") : i18n("Short break");
+        if (flowSession) {
+            return i18n("Flow");
+        }
+        return phase === "focus" ? i18n("Focus") : flow ? i18n("Break") : phase === "long" ? i18n("Long break") : i18n("Short break");
     }
     readonly property string phaseIcon: Focus.isBreak(shownPhase) ? "face-smile" : "chronometer"
 
@@ -120,8 +132,51 @@ Item {
         longMin: config ? config.longBreakMinutes : 15,
         longEvery: config ? config.sessionsBeforeLongBreak : 4,
         autoBreak: config ? config.autoStartBreaks === true : false,
-        autoFocus: config ? config.autoStartFocus === true : false
+        autoFocus: config ? config.autoStartFocus === true : false,
+        flowRatio: config ? config.focusFlowRatio : 5
     })
+
+    // The template that the settings match, "" for lengths of the person's own
+    readonly property string template: Focus.templateOf(settings)
+
+    // Takes the lengths of a template, or with "custom" the person's own ones again.
+    // They are written to the settings. A running phase keeps its length.
+    function useTemplate(key) {
+        if (!moduleEnabled || !config) {
+            return;
+        }
+        var lengths = key === "custom" ? Focus.parseLengths(config.focusCustomLengths) : Focus.templateLengths(key);
+        if (lengths === null) {
+            return;
+        }
+        // Own lengths are remembered before a template replaces them
+        if (template === "") {
+            config.focusCustomLengths = Focus.lengthsText(settings);
+        }
+        setLengths(lengths);
+    }
+
+    // Writes lengths to the settings: any of { focusMin, shortMin, longMin, longEvery }
+    function setLengths(lengths) {
+        if (!moduleEnabled || !config) {
+            return;
+        }
+        var names = {
+            focusMin: "focusMinutes",
+            shortMin: "shortBreakMinutes",
+            longMin: "longBreakMinutes",
+            longEvery: "sessionsBeforeLongBreak"
+        };
+        for (var name in names) {
+            if (lengths[name] !== undefined) {
+                config[names[name]] = lengths[name];
+            }
+        }
+        // A length chosen for this one phase is dropped: the new ones are meant
+        if (idle && phaseState.nextMin > 0) {
+            setLength(0);
+        }
+    }
 
     // ── Tasks ─────────────────────────────────────────────────
     // The person's own to-do list (Tasks sub-tab). It lives in the focus database, so it
@@ -129,8 +184,11 @@ Item {
 
     readonly property bool tasksEnabled: moduleEnabled && (config ? config.focusTasksEnabled !== false : true)
     readonly property bool tasksAvailable: persistent
-    // Every task: [{ id, title, done, created, finished, sessions, secs }], open ones first
+    // Every task: [{ id, title, done, created, finished, due, sessions, secs }], open ones
+    // first, by due date
     property var tasks: []
+    // Today, "YYYY-MM-DD": what a due date is compared with
+    readonly property string todayKey: _day
     // The task that the focus sessions are for now (an id, 0 for none)
     property int activeTaskId: 0
     readonly property var openTasks: tasks.filter(t => !t.done)
@@ -150,7 +208,8 @@ Item {
     readonly property bool calendarEnabled: tasksEnabled && persistent && config !== null && config.focusCalendarEnabled === true
 
     // Puts the to-dos that were read from calendar files among the tasks:
-    // [{ uid, title, done }] -> { added, completed, renamed, skipped, full }, or null
+    // [{ uid, title, done, due }] -> { added, completed, renamed, redated, skipped, full },
+    // or null
     function importTasks(items) {
         if (!calendarEnabled) {
             return null
@@ -163,9 +222,9 @@ Item {
     }
     readonly property int maxTitle: Db.MAX_TITLE
 
-    // Adds a task. "ok", "empty" (nothing typed), "limit" (there are maxTasks) or
+    // Adds a task, with a due date ("YYYY-MM-DD") or without. "ok", "empty" (nothing typed), "limit" (there are maxTasks) or
     // "unavailable" (no database)
-    function addTask(title) {
+    function addTask(title, due) {
         if (!tasksEnabled || !persistent) {
             return "unavailable";
         }
@@ -176,7 +235,7 @@ Item {
         if (tasks.length >= Db.MAX_TASKS) {
             return "limit";
         }
-        var id = backend.addTask(title);
+        var id = backend.addTask(title, due || "");
         _loadLists();
         return id > 0 ? "ok" : "limit";
     }
@@ -184,6 +243,26 @@ Item {
     function renameTask(id, title) {
         if (tasksEnabled && persistent && backend.renameTask(id, title)) {
             _loadLists();
+            return true;
+        }
+        return false;
+    }
+
+    // Sets the due date of a task, "" to remove it
+    function setTaskDue(id, due) {
+        if (tasksEnabled && persistent && backend.setTaskDue(id, due)) {
+            _loadLists();
+            return true;
+        }
+        return false;
+    }
+
+    // Says afterwards what the focus session that started at `started` was for (0: no
+    // task)
+    function setSessionTask(started, id) {
+        if (tasksEnabled && persistent && backend.setSessionTask(started, id)) {
+            _loadLists();
+            historyRevision++;
             return true;
         }
         return false;
@@ -248,7 +327,9 @@ Item {
     signal timerChanged(string phase, bool running)
     // A phase ended by itself, and this widget is the one that records it: "focus" (a
     // session) or "break". It is what the alarm sound follows.
-    signal phaseEnded(string kind)
+    signal phaseEnded(string kind, string started)
+    // The person started a new focus session ("focus") or break ("break")
+    signal phaseStarted(string kind)
 
     // Adds a sound: a file:// address, or with `online` an internet address. "ok",
     // "invalid", "blocked" (internet addresses are not allowed), "limit" or "unavailable"
@@ -294,9 +375,13 @@ Item {
             return;
         }
         _syncFromStore();
+        // A new phase, not a paused one that goes on
+        var fresh = phaseState.phase === "idle";
         var next = Focus.start(phaseState, settings, Date.now());
-        if (next !== phaseState) {
-            _commit(next, null);
+        if (next !== phaseState && _commit(next, null) && fresh) {
+            var kind = next.phase === "focus" ? "focus" : "break";
+            phaseStarted(kind);
+            _notifyStarted(next);
         }
     }
 
@@ -346,8 +431,8 @@ Item {
         }
     }
 
-    // Gives up the phase. A focus session that ran for a minute or more is recorded as
-    // not completed.
+    // Gives up the phase. A focus session that ran for a minute or more is recorded (see
+    // focus.js stop).
     function stop() {
         if (!moduleEnabled) {
             return;
@@ -357,6 +442,30 @@ Item {
         if (out.state !== phaseState) {
             _decorate(out.session);
             _commit(out.state, out.session);
+        }
+    }
+
+    // "Take a break": ends the Flowmodoro session; the break is a part of its length
+    function finishFlow() {
+        if (!moduleEnabled) {
+            return;
+        }
+        _syncFromStore();
+        var out = Focus.finishFlow(phaseState, settings, Date.now());
+        if (out.state === phaseState) {
+            return;
+        }
+        _decorate(out.session);
+        if (_commit(out.state, out.session) && !out.state.earned) {
+            phaseStarted("break");
+            _notifyStarted(out.state);
+        }
+    }
+
+    // Writes how much focus earns a minute of Flowmodoro break to the settings
+    function setFlowRatio(ratio) {
+        if (moduleEnabled && config) {
+            config.focusFlowRatio = Math.max(2, Math.min(10, ratio));
         }
     }
 
@@ -377,6 +486,11 @@ Item {
         return backend !== null ? backend.stats(first, last) : { count: 0, completed: 0, secs: 0 };
     }
 
+    // The sessions of the period for the statistics (see Focus.breakdown)
+    function sessionsFor(first, last) {
+        return backend !== null ? backend.sessions(first, last) : [];
+    }
+
     // The `count` applications with the most time in the focus sessions of the period:
     // [{ key, name, secs }]
     function topAppsFor(first, last, count) {
@@ -386,7 +500,8 @@ Item {
         return Focus.mergeApps(backend.appLists(first, last).map(Focus.parseApps), count);
     }
 
-    // The latest `count` sessions, newest first: [{ started, ended, secs, completed }]
+    // The latest `count` sessions, newest first: [{ started, ended, secs, completed, task,
+    // taskId }]
     function recentSessions(count) {
         return backend !== null ? backend.recent(count) : [];
     }
@@ -636,12 +751,25 @@ Item {
         }
         var values = { minutes: out.event.minutes, next: out.event.nextMinutes, count: todayCompleted };
         var waiting = out.state.phase === "idle";
-        phaseEnded(out.event.kind === "focusDone" ? "focus" : "break");
+        var started = waiting ? "" : out.state.phase === "focus" ? "focus" : "break";
+        phaseEnded(out.event.kind === "focusDone" ? "focus" : "break", started);
+        var told;
         if (out.event.kind === "focusDone") {
-            _notify("focusDone", values, "face-smile", waiting ? "break" : "");
+            told = _notify("focusDone", values, "face-smile", waiting ? "break" : "");
         } else {
-            _notify("breakDone", values, "chronometer", waiting ? "focus" : "");
+            told = _notify("breakDone", values, "chronometer", waiting ? "focus" : "");
         }
+        // One message: that of the end, else that of what began by itself
+        if (!told && !waiting) {
+            _notifyStarted(out.state);
+        }
+    }
+
+    function _notifyStarted(s) {
+        var focus = s.phase === "focus";
+        var following = focus ? (s.cycle + 1 >= settings.longEvery ? "long" : "short") : "focus";
+        var values = { minutes: Math.round(s.plannedMs / 60000), next: Math.round(Focus.phaseMs(settings, following) / 60000), count: todayCompleted };
+        _notify(focus ? "focusStart" : "breakStart", values, focus ? "chronometer" : "face-smile", "");
     }
 
     // Another reminder that a phase is waiting to be started
@@ -677,12 +805,20 @@ Item {
     // or the default, with the values put in. `buttons`: "break", "focus" or "".
     function _notify(key, values, icon, buttons) {
         var flag = messages.kinds.find(k => k.key === key).flag;
-        if (config && (config.notificationsEnabled === false || config[flag] === false)) {
-            return;
+        // The "starts" messages are off unless turned on; the others on unless turned off
+        var optIn = key === "focusStart" || key === "breakStart";
+        if (config && (config.notificationsEnabled === false || (optIn ? config[flag] !== true : config[flag] === false))) {
+            return false;
         }
         var message = messages.resolve(config ? config.notificationTexts : "", key);
         var title = Notify.fill(message.title, values);
         var text = Notify.fill(message.text, values);
+        // A Flowmodoro session has no set length: a message that names one says this
+        if (flow && key === "focusStart" && message.text.indexOf("{minutes}") >= 0) {
+            text = i18n("The time counts up. Take a break when you need one.");
+        } else if (flow && (key === "breakDone" || key === "focusWaiting") && message.text.indexOf("{next}") >= 0) {
+            text = i18n("Your break is over. Start focusing again when you are ready.");
+        }
         if (notifierLoader.status === Loader.Ready && notifierLoader.item) {
             notifierLoader.item.send(title, text, icon, buttons);
         } else {
@@ -691,6 +827,7 @@ Item {
             plainNote.iconName = icon;
             plainNote.sendEvent();
         }
+        return true;
     }
 
     // Makes `next` the timer, and stores `session` (or null) with it, unless another
@@ -759,6 +896,13 @@ Item {
         if (!persistent) {
             return;
         }
+        // The tasks, or the chosen task, were changed by another widget or in the settings.
+        // (Looked at first: there is no stored timer before the first one is started.)
+        if (backend.tasksRev() !== _tasksRev) {
+            _loadLists();
+            // the latest sessions show their tasks
+            historyRevision++;
+        }
         var raw = backend.readState();
         if (raw === null) {
             return;
@@ -768,10 +912,6 @@ Item {
             _adopt(stored);
             _refreshToday();
             historyRevision++;
-        }
-        // The tasks, or the chosen task, were changed by another widget
-        if (backend.tasksRev() !== _tasksRev) {
-            _loadLists();
         }
     }
 

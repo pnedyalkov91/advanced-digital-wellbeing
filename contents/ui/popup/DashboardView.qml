@@ -141,6 +141,9 @@ Item {
 
         FocusSection {
             engine: view.focusEngine
+            report: view.todayReport
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
             onOpenRequested: view.showFocus()
         }
     }
@@ -218,6 +221,7 @@ Item {
                 title: i18n("Focus"),
                 enabled: view.focusOn,
                 shown: true,
+                graph: true,
                 content: focusSection
             },
             {

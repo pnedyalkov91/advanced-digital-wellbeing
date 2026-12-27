@@ -18,7 +18,7 @@
 
 import QtQuick
 
-// The music of the Focus tab: the sounds that come with the widget and those the person
+// The music of the Focus tab: the sounds that the person
 // added in the Focus settings (kept by the FocusEngine), and what is playing. The
 // settings say which one is played, or that the whole list is. There is one of these in
 // main.qml, so the sound goes on when the popup is closed.
@@ -33,12 +33,8 @@ Item {
     property var engine: null
     property var config: null
 
-    FocusSoundCatalog {
-        id: catalog
-    }
-
-    // Every sound that can be chosen: the ones that come with the widget, then the person's
-    readonly property var library: catalog.musicEntries.concat(engine ? engine.sounds : [])
+    // Every sound that can be chosen: the ones that the person added
+    readonly property var library: engine ? engine.sounds : []
 
     // The playlist is played from the one chosen or the first
     property int currentId: 0
@@ -141,7 +137,7 @@ Item {
     // The sound with this id, or null; read from the list as it is now
     function _lookup(id) {
         // (not the `library` binding: it may not have caught up with a change of the list yet)
-        var list = catalog.musicEntries.concat(engine ? engine.sounds : []);
+        var list = engine ? engine.sounds : [];
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === id) {
                 return list[i];

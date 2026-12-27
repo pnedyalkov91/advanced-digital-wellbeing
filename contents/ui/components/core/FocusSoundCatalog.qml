@@ -18,71 +18,66 @@
 
 import QtQuick
 
-// The sounds that come with the widget (the folder "sounds" of the package: calm loops and
-// alarms, made for it and free to use, see sounds/README.txt), and how a sound that the
-// person chose is turned into an address.
+// The sounds of the system that can be chosen for events (no sound files come with the
+// widget), and how a sound that the person chose is turned into an address.
 QtObject {
     id: catalog
 
-    // Where the files are
-    readonly property url folder: Qt.resolvedUrl("../../../sounds/")
+    // Sounds of the system's sound themes that can be chosen
+    readonly property var system: ["dialog-information", "dialog-question", "completion-success", "message-attention", "bell", "alarm-clock-elapsed"]
 
-    // Calm loops. Their ids are negative so that they never clash with the sounds that the
-    // person added (those have positive ids in the database).
-    readonly property var music: [
-        { id: -1, key: "rain", title: i18n("Soft rain") },
-        { id: -2, key: "pads", title: i18n("Calm pads") },
-        { id: -3, key: "musicbox", title: i18n("Music box") },
-        { id: -4, key: "waves", title: i18n("Ocean waves") }
-    ]
+    // Settings saved by an earlier version can name a sound that came with the widget:
+    // the system sound that takes its place
+    readonly property var replaced: ({
+            "builtin:bell": "system:dialog-information",
+            "builtin:chime": "system:dialog-question",
+            "builtin:beeps": "system:message-attention",
+            "builtin:clock": "system:alarm-clock-elapsed"
+        })
 
-    // Short sounds for the end of a session or a break
-    readonly property var alarms: [
-        { key: "bell", title: i18n("Soft bell") },
-        { key: "chime", title: i18n("Chime") },
-        { key: "beeps", title: i18n("Digital beeps") },
-        { key: "clock", title: i18n("Alarm clock") }
-    ]
-
-    // The loops as entries of the playlist: { id, title, source, online, builtin }
-    readonly property var musicEntries: music.map(m => ({
-                id: m.id,
-                title: m.title,
-                source: String(folder) + "music-" + m.key + ".ogg",
-                online: false,
-                builtin: true
-            }))
-
-    // What a setting of an alarm means: "" (no sound), "builtin:<key>" or a file:// address.
-    // Returns the address to play, or "" for none (or for anything else).
-    function alarmUrl(setting) {
+    // The setting as it is read now
+    function normalize(setting) {
         var s = String(setting === undefined || setting === null ? "" : setting);
-        if (s.indexOf("builtin:") === 0) {
-            var key = s.slice(8);
-            for (var i = 0; i < alarms.length; i++) {
-                if (alarms[i].key === key) {
-                    return String(folder) + "alarm-" + key + ".ogg";
-                }
+        return replaced.hasOwnProperty(s) ? replaced[s] : s;
+    }
+
+    // Where the themes are: Plasma's own (Ocean) first, then the freedesktop one
+    readonly property var systemFolders: ["file:///usr/share/sounds/ocean/stereo/", "file:///usr/share/sounds/freedesktop/stereo/"]
+
+    // The addresses to try, in order, for a setting; [] for no sound (or for anything else)
+    function alarmCandidates(setting) {
+        var s = normalize(setting);
+        if (s.indexOf("system:") === 0) {
+            if (system.indexOf(s.slice(7)) < 0) {
+                return [];
             }
-            return "";
+            var file = s.slice(7) + ".oga";
+            return systemFolders.map(f => f + file);
+        }
+        var url = alarmUrl(s);
+        return url === "" ? [] : [url];
+    }
+
+    // What a setting of a sound means: "" (no sound), "system:<name>" or a file://
+    // address. Returns the (first) address to play, or "" for none.
+    function alarmUrl(setting) {
+        var s = normalize(setting);
+        if (s.indexOf("system:") === 0) {
+            var list = alarmCandidates(s);
+            return list.length > 0 ? list[0] : "";
         }
         return s.indexOf("file:///") === 0 && !/[\u0000-\u001f\u007f]/.test(s) && s.length <= 2000 ? s : "";
     }
 
-    // The name of an alarm setting for the person: "None", the name of the built-in sound,
+    // The name of an alarm setting for the person: "None", the name of the system sound,
     // or the name of the file
     function alarmTitle(setting) {
-        var s = String(setting === undefined || setting === null ? "" : setting);
+        var s = normalize(setting);
         if (s === "") {
             return i18n("No sound");
         }
-        if (s.indexOf("builtin:") === 0) {
-            for (var i = 0; i < alarms.length; i++) {
-                if ("builtin:" + alarms[i].key === s) {
-                    return alarms[i].title;
-                }
-            }
-            return i18n("No sound");
+        if (s.indexOf("system:") === 0) {
+            return alarmUrl(s) === "" ? i18n("No sound") : s.slice(7) + ".oga";
         }
         var name = decodeURIComponent(s.slice(s.lastIndexOf("/") + 1));
         return name === "" ? i18n("No sound") : name;

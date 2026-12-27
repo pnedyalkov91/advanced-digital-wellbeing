@@ -19,7 +19,7 @@
         "EnabledByDefault": true,
         "Icon": "preferences-system-time",
         "License": "GPL-3.0-or-later",
-        "Version": "1.1.0",
+        "Version": "1.1.80 (Build 20261225)",
         "Website": "https://github.com/pnedyalkov91/advanced-digital-wellbeing",
         "BugReportUrl": "https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues"
     },

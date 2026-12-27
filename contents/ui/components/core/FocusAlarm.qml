@@ -18,85 +18,48 @@
 
 import QtQuick
 
-// The alarm: a short sound when a focus session or a break ends by itself (not when it is
-// stopped or skipped). The person chooses the sounds in the Focus settings: one of those
-// that come with the widget, a file of their own, or none. Only the widget that ends the
-// phase plays it, so two widgets do not ring twice. The sound is cut off after 15 seconds.
-Item {
+// The sounds of the focus events: a focus session or a break starts, or ends by itself
+// (not when it is stopped or skipped). Each can be turned on in the Notifications
+// settings, with a sound of the system, of the widget or of the person's own. Only the
+// widget that makes the change plays it, so two widgets do not ring twice.
+EventSound {
     id: alarm
-
-    visible: false
 
     property var engine: null
     property var config: null
 
-    readonly property bool wanted: engine !== null && engine.moduleEnabled && config !== null && config.focusAlarmEnabled !== false
-    readonly property bool available: loader.status === Loader.Ready
-    readonly property bool playing: loader.item ? loader.item.playing : false
+    readonly property bool wanted: engine !== null && engine.moduleEnabled && config !== null && config.notificationsEnabled !== false && config.focusAlarmEnabled !== false
 
-    // Why the last sound did not play ("" when it did)
-    property string error: ""
-
-    FocusSoundCatalog {
-        id: catalog
-    }
-
-    // Plays what `setting` stands for ("builtin:bell", a file:// address, "" for none)
-    function play(setting) {
-        var url = catalog.alarmUrl(setting);
-        if (url === "" || !available) {
+    // The sound of an event, when it is turned on. `name`: "FocusStart", "FocusEnd",
+    // "BreakStart" or "BreakEnd". False when nothing was played.
+    function _event(name) {
+        if (!wanted || !config || !name) {
             return false;
         }
-        error = "";
-        loader.item.loop = false;
-        loader.item.start(url);
-        cut.restart();
-        return true;
-    }
-
-    function stop() {
-        cut.stop();
-        if (loader.item) {
-            loader.item.halt();
+        // Not set (undefined) counts as on for the ends and as off for the starts
+        var on = config["focusAlarm" + name + "On"];
+        if (name.slice(-5) === "Start" ? on !== true : on === false) {
+            return false;
         }
+        var key = name === "FocusEnd" ? "focusAlarmFocusSound" : name === "BreakEnd" ? "focusAlarmBreakSound" : "focusAlarm" + name + "Sound";
+        return play(config[key]);
     }
 
     Connections {
         target: alarm.engine
         enabled: alarm.engine !== null
 
-        // kind: "focus" (a session ended) or "break"
-        function onPhaseEnded(kind) {
-            if (alarm.wanted && alarm.config) {
-                alarm.play(kind === "focus" ? alarm.config.focusAlarmFocusSound : alarm.config.focusAlarmBreakSound);
+        // kind: "focus" (a session ended) or "break"; started: the phase that began by
+        // itself with it, or "". One sound: that of the end, else that of the start.
+        function onPhaseEnded(kind, started) {
+            if (!alarm._event(kind === "focus" ? "FocusEnd" : "BreakEnd") && started) {
+                alarm._event(started === "focus" ? "FocusStart" : "BreakStart");
             }
         }
-    }
 
-    Timer {
-        id: cut
-        interval: 15000
-        onTriggered: alarm.stop()
-    }
-
-    Loader {
-        id: loader
-        source: "FocusPlayer.qml"
-        onStatusChanged: {
-            if (status === Loader.Error) {
-                console.warn("DigitalWellbeing: no alarm sound, the Qt module QtMultimedia is not available");
-            }
+        // A phase that the person started
+        function onPhaseStarted(kind) {
+            alarm._event(kind === "focus" ? "FocusStart" : "BreakStart");
         }
     }
-
-    Connections {
-        target: loader.item
-        enabled: loader.item !== null
-
-        function onFailed(message) {
-            alarm.error = message;
-        }
-    }
-
-    Component.onDestruction: stop()
 }

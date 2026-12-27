@@ -27,12 +27,15 @@ import org.kde.kirigami as Kirigami
 //
 //   model:        [{ label }]
 //   currentIndex: active tab
+//   activeColor:  the pill behind the active tab; faint like the track when not set
 //   tabSelected(index): emitted when a tab is clicked / activated from the keyboard
 Rectangle {
     id: bar
 
     property var model: []
     property int currentIndex: 0
+    property color activeColor: "transparent"
+    readonly property bool colored: activeColor.a > 0
 
     signal tabSelected(int index)
 
@@ -71,7 +74,7 @@ Rectangle {
 
                 background: Rectangle {
                     radius: height / 2
-                    color: tab.isActive ? Qt.rgba(bar.fg.r, bar.fg.g, bar.fg.b, 0.17) : (tab.hovered ? Qt.rgba(bar.fg.r, bar.fg.g, bar.fg.b, 0.07) : "transparent")
+                    color: tab.isActive ? (bar.colored ? bar.activeColor : Qt.rgba(bar.fg.r, bar.fg.g, bar.fg.b, 0.17)) : (tab.hovered ? Qt.rgba(bar.fg.r, bar.fg.g, bar.fg.b, 0.07) : "transparent")
                     border.width: tab.visualFocus ? 1 : 0
                     border.color: Kirigami.Theme.focusColor
 
@@ -84,6 +87,7 @@ Rectangle {
 
                 contentItem: PlasmaComponents3.Label {
                     text: tab.text
+                    color: tab.isActive && bar.colored ? "white" : bar.fg
                     font.bold: tab.isActive
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter

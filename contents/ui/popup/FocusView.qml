@@ -35,6 +35,8 @@ Item {
     // The music player (FocusSounds, which lives in main.qml so that the music goes on when
     // the popup is closed)
     property var music: null
+    // The settings of the widget are asked for
+    signal settingsRequested
     // The import of to-dos from calendar files (FocusCalendar, in main.qml)
     property var calendar: null
 
@@ -109,6 +111,7 @@ Item {
                     width: scroll.width - scrollGap.current
                     engine: view.engine
                     music: view.music
+                    onSettingsRequested: view.settingsRequested()
                 }
             }
 

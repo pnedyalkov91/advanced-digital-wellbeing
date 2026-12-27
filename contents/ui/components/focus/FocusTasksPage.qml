@@ -21,6 +21,8 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../sections"
+import "../format"
+import "../widgets"
 
 // The Tasks sub-tab of the Focus tab: a short to-do list of the person's own. Choosing a
 // task ("Focus on it") counts the focus sessions for it. Nothing here is shared with
@@ -56,6 +58,9 @@ ColumnLayout {
         } else {
             parts.push(i18np("Read %1 file with %2 to-dos.", "Read %1 files with %2 to-dos.", c.read.files, c.read.todos));
             parts.push(c.result.added > 0 ? i18np("%1 new task.", "%1 new tasks.", c.result.added) : i18n("Nothing new."));
+            if (c.result.redated > 0) {
+                parts.push(i18np("%1 due date changed.", "%1 due dates changed.", c.result.redated));
+            }
             if (c.result.completed > 0) {
                 parts.push(i18np("%1 task is finished in the calendar and now done here.", "%1 tasks are finished in the calendar and now done here.", c.result.completed));
             }
@@ -72,13 +77,23 @@ ColumnLayout {
         return parts.join(" ");
     }
 
+    // The due date of the task being typed, "" for none
+    property string newDue: ""
+    property bool pickingNew: false
+
     function add() {
-        var answer = engine.addTask(field.text);
+        var answer = engine.addTask(field.text, newDue);
         limitReached = answer === "limit";
         if (answer === "ok") {
             field.text = "";
+            newDue = "";
+            pickingNew = false;
         }
         field.forceActiveFocus();
+    }
+
+    DueFormat {
+        id: dueFormat
     }
 
     spacing: Kirigami.Units.largeSpacing
@@ -106,11 +121,38 @@ ColumnLayout {
             onTextEdited: page.limitReached = false
         }
 
+        PlasmaComponents3.ToolButton {
+            objectName: "newDueButton"
+            icon.name: "view-calendar"
+            text: page.newDue === "" ? "" : dueFormat.text(page.newDue, page.engine ? page.engine.todayKey : "")
+            checkable: true
+            checked: page.pickingNew
+            onToggled: page.pickingNew = checked
+            Accessible.name: i18n("Due date (optional)")
+            PlasmaComponents3.ToolTip.visible: hovered
+            PlasmaComponents3.ToolTip.text: Accessible.name
+        }
+
         PlasmaComponents3.Button {
             text: i18n("Add")
             icon.name: "list-add"
             enabled: field.text.trim() !== ""
             onClicked: page.add()
+        }
+    }
+
+    Loader {
+        Layout.fillWidth: true
+        active: page.pickingNew && page.available
+        visible: active
+        sourceComponent: DuePicker {
+            due: page.newDue
+            today: page.engine.todayKey
+            onPicked: due => {
+                page.newDue = due;
+                page.pickingNew = false;
+                field.forceActiveFocus();
+            }
         }
     }
 
@@ -159,7 +201,7 @@ ColumnLayout {
             if (o === "nosources" || page.calendar.read.files === 0 || page.calendar.read.missing.length > 0 || page.calendar.read.unreadable > 0 || page.calendar.result.full) {
                 return Kirigami.MessageType.Warning;
             }
-            return page.calendar.result.added + page.calendar.result.completed > 0 ? Kirigami.MessageType.Positive : Kirigami.MessageType.Information;
+            return page.calendar.result.added + page.calendar.result.completed + page.calendar.result.redated > 0 ? Kirigami.MessageType.Positive : Kirigami.MessageType.Information;
         }
         showCloseButton: true
         text: page.calendarText()

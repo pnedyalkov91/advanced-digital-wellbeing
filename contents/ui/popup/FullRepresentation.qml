@@ -252,6 +252,12 @@ PlasmaExtras.Representation {
                         engine: full.focusEngine
                         music: full.focusSounds
                         calendar: full.focusCalendar
+                        onSettingsRequested: {
+                            var action = Plasmoid.internalAction("configure");
+                            if (action) {
+                                action.trigger();
+                            }
+                        }
                     }
                 }
             }

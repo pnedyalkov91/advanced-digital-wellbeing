@@ -37,13 +37,20 @@ Item {
     readonly property bool ready: _db !== null
 
     property var _db: null
+    // The tables have been made or brought up to date by this object
+    property bool _created: false
 
     // Opens the database. `create`: make the tables when they are not there (the
     // engine does; the settings dialog only looks). True when it is open and has the
     // tables of this widget.
     function open(create) {
         if (_db !== null) {
-            return true
+            // Opened only to look, and now to change: bring the tables up to date first
+            return create !== true || _created || _write(function (tx) {
+                Db.create(tx)
+                _created = true
+                return true
+            })
         }
         try {
             var handle = LocalStorage.openDatabaseSync(name, "", "Advanced Digital Wellbeing focus sessions", 10 * 1024 * 1024)
@@ -65,6 +72,7 @@ Item {
                 return false
             }
             _db = handle
+            _created = create === true
             return true
         } catch (e) {
             console.warn("DigitalWellbeing: could not open the focus database:", e)
@@ -123,6 +131,13 @@ Item {
         }, { count: 0, completed: 0, secs: 0 })
     }
 
+    // The sessions of the period, for the statistics
+    function sessions(first, last) {
+        return _read(function (tx) {
+            return Db.sessions(tx, first, last)
+        }, [])
+    }
+
     // The stored applications of every session of the period: a list of texts
     function appLists(first, last) {
         return _read(function (tx) {
@@ -155,7 +170,7 @@ Item {
 
     // ── Tasks ─────────────────────────────────────────────────
 
-    // All tasks: [{ id, title, done, created, finished, sessions, secs }], see Db.tasks
+    // All tasks: [{ id, title, done, created, finished, due, sessions, secs }], see Db.tasks
     function tasks() {
         return _read(function (tx) {
             return Db.tasks(tx)
@@ -184,11 +199,12 @@ Item {
         })
     }
 
-    // Adds a task; its id, 0 when it was not added (empty title, too many tasks)
-    function addTask(title) {
+    // Adds a task, with a due date or ""; its id, 0 when it was not added (empty title,
+    // too many tasks)
+    function addTask(title, due) {
         var id = 0
         var ok = _write(function (tx) {
-            id = Db.addTask(tx, title, Date.now())
+            id = Db.addTask(tx, title, Date.now(), due)
             return true
         })
         return ok ? id : 0
@@ -197,6 +213,19 @@ Item {
     function renameTask(id, title) {
         return _write(function (tx) {
             return Db.renameTask(tx, id, title)
+        })
+    }
+
+    function setTaskDue(id, due) {
+        return _write(function (tx) {
+            return Db.setTaskDue(tx, id, due)
+        })
+    }
+
+    // Gives the session that started at `started` another task (0 for none)
+    function setSessionTask(started, id) {
+        return _write(function (tx) {
+            return Db.setSessionTask(tx, started, id)
         })
     }
 

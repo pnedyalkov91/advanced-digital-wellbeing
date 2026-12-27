@@ -49,6 +49,8 @@
 //   ext_skipped ( uid )                                                       (schema 4)
 //       the UIDs of imported tasks that the person deleted, so that an import does not bring
 //       them back. At most MAX_SKIPPED.
+//   tasks also has, from schema 5, due and ext_due: the optional due date (YYYY-MM-DD, a
+//       day without a time) and the one that the calendar file last gave.
 //   sounds   ( id, title, source, online, added )                           (schema 3)
 //       the playlist of the Sounds sub-tab: a name, the file (file:// address) or the
 //       internet address the person added, whether it is an internet address, and when.
@@ -63,7 +65,7 @@
 //       tasksrev counts every change of the tasks and of that choice, so that a second
 //                widget can tell cheaply that it has to read them again
 
-var SCHEMA_VERSION = 4
+var SCHEMA_VERSION = 5
 
 // How many tasks can be stored, and how long a title can be
 var MAX_TASKS = 200
@@ -150,6 +152,10 @@ function create(tx) {
         migrateTo4(tx)
         version = 4
     }
+    if (version < 5) {
+        migrateTo5(tx)
+        version = 5
+    }
     _setKv(tx, "schema", version)
 }
 
@@ -187,6 +193,20 @@ function migrateTo4(tx) {
     }
     tx.executeSql("CREATE UNIQUE INDEX IF NOT EXISTS tasks_ext ON tasks (ext_uid) WHERE ext_uid IS NOT NULL")
     tx.executeSql("CREATE TABLE IF NOT EXISTS ext_skipped (uid TEXT PRIMARY KEY)")
+}
+
+// Schema 4 -> 5: the optional due date of a task (YYYY-MM-DD), and the one that the
+// calendar file last gave, to tell whether the person has changed it since
+function migrateTo5(tx) {
+    if (hasTasks(tx) && !hasDue(tx)) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN due TEXT")
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN ext_due TEXT")
+    }
+}
+
+function hasDue(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    return sql.length > 0 && /\bdue\b/.test(String(sql[0].sql))
 }
 
 function hasExt(tx) {
@@ -283,6 +303,17 @@ function stats(tx, first, last) {
     return { count: Number(row.n) || 0, completed: Number(row.c) || 0, secs: Number(row.s) || 0 }
 }
 
+// The sessions of the period with what the statistics need: [{ day, started, planned,
+// secs, task }] (planned in seconds, 0 for a Flowmodoro session)
+function sessions(tx, first, last) {
+    var sql = hasTasks(tx) ?
+        "SELECT s.day, s.started, s.planned, s.secs, t.title AS title FROM sessions s LEFT JOIN tasks t ON t.id = s.task_id WHERE s.day >= ? AND s.day <= ? ORDER BY s.started" :
+        "SELECT day, started, planned, secs, NULL AS title FROM sessions WHERE day >= ? AND day <= ? ORDER BY started"
+    return _all(tx, sql, [first, last]).map(function (row) {
+        return { day: String(row.day), started: Number(row.started), planned: Number(row.planned), secs: Number(row.secs), task: row.title ? String(row.title) : "" }
+    })
+}
+
 // The stored applications of every session of the period, each one the text of a
 // list (focus.js parseApps reads it)
 function appLists(tx, first, last) {
@@ -291,15 +322,29 @@ function appLists(tx, first, last) {
     })
 }
 
-// The latest sessions, newest first: [{ started, ended, secs, completed, task }], task
-// being the title of the session's task ("" for none, or when it was deleted)
+// The latest sessions, newest first: [{ started, ended, secs, completed, task, taskId }],
+// task being the title of the session's task ("" and 0 for none, or when it was deleted)
 function recent(tx, limit) {
     var sql = hasTasks(tx) ?
-        "SELECT s.started, s.ended, s.secs, s.completed, t.title AS title FROM sessions s LEFT JOIN tasks t ON t.id = s.task_id ORDER BY s.started DESC LIMIT ?" :
-        "SELECT started, ended, secs, completed, NULL AS title FROM sessions ORDER BY started DESC LIMIT ?"
+        "SELECT s.started, s.ended, s.secs, s.completed, t.id AS tid, t.title AS title FROM sessions s LEFT JOIN tasks t ON t.id = s.task_id ORDER BY s.started DESC LIMIT ?" :
+        "SELECT started, ended, secs, completed, 0 AS tid, NULL AS title FROM sessions ORDER BY started DESC LIMIT ?"
     return _all(tx, sql, [Math.max(1, Math.floor(limit))]).map(function (row) {
-        return { started: Number(row.started), ended: Number(row.ended), secs: Number(row.secs), completed: Number(row.completed) === 1, task: row.title ? String(row.title) : "" }
+        return { started: Number(row.started), ended: Number(row.ended), secs: Number(row.secs), completed: Number(row.completed) === 1, task: row.title ? String(row.title) : "", taskId: Number(row.tid) || 0 }
     })
+}
+
+// Gives the session that started at `started` another task (0 for none); false when the
+// session or the task is not there
+function setSessionTask(tx, started, id) {
+    id = Math.floor(Number(id)) || 0
+    if (id > 0 && _all(tx, "SELECT id FROM tasks WHERE id = ?", [id]).length === 0) {
+        return false
+    }
+    var rs = tx.executeSql("UPDATE sessions SET task_id = ? WHERE started = ?", [id > 0 ? id : null, Math.floor(started)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
 }
 
 // Deletes the sessions before day `cutoff` (the retention of the General settings);
@@ -340,20 +385,35 @@ function readTasksRev(tx) {
     return Number(_getKv(tx, "tasksrev")) || 0
 }
 
-// All tasks: the open ones in the order they were made, then the done ones, the latest
-// first: [{ id, title, done, created, finished, imported, sessions, secs }] where `sessions` and `secs` are
-// the focus sessions that were for the task and the time they ran
+// A due date as it is stored: "YYYY-MM-DD" of a day that exists, or "" (none)
+function cleanDue(text) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(text === undefined || text === null ? "" : text))
+    if (m === null) {
+        return ""
+    }
+    var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+    return d.getUTCFullYear() === Number(m[1]) && d.getUTCMonth() === Number(m[2]) - 1 && d.getUTCDate() === Number(m[3]) && Number(m[1]) >= 1970 ? m[0] : ""
+}
+
+// All tasks: the open ones by due date (those without one last, in the order they were
+// made), then the done ones, the latest first:
+// [{ id, title, done, created, finished, due, imported, sessions, secs }] where `due` is
+// "YYYY-MM-DD" or "", and `sessions` and `secs` are the focus sessions that were for the
+// task and the time they ran
 function tasks(tx) {
+    // (a database that the settings page only looks at may not have the column yet)
+    var due = hasDue(tx) ? "t.due" : "NULL"
     return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " +
-        "COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
+        due + " AS due, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
         "FROM tasks t LEFT JOIN sessions s ON s.task_id = t.id GROUP BY t.id " +
-        "ORDER BY t.done, CASE t.done WHEN 0 THEN t.id ELSE -t.finished END, t.id DESC").map(function (row) {
-        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
+        "ORDER BY t.done, CASE WHEN t.done = 0 AND " + due + " IS NULL THEN 1 ELSE 0 END, CASE t.done WHEN 0 THEN " + due + " END, " +
+        "CASE t.done WHEN 0 THEN t.id ELSE -t.finished END, t.id DESC").map(function (row) {
+        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
     })
 }
 
 // Adds a task; its id, or 0 when the title is empty or there are MAX_TASKS already
-function addTask(tx, title, now) {
+function addTask(tx, title, now, due) {
     var clean = cleanTitle(title)
     if (clean === "") {
         return 0
@@ -362,8 +422,26 @@ function addTask(tx, title, now) {
     if (!(rs.rowsAffected > 0)) {
         return 0
     }
+    var id = Number(_all(tx, "SELECT MAX(id) AS id FROM tasks")[0].id)
+    if (cleanDue(due) !== "") {
+        tx.executeSql("UPDATE tasks SET due = ? WHERE id = ?", [cleanDue(due), id])
+    }
     _bump(tx)
-    return Number(_all(tx, "SELECT MAX(id) AS id FROM tasks")[0].id)
+    return id
+}
+
+// Sets or (with "") removes the due date of a task; false for a date that is not one, or
+// when the task is not there
+function setTaskDue(tx, id, due) {
+    var clean = cleanDue(due)
+    if (clean === "" && String(due || "") !== "") {
+        return false
+    }
+    var rs = tx.executeSql("UPDATE tasks SET due = ? WHERE id = ?", [clean === "" ? null : clean, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
 }
 
 // Changes the title of a task; false when it is empty or the task is not there
@@ -451,10 +529,11 @@ function pruneTasksBefore(tx, ms) {
 // - one that is here and is now finished in the file is marked done (never the other way
 //   round: the widget changes nothing in the file, and a task that the person finished
 //   here stays done)
-// - one whose title changed in the file gets the new title, unless the person renamed it
-// Returns { added, completed, renamed, skipped, full }.
+// - one whose title changed in the file gets the new title, unless the person renamed it,
+//   and the same for its due date
+// Returns { added, completed, renamed, redated, skipped, full }.
 function importTasks(tx, items, now) {
-    var result = { added: 0, completed: 0, renamed: 0, skipped: 0, full: false }
+    var result = { added: 0, completed: 0, renamed: 0, redated: 0, skipped: 0, full: false }
     if (!hasExt(tx) || !Array.isArray(items)) {
         return result
     }
@@ -466,7 +545,8 @@ function importTasks(tx, items, now) {
             continue
         }
         var done = items[i].done === true
-        var rows = _all(tx, "SELECT id, title, done, ext_title FROM tasks WHERE ext_uid = ?", [uid])
+        var due = cleanDue(items[i].due)
+        var rows = _all(tx, "SELECT id, title, done, ext_title, due, ext_due FROM tasks WHERE ext_uid = ?", [uid])
         if (rows.length > 0) {
             var row = rows[0]
             if (done && Number(row.done) !== 1) {
@@ -478,6 +558,15 @@ function importTasks(tx, items, now) {
                 tx.executeSql("UPDATE tasks SET ext_title = ?, title = ? WHERE id = ?", [title, untouched ? title : String(row.title), Number(row.id)])
                 if (untouched) {
                     result.renamed++
+                }
+            }
+            var given = String(row.ext_due || "")
+            if (given !== due) {
+                var own = String(row.due || "")
+                var follows = own === given
+                tx.executeSql("UPDATE tasks SET ext_due = ?, due = ? WHERE id = ?", [due || null, (follows ? due : own) || null, Number(row.id)])
+                if (follows) {
+                    result.redated++
                 }
             }
             continue
@@ -493,11 +582,11 @@ function importTasks(tx, items, now) {
             result.full = true
             continue
         }
-        tx.executeSql("INSERT INTO tasks (title, done, created, finished, ext_uid, ext_title) VALUES (?, 0, ?, 0, ?, ?)", [title, Math.floor(now), uid, title])
+        tx.executeSql("INSERT INTO tasks (title, done, created, finished, ext_uid, ext_title, due, ext_due) VALUES (?, 0, ?, 0, ?, ?, ?, ?)", [title, Math.floor(now), uid, title, due || null, due || null])
         count++
         result.added++
     }
-    if (result.added + result.completed + result.renamed > 0) {
+    if (result.added + result.completed + result.renamed + result.redated > 0) {
         _bump(tx)
     }
     return result
@@ -506,10 +595,17 @@ function importTasks(tx, items, now) {
 // Sounds -----------------------------------------------------------------------------
 
 // What a sound can be, or "" if it cannot: an internet address (http or https, no spaces)
-// when `online`, otherwise a file:// address. Nothing else is accepted (no javascript:,
-// ftp:, relative paths, ...).
+// when `online`, otherwise a file:// address (its spaces become %20). Nothing else is
+// accepted (no javascript:, ftp:, relative paths, ...).
 function cleanSource(text, online) {
     var t = String(text === undefined || text === null ? "" : text).trim()
+    if (!online) {
+        // A file dialog leaves the spaces of a file name as they are in the address it
+        // gives ("file:///.../My Song.mp3"): encode them instead of refusing the file
+        t = t.replace(/[ \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]/g, function (c) {
+            return encodeURIComponent(c)
+        })
+    }
     if (t === "" || t.length > MAX_SOURCE || /[\s\u0000-\u001f\u007f]/.test(t)) {
         return ""
     }

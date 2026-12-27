@@ -263,8 +263,11 @@ Item {
 
         FocusReportSection {
             engine: view.focusEngine
-            first: view.report.range.start
-            last: view.report.range.end
+            report: view.report
+            drillable: !view.isDay
+            hoverIndex: view.graphHover
+            onPointerMoved: index => view.graphHover = index
+            onBarActivated: key => view.drillInto(key)
             stats: view.focusStats
             showApps: view.appsMonitored
             icons: view.store ? view.store.appIcons : null
@@ -414,6 +417,7 @@ Item {
                     title: i18n("Focus"),
                     enabled: view.focusOn,
                     shown: view.focusStats.count > 0,
+                    graph: true,
                     content: focusSection
                 },
                 {

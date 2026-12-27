@@ -26,8 +26,9 @@ import "../widgets"
 import "../../look"
 import "../../js/usage.js" as Usage
 
-// The timer page of the Focus tab: the ring with the time left, the buttons, the
-// sessions of the cycle, today's totals and the latest sessions.
+// The timer page of the Focus tab: the ring with the time left, stop / start / skip,
+// chips for the cycle, the lengths, the task and the sound, then today's totals and
+// the latest sessions.
 // `engine` is the FocusEngine; this only shows it and calls its actions.
 ColumnLayout {
     id: page
@@ -36,14 +37,28 @@ ColumnLayout {
     // The music player (FocusSounds in main.qml); null: no music button
     property var music: null
 
-    readonly property bool breakPhase: engine !== null && engine.shownPhase !== "focus"
-    readonly property color phaseColor: breakPhase ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.highlightColor
+    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.shownMode : "focus")
+
+    // The settings of the widget are asked for (to add music)
+    signal settingsRequested
     // Sessions of the cycle that are done: a long break is the end of a full cycle
     readonly property int cycleDone: engine === null ? 0 : engine.shownPhase === "long" ? engine.cycleLength : engine.cycle
 
     readonly property string subtitle: {
         if (engine === null) {
             return "";
+        }
+        // Flowmodoro: what the break would be now, or how it works
+        if (engine.flowSession) {
+            var held = engine.pausedByLock ? i18n("Paused while the screen is locked") : engine.paused ? i18n("Paused") : "";
+            if (!engine.canFinishFlow) {
+                return held !== "" ? held : i18n("Counting up");
+            }
+            var earned = i18n("Break earned: %1 min", engine.flowBreakMinutes);
+            return held !== "" ? held + " · " + earned : earned;
+        }
+        if (engine.idle && engine.shownMode === "flow") {
+            return i18n("Counts up, with no time limit");
         }
         if (engine.paused) {
             return engine.pausedByLock ? i18n("Paused while the screen is locked") : i18n("Paused");
@@ -58,10 +73,13 @@ ColumnLayout {
     }
 
     // The tabs above the ring: what Start begins, in this order
-    readonly property var modes: ["focus", "short", "long"]
+    readonly property var modes: ["focus", "flow", "short", "long"]
     readonly property var modeTabs: [
         {
-            label: i18n("Focus")
+            label: i18n("Pomodoro")
+        },
+        {
+            label: i18n("Flowmodoro")
         },
         {
             label: i18n("Short break")
@@ -84,8 +102,9 @@ ColumnLayout {
         return 0;
     }
 
-    // The length of what starts next can be set: nothing runs or waits
-    readonly property bool canSetLength: engine !== null && engine.idle
+    // The length of what starts next can be set: nothing runs or is paused, and what
+    // waits has a length (a Flowmodoro session has none)
+    readonly property bool canSetLength: engine !== null && engine.idle && engine.shownMode !== "flow"
     // What the wheel has turned so far (a touchpad sends many small steps)
     property real wheelCollected: 0
 
@@ -118,7 +137,52 @@ ColumnLayout {
         engine.setLength(Math.max(1, Math.min(engine.maxMinutes, engine.lengthMinutes + minutes)));
     }
 
-    // The latest sessions, newest first: [{ started, ended, secs, completed }]
+    // Which of the chips of the second row there are. (Not read from their `visible`,
+    // which is false whenever the row is hidden.)
+    readonly property bool taskShown: engine !== null && engine.tasksEnabled && engine.tasksAvailable
+    readonly property bool musicShown: music !== null && engine !== null && engine.soundsEnabled && music.playerAvailable && music.playlist.length > 0
+
+    readonly property bool musicMissing: music !== null && engine !== null && engine.soundsEnabled && music.playerAvailable && music.playable.length === 0 && !(engine.config && engine.config.focusMusicHintHidden === true)
+
+    // "Custom" was picked: the fields of own lengths are open, until "Done" or a start
+    property bool customChosen: false
+    // Whether the lengths in use are own ones, whatever the values of the fields
+    readonly property bool customShown: customChosen || (engine !== null && engine.template === "")
+    onCanSetLengthChanged: {
+        if (!canSetLength) {
+            customChosen = false;
+        }
+    }
+
+    // On to the next phase: skips a break; before or during a focus session, stops it
+    // and goes to the short break, which waits for Start
+    function skip() {
+        if (engine === null) {
+            return;
+        }
+        if (engine.canSkipBreak) {
+            engine.skipBreak();
+            return;
+        }
+        if (engine.flowSession) {
+            engine.finishFlow();
+            return;
+        }
+        if (engine.phase === "focus") {
+            engine.stop();
+        }
+        engine.selectPhase("short");
+    }
+
+    // The fields of own lengths: [name in the engine, label, smallest, biggest]
+    readonly property var lengthFields: [
+        { name: "focusMin", label: i18n("Focus (minutes):"), from: 1, to: 180 },
+        { name: "shortMin", label: i18n("Short break (minutes):"), from: 1, to: 60 },
+        { name: "longMin", label: i18n("Long break (minutes):"), from: 1, to: 120 },
+        { name: "longEvery", label: i18n("Sessions before a long break:"), from: 2, to: 12 }
+    ]
+
+    // The latest sessions, newest first: [{ started, ended, secs, completed, task, taskId }]
     property var recent: []
 
     function reload() {
@@ -147,13 +211,14 @@ ColumnLayout {
         text: i18n("The sessions cannot be stored (the database module of Qt is missing or refused a write). The timer works, but it is forgotten when the shell restarts.")
     }
 
-    // ── Focus | Short break | Long break ─────────────────────────
+    // ── Pomodoro | Flowmodoro | Short break | Long break ─────────
     // They choose what Start begins; while a phase runs or is paused they only show it
     PillTabBar {
         Layout.fillWidth: true
         Layout.preferredHeight: Math.round(Kirigami.Units.gridUnit * 1.7)
         model: page.modeTabs
-        currentIndex: page.engine ? Math.max(0, page.modes.indexOf(page.engine.shownPhase)) : 0
+        activeColor: page.phaseColor
+        currentIndex: page.engine ? Math.max(0, page.modes.indexOf(page.engine.shownMode)) : 0
         enabled: page.engine !== null && page.engine.idle
         opacity: enabled ? 1 : 0.6
         onTabSelected: index => page.engine.selectPhase(page.modes[index])
@@ -167,6 +232,8 @@ ColumnLayout {
         implicitWidth: Kirigami.Units.gridUnit * 12
         progress: page.engine ? page.engine.progress : 0
         color: page.phaseColor
+        openEnded: page.engine !== null && page.engine.flowSession
+        turning: page.engine !== null && page.engine.running
 
         // The mouse wheel or the touchpad changes the length of what starts next, while
         // the timer is not running (see handleWheel); otherwise the page scrolls
@@ -240,186 +307,319 @@ ColumnLayout {
         }
     }
 
-    // ── The length of what starts next ───────────────────────────
-    // It is set with the buttons in the circle or the scroll wheel, for the next phase only;
-    // the lengths of the settings stay as they are
+    // ── Stop, start, skip ────────────────────────────────────────
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        spacing: Kirigami.Units.smallSpacing
-        visible: page.engine !== null && page.engine.lengthChosen
+        Layout.topMargin: Kirigami.Units.smallSpacing
+        spacing: Math.round(Kirigami.Units.gridUnit * 0.9)
 
-        PlasmaComponents3.Label {
-            text: page.engine ? i18n("Only for this one. The default in the Focus settings stays %1 minutes.", page.engine.defaultMinutes) : ""
-            font.pointSize: Kirigami.Theme.smallFont.pointSize
-            opacity: 0.65
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 14
+        // Starts over: stops a focus session (a Flowmodoro one keeps its time and takes no
+        // break); before the start, goes back from a length chosen for this one to the
+        // length in the settings
+        CircleButton {
+            objectName: "resetButton"
+            readonly property bool stops: page.engine !== null && page.engine.phase === "focus"
+            enabled: stops || (page.engine !== null && page.engine.lengthChosen)
+            readonly property bool flowing: page.engine !== null && page.engine.flowSession
+            glyph: flowing ? "stop" : "reset"
+            tip: page.engine === null ? "" : flowing ? i18n("Stop: the time is saved, with no break") : stops ? i18n("Stop and start over") : i18n("Back to %1 minutes, the length in the settings", page.engine.defaultMinutes)
+            onClicked: stops ? page.engine.stop() : page.engine.setLength(0)
         }
 
-        PlasmaComponents3.ToolButton {
-            icon.name: "edit-undo"
-            onClicked: page.engine.setLength(0)
-            PlasmaComponents3.ToolTip.visible: hovered
-            PlasmaComponents3.ToolTip.text: page.engine ? i18n("Back to %1 minutes, the length in the settings", page.engine.defaultMinutes) : ""
-        }
-    }
-
-    // ── Buttons ──────────────────────────────────────────────────
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        spacing: Kirigami.Units.smallSpacing
-
-        PlasmaComponents3.Button {
+        PillButton {
+            objectName: "startButton"
             readonly property var e: page.engine
-
-            text: !e ? "" : e.running ? i18n("Pause") : e.paused ? i18n("Resume") : e.breakWaiting ? i18n("Start break") : i18n("Start focus")
-            icon.name: e && e.running ? "media-playback-pause" : "media-playback-start"
-            highlighted: true
+            enabled: e !== null
+            color: page.phaseColor
+            text: !e ? "" : e.running ? i18n("Pause") : e.paused ? i18n("Resume") : i18n("Start")
+            glyph: e && e.running ? "pause" : "play"
             onClicked: e.toggle()
         }
 
-        PlasmaComponents3.Button {
-            text: i18n("Stop")
-            icon.name: "media-playback-stop"
-            visible: page.engine !== null && page.engine.phase === "focus"
-            onClicked: page.engine.stop()
+        // Flowmodoro: ends the session and takes the break it has earned
+        PillButton {
+            objectName: "flowBreakButton"
+            visible: page.engine !== null && page.engine.flowSession
+            enabled: page.engine !== null && page.engine.canFinishFlow
+            minimumWidth: Math.round(Kirigami.Units.gridUnit * 6)
+            color: Look.shortBreakColor
+            glyph: "next"
+            text: page.engine !== null && page.engine.canFinishFlow ? i18n("Break · %1 min", page.engine.flowBreakMinutes) : i18n("Break")
+            onClicked: page.engine.finishFlow()
         }
 
-        PlasmaComponents3.Button {
-            text: i18n("Skip break")
-            icon.name: "media-skip-forward"
-            visible: page.engine !== null && page.engine.canSkipBreak
-            onClicked: page.engine.skipBreak()
+        CircleButton {
+            objectName: "skipButton"
+            visible: page.engine === null || !page.engine.flowSession
+            enabled: page.engine !== null
+            glyph: "next"
+            tip: page.engine !== null && page.engine.canSkipBreak ? i18n("Skip break") : i18n("Go to the break")
+            onClicked: page.skip()
         }
     }
 
-    // ── The task the focus sessions are for ──────────────────────
-    // "No task", then the open tasks of the Tasks sub-tab
+    // ── Chips: the cycle and the lengths ─────────────────────────
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
+        Layout.topMargin: Kirigami.Units.smallSpacing
         spacing: Kirigami.Units.smallSpacing
-        visible: page.engine !== null && page.engine.tasksEnabled && page.engine.tasksAvailable
+        visible: page.engine !== null
 
-        PlasmaComponents3.Label {
-            text: i18n("Task:")
-            visible: page.engine !== null && page.engine.openTasks.length > 0
-        }
+        // A dot for each session before the long break, and the sessions finished today
+        Rectangle {
+            id: cycleChip
+            objectName: "cycleChip"
+            implicitWidth: cycleRow.implicitWidth + Math.round(Kirigami.Units.gridUnit * 1.2)
+            implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.8)
+            radius: height / 2
+            color: Qt.alpha(Kirigami.Theme.textColor, 0.07)
 
-        PlasmaComponents3.ComboBox {
-            id: taskBox
-            visible: page.engine !== null && page.engine.openTasks.length > 0
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 16
-            model: page.taskChoices
-            textRole: "title"
-            onActivated: index => page.engine.selectTask(page.taskChoices[index].id)
-
-            // The box goes back to its first entry whenever its model is replaced (the
-            // tasks are read again), so the chosen task is put back after every change
-            // instead of being bound once
-            function show() {
-                Qt.callLater(function () {
-                    taskBox.currentIndex = page.taskIndex;
-                });
+            readonly property string tip: {
+                if (page.engine && page.engine.flow) {
+                    return i18np("%1 focus session finished today", "%1 focus sessions finished today", page.engine.todayCompleted);
+                }
+                var left = page.engine ? Math.max(0, page.engine.cycleLength - page.cycleDone) : 0;
+                return left > 0 ? i18np("%1 focus session until the long break", "%1 focus sessions until the long break", left) : i18n("Time for the long break");
             }
-            Component.onCompleted: show()
-            onModelChanged: show()
-            onCountChanged: show()
+            Accessible.name: tip
+            PlasmaComponents3.ToolTip.visible: cycleHover.hovered
+            PlasmaComponents3.ToolTip.text: tip
 
-            Connections {
-                target: page
-                function onTaskIndexChanged() {
-                    taskBox.show();
+            HoverHandler {
+                id: cycleHover
+            }
+
+            RowLayout {
+                id: cycleRow
+                anchors.centerIn: parent
+                spacing: Math.round(Kirigami.Units.smallSpacing * 0.75)
+
+                Repeater {
+                    // Flowmodoro has no cycle
+                    model: page.engine && !page.engine.flow ? page.engine.cycleLength : 0
+
+                    Rectangle {
+                        required property int index
+
+                        readonly property bool done: index < page.cycleDone
+                        readonly property bool current: !done && index === page.cycleDone && page.engine.phase === "focus"
+
+                        Layout.preferredWidth: Math.round(Kirigami.Units.gridUnit * 0.45)
+                        Layout.preferredHeight: Layout.preferredWidth
+                        radius: width / 2
+                        color: done ? page.phaseColor : current ? "transparent" : Qt.alpha(Kirigami.Theme.textColor, 0.25)
+                        border.width: current ? 1 : 0
+                        border.color: page.phaseColor
+                    }
+                }
+
+                PlasmaComponents3.Label {
+                    Layout.leftMargin: Kirigami.Units.smallSpacing
+                    objectName: "todayLabel"
+                    text: page.engine ? i18n("%1 today", page.engine.todayCompleted) : ""
                 }
             }
         }
 
-        PlasmaComponents3.Label {
-            visible: page.engine !== null && page.engine.openTasks.length === 0
-            text: i18n("No open tasks. Add some in the Tasks tab to count the sessions for them.")
-            opacity: 0.65
-            wrapMode: Text.WordWrap
-            horizontalAlignment: Text.AlignHCenter
-            Layout.fillWidth: true
+        // The same choice as under Lengths in the settings; off while a phase runs
+        ChipBox {
+            id: templateChip
+            objectName: "templateBox"
+            visible: page.engine !== null && !page.engine.flow
+            enabled: page.canSetLength
+            iconName: "chronometer"
+            tip: i18n("Lengths of focus and break")
+            model: templates.labels
+            chosen: templates.indexOf(page.customShown || page.engine === null ? "" : page.engine.template)
+            chipText: page.engine ? i18n("%1 / %2", page.engine.settings.focusMin, page.engine.settings.shortMin) : ""
+            onActivated: index => {
+                var key = templates.keys[index];
+                page.customChosen = key === "custom";
+                page.engine.useTemplate(key);
+            }
+
+            TemplateChoices {
+                id: templates
+            }
+        }
+
+        // Flowmodoro: how much focus earns a minute of break
+        ChipBox {
+            objectName: "ratioBox"
+            visible: page.engine !== null && page.engine.flow
+            iconName: "chronometer"
+            tip: i18n("How long the Flowmodoro break is")
+            readonly property var ratios: [2, 3, 4, 5, 6, 7, 8, 9, 10]
+            model: ratios.map(r => i18n("1 min break per %1 min focus", r))
+            chosen: page.engine ? ratios.indexOf(page.engine.settings.flowRatio) : 3
+            chipText: page.engine ? i18n("Break 1:%1", page.engine.settings.flowRatio) : ""
+            onActivated: index => page.engine.setFlowRatio(ratios[index])
         }
     }
 
-    // ── Music ────────────────────────────────────────────────────
-    // What is played is chosen here or in the Focus settings (it is the same choice)
-    PlasmaComponents3.ComboBox {
-        id: soundBox
-        objectName: "soundBox"
+    // Own lengths, after "Custom" was picked
+    GridLayout {
+        objectName: "customLengths"
         Layout.alignment: Qt.AlignHCenter
-        Layout.preferredWidth: Kirigami.Units.gridUnit * 13
-        visible: musicRow.visible
+        columns: 2
+        columnSpacing: Kirigami.Units.largeSpacing
+        rowSpacing: Kirigami.Units.smallSpacing
+        visible: page.canSetLength && page.customChosen && !page.engine.flow
 
-        readonly property var entries: page.music === null ? [] : page.music.playable.map(x => ({
-                        id: x.id,
-                        title: x.title
-                    })).concat([
-            {
-                id: 0,
-                title: i18n("All sounds, one after the other")
+        Repeater {
+            model: page.lengthFields
+
+            delegate: PlasmaComponents3.Label {
+                required property var modelData
+                required property int index
+
+                Layout.row: index
+                Layout.column: 0
+                text: modelData.label
             }
-        ])
-        readonly property int chosen: {
-            if (page.music === null) {
-                return -1;
-            }
-            var id = page.music.playAll ? 0 : (page.music.selected !== null ? page.music.selected.id : 0);
-            for (var i = 0; i < entries.length; i++) {
-                if (entries[i].id === id) {
-                    return i;
+        }
+
+        Repeater {
+            model: page.lengthFields
+
+            delegate: PlasmaComponents3.SpinBox {
+                required property var modelData
+                required property int index
+
+                objectName: "custom_" + modelData.name
+                Layout.row: index
+                Layout.column: 1
+                from: modelData.from
+                to: modelData.to
+                value: page.engine ? page.engine.settings[modelData.name] : modelData.from
+                Accessible.name: modelData.label
+                onValueModified: {
+                    var change = {};
+                    change[modelData.name] = value;
+                    page.customChosen = true;
+                    page.engine.setLengths(change);
                 }
             }
-            return -1;
-        }
-
-        model: entries.map(x => x.title)
-        onActivated: index => page.music.choose(entries[index].id)
-
-        // A ComboBox goes back to the first entry when its list is replaced, so the
-        // choice is put back after every change (like the task box above)
-        function show() {
-            Qt.callLater(function () {
-                soundBox.currentIndex = soundBox.chosen;
-            });
-        }
-        Component.onCompleted: show()
-        onModelChanged: show()
-        onCountChanged: show()
-        onChosenChanged: show()
-    }
-
-    RowLayout {
-        id: musicRow
-        Layout.alignment: Qt.AlignHCenter
-        spacing: Kirigami.Units.smallSpacing
-        visible: page.music !== null && page.engine !== null && page.engine.soundsEnabled && page.music.playerAvailable && page.music.playlist.length > 0
-
-        PlasmaComponents3.Button {
-            readonly property bool on: page.music !== null && page.music.playing
-            text: on ? i18n("Pause music") : i18n("Play music")
-            icon.name: on ? "media-playback-pause" : "audio-headphones"
-            onClicked: page.music.toggle()
-        }
-
-        // With the whole list: which of them it is
-        PlasmaComponents3.Label {
-            visible: page.music !== null && page.music.playAll && page.music.current !== null
-            text: visible ? page.music.current.title : ""
-            elide: Text.ElideRight
-            opacity: 0.65
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 9
         }
 
         PlasmaComponents3.ToolButton {
-            visible: page.music !== null && page.music.playAll && page.music.playlist.length > 1
-            icon.name: "media-skip-forward"
-            onClicked: page.music.skip(1)
-            PlasmaComponents3.ToolTip.visible: hovered
-            PlasmaComponents3.ToolTip.text: i18n("Next sound")
+            objectName: "customDone"
+            Layout.row: page.lengthFields.length
+            Layout.column: 1
+            Layout.alignment: Qt.AlignRight
+            text: i18n("Done")
+            icon.name: "dialog-ok-apply"
+            onClicked: page.customChosen = false
         }
+    }
+
+    // ── Chips: the task and the sound ────────────────────────────
+    RowLayout {
+        id: extras
+        Layout.alignment: Qt.AlignHCenter
+        Layout.fillWidth: true
+        Layout.maximumWidth: implicitWidth
+        spacing: Kirigami.Units.smallSpacing
+        visible: page.taskShown || page.musicShown
+
+        // The task the focus sessions are for: "No task", then the open tasks
+        ChipBox {
+            id: taskBox
+            objectName: "taskBox"
+            visible: page.taskShown
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
+            iconName: "checkbox-symbolic"
+            tip: page.engine !== null && page.engine.openTasks.length === 0 ? i18n("No open tasks. Add some in the Tasks tab to count the sessions for them.") : i18n("The task the focus sessions are for")
+            model: page.taskChoices
+            textRole: "title"
+            chosen: page.taskIndex
+            onActivated: index => page.engine.selectTask(page.taskChoices[index].id)
+        }
+
+        // What is played is chosen here or in the Focus settings (it is the same choice)
+        RowLayout {
+            id: musicRow
+            Layout.fillWidth: true
+            Layout.maximumWidth: implicitWidth
+            spacing: Kirigami.Units.smallSpacing
+            visible: page.musicShown
+
+            CircleButton {
+                objectName: "playMusic"
+                readonly property bool on: page.music !== null && page.music.playing
+                diameter: Math.round(Kirigami.Units.gridUnit * 1.8)
+                glyph: on ? "pause" : "play"
+                tip: on ? i18n("Pause music") : i18n("Play music")
+                onClicked: page.music.toggle()
+            }
+
+            ChipBox {
+                id: soundBox
+                objectName: "soundBox"
+                Layout.fillWidth: true
+                Layout.maximumWidth: implicitWidth
+                iconName: "audio-headphones-symbolic"
+                iconMask: true
+                tip: i18n("The sound that is played")
+
+                readonly property var entries: page.music === null ? [] : page.music.playable.map(x => ({
+                                id: x.id,
+                                title: x.title
+                            })).concat([
+                    {
+                        id: 0,
+                        title: i18n("All sounds, one after the other")
+                    }
+                ])
+
+                model: entries.map(x => x.title)
+                chosen: {
+                    if (page.music === null) {
+                        return -1;
+                    }
+                    var id = page.music.playAll ? 0 : (page.music.selected !== null ? page.music.selected.id : 0);
+                    for (var i = 0; i < entries.length; i++) {
+                        if (entries[i].id === id) {
+                            return i;
+                        }
+                    }
+                    return -1;
+                }
+                // With the whole list: which of them it is
+                chipText: page.music !== null && page.music.playAll ? (page.music.current !== null ? i18n("All: %1", page.music.current.title) : i18n("All sounds")) : displayText
+                onActivated: index => page.music.choose(entries[index].id)
+            }
+
+            CircleButton {
+                visible: page.music !== null && page.music.playAll && page.music.playlist.length > 1
+                diameter: Math.round(Kirigami.Units.gridUnit * 1.8)
+                glyph: "next"
+                tip: i18n("Next sound")
+                onClicked: page.music.skip(1)
+            }
+        }
+    }
+
+    // The widget comes without music: how to add some
+    Kirigami.InlineMessage {
+        objectName: "noMusic"
+        Layout.fillWidth: true
+        visible: page.musicMissing
+        type: Kirigami.MessageType.Information
+        text: i18n("The widget comes without music. To listen while you focus, add your own audio files in the widget settings, under Focus → Music.")
+        actions: [
+            Kirigami.Action {
+                text: i18n("Open settings")
+                icon.name: "configure"
+                onTriggered: page.settingsRequested()
+            },
+            Kirigami.Action {
+                text: i18n("Don't show again")
+                icon.name: "dialog-close"
+                onTriggered: page.engine.config.focusMusicHintHidden = true
+            }
+        ]
     }
 
     PlasmaComponents3.Label {
@@ -430,39 +630,6 @@ ColumnLayout {
         wrapMode: Text.WordWrap
         horizontalAlignment: Text.AlignHCenter
         Layout.fillWidth: true
-    }
-
-    // ── The cycle: a dot for each session before the long break ──
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
-        spacing: Kirigami.Units.smallSpacing
-        visible: page.engine !== null
-
-        Repeater {
-            model: page.engine ? page.engine.cycleLength : 0
-
-            Rectangle {
-                required property int index
-
-                readonly property bool done: index < page.cycleDone
-                readonly property bool current: !done && index === page.cycleDone && page.engine.phase === "focus"
-
-                Layout.preferredWidth: Kirigami.Units.gridUnit * 0.6
-                Layout.preferredHeight: Layout.preferredWidth
-                radius: width / 2
-                color: done ? page.phaseColor : "transparent"
-                border.width: 1
-                border.color: done || current ? page.phaseColor : Qt.alpha(Kirigami.Theme.textColor, 0.35)
-            }
-        }
-    }
-
-    PlasmaComponents3.Label {
-        text: i18np("%1 focus session until the long break", "%1 focus sessions until the long break", page.engine ? Math.max(0, page.engine.cycleLength - page.cycleDone) : 0)
-        visible: page.engine !== null && page.cycleDone < page.engine.cycleLength
-        font.pointSize: Kirigami.Theme.smallFont.pointSize
-        opacity: 0.65
-        Layout.alignment: Qt.AlignHCenter
     }
 
     // ── Today ────────────────────────────────────────────────────
@@ -482,7 +649,7 @@ ColumnLayout {
         StatBlock {
             title: i18n("Focus time")
             seconds: page.engine ? page.engine.todaySecs : 0
-            accent: Kirigami.Theme.highlightColor
+            accent: Look.pomodoroColor
         }
 
         ColumnLayout {
@@ -522,6 +689,17 @@ ColumnLayout {
             id: row
 
             required property var modelData
+            required property int index
+            // "No task", the open tasks, and the session's own task when it is done
+            readonly property var choices: {
+                var own = modelData.taskId;
+                var more = page.engine !== null ? page.engine.doneTasks.filter(t => t.id === own) : [];
+                return page.taskChoices.concat(more.map(t => ({
+                            id: t.id,
+                            title: t.title
+                        })));
+            }
+            readonly property int chosenIndex: Math.max(0, choices.findIndex(c => c.id === modelData.taskId))
             readonly property date startDate: new Date(modelData.started)
             readonly property date endDate: new Date(modelData.ended)
             readonly property bool today: Usage.dateKey(modelData.started) === Usage.dateKey(Date.now())
@@ -552,27 +730,23 @@ ColumnLayout {
                 }
             }
 
-            // What the session was for, under the time, as wide as there is room
-            RowLayout {
-                Layout.fillWidth: true
+            // What the session was for, under the time. It can be chosen or changed here
+            // too: the task is often not picked before the timer is started.
+            ChipBox {
+                objectName: "sessionTask" + row.index
                 Layout.leftMargin: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing
-                spacing: Kirigami.Units.smallSpacing
-                visible: row.modelData.task !== ""
-
-                Kirigami.Icon {
-                    source: "checkbox-symbolic"
-                    opacity: 0.6
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                }
-
-                PlasmaComponents3.Label {
-                    text: row.modelData.task
-                    elide: Text.ElideRight
-                    font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    opacity: 0.75
-                    Layout.fillWidth: true
-                }
+                Layout.maximumWidth: implicitWidth
+                Layout.fillWidth: true
+                implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
+                font.pointSize: Kirigami.Theme.smallFont.pointSize
+                visible: page.taskShown && row.choices.length > 1
+                iconName: "checkbox-symbolic"
+                tip: i18n("The task this session was for")
+                model: row.choices
+                textRole: "title"
+                chosen: row.chosenIndex
+                chipText: chosen > 0 ? row.modelData.task : i18n("Add task")
+                onActivated: index => page.engine.setSessionTask(row.modelData.started, row.choices[index].id)
             }
         }
     }

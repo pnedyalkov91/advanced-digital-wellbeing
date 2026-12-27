@@ -26,8 +26,10 @@ import "../widgets"
 // The Focus timer in the Reports: how much was focused in the period (a day, a week, a
 // month or a year), how many sessions were finished, and, when the applications are
 // monitored, the ones used most while focusing.
+// Under the numbers are the charts (FocusBreakdown).
 //   engine:  the FocusEngine
-//   first, last: the days of the period (YYYY-MM-DD)
+//   report:  Usage.report() of the period
+//   graphStyle, hoverIndex, drillable: handed to the graph, see FocusBreakdown
 //   stats:   { count, completed, secs } of the period, made by the view that also
 //            decides whether the section is shown
 //   icons:   the AppIconCatalog, for the icons of the applications
@@ -35,8 +37,14 @@ ColumnLayout {
     id: section
 
     property var engine: null
-    property string first: ""
-    property string last: ""
+    property var report: null
+    readonly property string first: report && report.range ? report.range.start : ""
+    readonly property string last: report && report.range ? report.range.end : ""
+    property string graphStyle: "lines"
+    property int hoverIndex: -1
+    property bool drillable: false
+    signal pointerMoved(int index)
+    signal barActivated(string key)
     property var stats: ({ count: 0, completed: 0, secs: 0 })
     property var icons: null
     property bool showApps: true
@@ -109,6 +117,17 @@ ColumnLayout {
         Item {
             Layout.fillWidth: true
         }
+    }
+
+    FocusBreakdown {
+        engine: section.engine
+        report: section.report
+        graphStyle: section.graphStyle
+        hoverIndex: section.hoverIndex
+        drillable: section.drillable
+        onPointerMoved: index => section.pointerMoved(index)
+        onBarActivated: key => section.barActivated(key)
+        Layout.fillWidth: true
     }
 
     PlasmaComponents3.Label {

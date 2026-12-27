@@ -21,7 +21,9 @@ import QtQuick.Shapes
 import org.kde.kirigami as Kirigami
 
 // A ring that fills as a phase of the Focus timer goes by: a faint track and an arc
-// from the top, clockwise. Whatever is put inside it (the clock) is centered.
+// from the top, clockwise. A phase with no end (`openEnded`) has nothing to fill: a
+// short arc goes round instead, and stands still while the timer is paused. Whatever
+// is put inside the ring (the clock) is centered.
 Item {
     id: ring
 
@@ -29,6 +31,14 @@ Item {
     property real progress: 0
     property color color: Kirigami.Theme.highlightColor
     property real lineWidth: Kirigami.Units.smallSpacing * 2
+    property bool openEnded: false
+    // The open-ended arc moves (the timer is running)
+    property bool turning: false
+    // How far round the open-ended arc is, in degrees
+    property real turn: 0
+    // Nothing is animated while nobody can see it, or with animations switched off in
+    // the system settings
+    readonly property bool animated: openEnded && visible && Window.window !== null && Window.window.visible && Kirigami.Units.longDuration > 1
     default property alias content: inner.data
     // The mouse wheel or a touchpad scroll over the ring, while `wheelEnabled`
     property bool wheelEnabled: false
@@ -74,10 +84,19 @@ Item {
                 radiusY: ring.radius
                 // From the top (-90 degrees), clockwise; a full turn is drawn a hair
                 // short so it does not collapse to nothing
-                startAngle: -90
-                sweepAngle: Math.max(0, Math.min(359.9, ring.progress * 360))
+                startAngle: -90 + (ring.openEnded ? ring.turn : 0)
+                sweepAngle: ring.openEnded ? 90 : Math.max(0, Math.min(359.9, ring.progress * 360))
             }
         }
+    }
+
+    NumberAnimation on turn {
+        from: 0
+        to: 360
+        duration: 3000
+        loops: Animation.Infinite
+        running: ring.animated
+        paused: running && !ring.turning
     }
 
     // A MouseArea and not a WheelHandler: a WheelHandler takes the wheel only from the

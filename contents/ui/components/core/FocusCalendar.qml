@@ -46,8 +46,8 @@ Item {
     property bool busy: false
     // How the last import ended (outcome): "" (none yet), "ok", "nosources", "failed"
     property string outcome: ""
-    // { added, completed, renamed, skipped, full } of the last import
-    property var result: ({ added: 0, completed: 0, renamed: 0, skipped: 0, full: false })
+    // { added, completed, renamed, redated, skipped, full } of the last import
+    property var result: ({ added: 0, completed: 0, renamed: 0, redated: 0, skipped: 0, full: false })
     // What was read: { files, todos, missing: [paths], unreadable }
     property var read: ({ files: 0, todos: 0, missing: [], unreadable: 0 })
     // When it ended (ms)

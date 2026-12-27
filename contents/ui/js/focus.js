@@ -45,6 +45,12 @@
 //   cycle        focus sessions finished since the last long break
 //   waitingSince idle after a phase: since when, for the reminders (0 = no reminders)
 //   reminders    reminders sent since then
+//   flow         the focus sessions are Flowmodoro ones (kept through the breaks)
+//   earned       idle before a break whose length (nextMin) a Flowmodoro session earned
+//
+// Flowmodoro: a focus session with no set length. It counts up (endsAt and plannedMs
+// are 0, so it never ends by itself) until the person takes the break, which lasts a
+// part of the time that was focused (see finishFlow).
 
 // A gap between two ticks longer than this means the computer slept or the shell
 // stalled
@@ -102,8 +108,56 @@ function normalizeSettings(raw) {
         longMin: _int(src.longMin, 15, 1, 120),
         longEvery: _int(src.longEvery, 4, 2, 12),
         autoBreak: src.autoBreak === true,
-        autoFocus: src.autoFocus === true
+        autoFocus: src.autoFocus === true,
+        // Flowmodoro: minutes of focus for one minute of break
+        flowRatio: _int(src.flowRatio, 5, 2, 10)
     }
+}
+
+// Ready-made sets of lengths (templates): minutes of focus, short break and long break,
+// and the sessions before a long one. Anything else is "custom".
+var TEMPLATES = [
+    { key: "15-3", focusMin: 15, shortMin: 3, longMin: 15, longEvery: 4 },
+    { key: "25-5", focusMin: 25, shortMin: 5, longMin: 15, longEvery: 4 },
+    { key: "50-10", focusMin: 50, shortMin: 10, longMin: 30, longEvery: 4 },
+    { key: "52-17", focusMin: 52, shortMin: 17, longMin: 30, longEvery: 4 },
+    { key: "90-20", focusMin: 90, shortMin: 20, longMin: 30, longEvery: 2 }
+]
+
+// The key of the template that has exactly these lengths, "" when none has
+function templateOf(lengths) {
+    for (var i = 0; i < TEMPLATES.length; i++) {
+        var t = TEMPLATES[i]
+        if (lengths && t.focusMin === lengths.focusMin && t.shortMin === lengths.shortMin && t.longMin === lengths.longMin && t.longEvery === lengths.longEvery) {
+            return t.key
+        }
+    }
+    return ""
+}
+
+// The lengths of a template, or null
+function templateLengths(key) {
+    for (var i = 0; i < TEMPLATES.length; i++) {
+        if (TEMPLATES[i].key === key) {
+            return _copy(TEMPLATES[i])
+        }
+    }
+    return null
+}
+
+// The person's own lengths as they are stored, "focus,short,long,sessions"
+function lengthsText(lengths) {
+    return [lengths.focusMin, lengths.shortMin, lengths.longMin, lengths.longEvery].join(",")
+}
+
+// ... and back; null when nothing (usable) is stored
+function parseLengths(text) {
+    var m = /^(\d{1,3}),(\d{1,3}),(\d{1,3}),(\d{1,2})$/.exec(String(text === undefined || text === null ? "" : text))
+    if (!m) {
+        return null
+    }
+    var s = normalizeSettings({ focusMin: m[1], shortMin: m[2], longMin: m[3], longEvery: m[4] })
+    return { focusMin: s.focusMin, shortMin: s.shortMin, longMin: s.longMin, longEvery: s.longEvery }
 }
 
 function isBreak(phase) {
@@ -123,6 +177,9 @@ function maxMinutes(phase) {
 // What Start begins from waiting: the length chosen in the Focus tab for this one
 // phase, or the one of the settings
 function plannedNext(state, settings) {
+    if (state.flow === true && state.next === "focus") {
+        return 0
+    }
     var chosen = state.nextMin > 0 ? state.nextMin : 0
     return chosen > 0 ? chosen * 60000 : phaseMs(settings, state.next)
 }
@@ -134,8 +191,10 @@ function _minutes(settings, phase) {
 // Nothing running; `next` is what Start begins. `nextMin` is a length in minutes that
 // was chosen in the Focus tab for it (0: the length of the settings); it is for that one
 // phase and is gone when the phase is over.
-function idleState(next, cycle, rev, waitingSince) {
+function idleState(next, cycle, rev, waitingSince, flow) {
     return {
+        flow: flow === true,
+        earned: false,
         rev: rev,
         phase: "idle",
         next: NEXT_PHASES.indexOf(next) >= 0 ? next : "focus",
@@ -163,17 +222,33 @@ function normalizeState(raw) {
     var cycle = _int(raw.cycle, 0, 0, 100)
     var phase = PHASES.indexOf(raw.phase) >= 0 ? raw.phase : "idle"
     if (phase === "idle") {
-        var waiting = idleState(raw.next, cycle, rev, _num(raw.waitingSince))
+        var waiting = idleState(raw.next, cycle, rev, _num(raw.waitingSince), raw.flow === true)
         waiting.reminders = _int(raw.reminders, 0, 0, REMINDER_MAX)
         waiting.nextMin = _int(raw.nextMin, 0, 0, maxMinutes(waiting.next))
+        waiting.earned = raw.earned === true && waiting.nextMin > 0 && isBreak(waiting.next)
         return waiting
+    }
+    var flow = raw.flow === true
+    if (flow && phase === "focus") {
+        var on = raw.running === true
+        if (on && _num(raw.runSince) <= 0) {
+            return idleState("focus", cycle, rev, 0, true)
+        }
+        var session = _flowState(rev, cycle, _num(raw.startedAt))
+        session.running = on
+        session.pausedBy = on ? "" : (raw.pausedBy === "lock" ? "lock" : "user")
+        session.runSince = on ? _num(raw.runSince) : 0
+        session.activeMs = _num(raw.activeMs)
+        return session
     }
     var planned = _num(raw.plannedMs)
     var running = raw.running === true
     if (planned <= 0 || (running && _num(raw.endsAt) <= 0)) {
-        return idleState("focus", cycle, rev, 0)
+        return idleState("focus", cycle, rev, 0, flow)
     }
     return {
+        flow: flow,
+        earned: false,
         rev: rev,
         phase: phase,
         next: "focus",
@@ -192,11 +267,44 @@ function normalizeState(raw) {
     }
 }
 
+// A running Flowmodoro session, as it is when it starts at `now`
+function _flowState(rev, cycle, now) {
+    return {
+        flow: true,
+        earned: false,
+        rev: rev,
+        phase: "focus",
+        next: "focus",
+        nextMin: 0,
+        running: true,
+        pausedBy: "",
+        endsAt: 0,
+        leftMs: 0,
+        startedAt: now,
+        plannedMs: 0,
+        runSince: now,
+        activeMs: 0,
+        cycle: cycle,
+        waitingSince: 0,
+        reminders: 0
+    }
+}
+
+// A Flowmodoro session, running or paused
+function isFlow(state) {
+    return state.phase === "focus" && state.flow === true
+}
+
 // Starts `phase` from the beginning, running; `lengthMs` (optional) instead of the length
 // of the settings
 function begin(state, settings, now, phase, lengthMs) {
+    if (phase === "focus" && state.flow === true) {
+        return _flowState(state.rev + 1, state.cycle, now)
+    }
     var length = lengthMs > 0 ? lengthMs : phaseMs(settings, phase)
     return {
+        flow: state.flow === true,
+        earned: false,
         rev: state.rev + 1,
         phase: phase,
         next: "focus",
@@ -238,13 +346,18 @@ function start(state, settings, now) {
 // The tabs of the Focus tab: what Start begins from waiting ("focus", "short" or "long").
 // Only while nothing runs. The length chosen for another phase is dropped, and the
 // reminders of what was waiting stop, as the person chose something else.
+// "flow" is a focus session too, a Flowmodoro one; "focus" goes back to Pomodoro.
 function setNext(state, phase) {
-    if (state.phase !== "idle" || NEXT_PHASES.indexOf(phase) < 0 || phase === state.next) {
+    var next = phase === "flow" ? "focus" : phase
+    var flow = phase === "flow" || (phase !== "focus" && state.flow === true)
+    if (state.phase !== "idle" || NEXT_PHASES.indexOf(next) < 0 || (next === state.next && flow === (state.flow === true))) {
         return state
     }
     var out = _copy(state)
     out.rev = state.rev + 1
-    out.next = phase
+    out.next = next
+    out.flow = flow
+    out.earned = false
     out.nextMin = 0
     out.waitingSince = 0
     out.reminders = 0
@@ -254,7 +367,7 @@ function setNext(state, phase) {
 // The length of what Start begins, chosen in the Focus tab, in minutes; the settings keep
 // their own. A length that is the one of the settings is no choice at all.
 function setNextMinutes(state, settings, minutes) {
-    if (state.phase !== "idle") {
+    if (state.phase !== "idle" || (state.flow === true && state.next === "focus")) {
         return state
     }
     var chosen = _int(minutes, 0, 1, maxMinutes(state.next))
@@ -267,6 +380,7 @@ function setNextMinutes(state, settings, minutes) {
     var out = _copy(state)
     out.rev = state.rev + 1
     out.nextMin = chosen
+    out.earned = false
     return out
 }
 
@@ -279,7 +393,7 @@ function pause(state, now, by) {
     out.rev = state.rev + 1
     out.running = false
     out.pausedBy = by === "lock" ? "lock" : "user"
-    out.leftMs = Math.max(0, state.endsAt - now)
+    out.leftMs = isFlow(state) ? 0 : Math.max(0, state.endsAt - now)
     out.activeMs = state.activeMs + Math.max(0, now - state.runSince)
     out.endsAt = 0
     out.runSince = 0
@@ -294,7 +408,7 @@ function resume(state, now) {
     out.rev = state.rev + 1
     out.running = true
     out.pausedBy = ""
-    out.endsAt = now + state.leftMs
+    out.endsAt = isFlow(state) ? 0 : now + state.leftMs
     out.runSince = now
     out.leftMs = 0
     return out
@@ -302,7 +416,7 @@ function resume(state, now) {
 
 // Time left in ms (0 when idle)
 function remaining(state, now) {
-    if (state.phase === "idle") {
+    if (state.phase === "idle" || isFlow(state)) {
         return 0
     }
     return state.running ? Math.max(0, state.endsAt - now) : state.leftMs
@@ -317,7 +431,7 @@ function activeMs(state, now) {
 }
 
 function isDue(state, now) {
-    return state.running && now >= state.endsAt
+    return state.running && state.endsAt > 0 && now >= state.endsAt
 }
 
 // The computer was off, asleep or the shell was stalled for `gapMs`: a focus session
@@ -329,7 +443,7 @@ function absorbGap(state, gapMs) {
     }
     var out = _copy(state)
     out.rev = state.rev + 1
-    out.endsAt = state.endsAt + gapMs
+    out.endsAt = isFlow(state) ? 0 : state.endsAt + gapMs
     out.runSince = state.runSince + gapMs
     return out
 }
@@ -342,7 +456,7 @@ function absorbGap(state, gapMs) {
 // `longEvery` sessions are done. The next phase starts by itself only when the
 // settings say so and the phase did not end unseen (stale).
 function complete(state, settings, now) {
-    if (state.phase === "idle" || !state.running) {
+    if (state.phase === "idle" || !state.running || isFlow(state)) {
         return { state: state, session: null, event: null }
     }
     var stale = now - state.endsAt > STALE_MS
@@ -356,7 +470,7 @@ function complete(state, settings, now) {
         nextPhase = long ? "long" : "short"
         base = _copy(state)
         base.cycle = long ? 0 : done
-        nextState = settings.autoBreak && !stale ? begin(base, settings, now, nextPhase) : idleState(nextPhase, base.cycle, state.rev + 1, stale ? 0 : now)
+        nextState = settings.autoBreak && !stale ? begin(base, settings, now, nextPhase) : idleState(nextPhase, base.cycle, state.rev + 1, stale ? 0 : now, state.flow)
         return {
             state: nextState,
             session: {
@@ -374,7 +488,7 @@ function complete(state, settings, now) {
     var cycleAfter = state.phase === "long" ? 0 : state.cycle
     base = _copy(state)
     base.cycle = cycleAfter
-    nextState = settings.autoFocus && !stale ? begin(base, settings, now, nextPhase) : idleState(nextPhase, cycleAfter, state.rev + 1, stale ? 0 : now)
+    nextState = settings.autoFocus && !stale ? begin(base, settings, now, nextPhase) : idleState(nextPhase, cycleAfter, state.rev + 1, stale ? 0 : now, state.flow)
     return {
         state: nextState,
         session: null,
@@ -384,7 +498,8 @@ function complete(state, settings, now) {
 
 // The Stop button: gives up the phase and goes back to waiting for a focus session.
 //   -> { state, session }
-// A focus session that ran for at least a minute is recorded as not completed.
+// A focus session that ran for at least a minute is recorded: a Pomodoro as not
+// completed, a Flowmodoro (which has no end to reach) as completed, without a break.
 function stop(state, now) {
     if (state.phase === "idle") {
         return { state: state, session: null }
@@ -398,11 +513,11 @@ function stop(state, now) {
                 ended: now,
                 planned: state.plannedMs,
                 secs: Math.round(ran / 1000),
-                completed: false
+                completed: isFlow(state)
             }
         }
     }
-    return { state: idleState("focus", state.cycle, state.rev + 1, 0), session: session }
+    return { state: idleState("focus", state.cycle, state.rev + 1, 0, state.flow), session: session }
 }
 
 // Is there a break to skip: one running, paused or waiting to be started
@@ -415,7 +530,38 @@ function skipBreak(state) {
     if (!hasBreak(state)) {
         return state
     }
-    return idleState("focus", state.cycle, state.rev + 1, 0)
+    return idleState("focus", state.cycle, state.rev + 1, 0, state.flow)
+}
+
+// The break that `focusMs` of Flowmodoro focus earns, in minutes
+function flowBreakMinutes(focusMs, ratio) {
+    var minutes = Math.round(focusMs / _int(ratio, 5, 2, 10) / 60000)
+    return Math.min(maxMinutes("short"), Math.max(1, minutes || 0))
+}
+
+// "Take a break": ends a Flowmodoro session of at least a minute.
+//   -> { state, session, minutes }
+// The session is recorded as completed and the break it earned waits to be started (or
+// begins, when breaks start by themselves). It is not part of the Pomodoro cycle.
+function finishFlow(state, settings, now) {
+    var ran = isFlow(state) ? activeMs(state, now) : 0
+    if (ran < MIN_RECORD_MS) {
+        return { state: state, session: null, minutes: 0 }
+    }
+    var minutes = flowBreakMinutes(ran, settings.flowRatio)
+    var next
+    if (settings.autoBreak) {
+        next = begin(state, settings, now, "short", minutes * 60000)
+    } else {
+        next = idleState("short", state.cycle, state.rev + 1, now, true)
+        next.nextMin = minutes
+        next.earned = true
+    }
+    return {
+        state: next,
+        session: { started: state.startedAt, ended: now, planned: 0, secs: Math.round(ran / 1000), completed: true },
+        minutes: minutes
+    }
 }
 
 // Is it time for another reminder that a phase is waiting to be started? `everyMs`
@@ -524,4 +670,68 @@ function mergeApps(lists, count) {
         }
     }
     return topApps(acc, count)
+}
+
+// Statistics ---------------------------------------------------------------------------
+
+// The focus time of a period, split for the Dashboard and Reports.
+//   rows: the stored sessions of the period: [{ day, started, planned, secs, task }]
+//         (planned is 0 for a Flowmodoro session)
+//   bars, unit: the slots of Usage.report() ("hour", "day", "week" or "month")
+// -> { total, kinds: [{ id: "pomodoro"|"flow", secs, sessions, values: [secs per slot] }],
+//      tasks: [{ title, secs, sessions }], biggest first }
+// A kind with no time is left out. Only when a session started and how long it ran are
+// stored, not its pauses: its time is counted in the hours from its start on.
+function breakdown(rows, bars, unit) {
+    var slots = bars || []
+    var kinds = ["pomodoro", "flow"].map(function (id) {
+        return { id: id, secs: 0, sessions: 0, values: slots.map(function () { return 0 }) }
+    })
+    var tasks = {}
+    var total = 0
+    var list = rows || []
+    for (var i = 0; i < list.length; i++) {
+        var row = list[i]
+        var secs = Math.max(0, Math.floor(Number(row.secs) || 0))
+        if (secs === 0) {
+            continue
+        }
+        var kind = kinds[Number(row.planned) > 0 ? 0 : 1]
+        kind.secs += secs
+        kind.sessions++
+        total += secs
+        if (row.task) {
+            var name = "$" + row.task
+            if (!Object.prototype.hasOwnProperty.call(tasks, name)) {
+                tasks[name] = { title: String(row.task), secs: 0, sessions: 0 }
+            }
+            tasks[name].secs += secs
+            tasks[name].sessions++
+        }
+        if (unit === "hour") {
+            var at = new Date(Number(row.started))
+            var hour = at.getHours()
+            var offset = at.getMinutes() * 60 + at.getSeconds()
+            var left = secs
+            while (left > 0 && hour < slots.length) {
+                // What runs past midnight stays in the last hour of its day
+                var part = hour === slots.length - 1 ? left : Math.min(left, 3600 - offset)
+                kind.values[hour] += part
+                left -= part
+                hour++
+                offset = 0
+            }
+            continue
+        }
+        for (var b = 0; b < slots.length; b++) {
+            var slot = slots[b]
+            if (unit === "week" ? row.day >= slot.from && row.day <= slot.to : unit === "month" ? String(row.day).slice(0, 7) === slot.key : row.day === slot.key) {
+                kind.values[b] += secs
+                break
+            }
+        }
+    }
+    var names = Object.keys(tasks).map(function (name) { return tasks[name] })
+    names.sort(function (a, b) { return b.secs - a.secs || a.title.localeCompare(b.title) })
+    return { total: total, kinds: kinds.filter(function (k) { return k.secs > 0 }), tasks: names }
 }

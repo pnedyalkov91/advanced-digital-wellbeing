@@ -53,7 +53,11 @@ RowLayout {
         // The text also turns the switch
         MouseArea {
             anchors.fill: parent
-            onClicked: toggle.toggle()
+            // toggle() does not emit toggled(), so the settings are told here
+            onClicked: {
+                toggle.toggle()
+                item.toggled()
+            }
         }
     }
 }

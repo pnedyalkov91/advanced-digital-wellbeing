@@ -21,7 +21,7 @@
 // Reads the to-dos (VTODO) out of iCalendar text (RFC 5545, the .ics files of KOrganizer,
 // Akonadi's iCal resources, Thunderbird, Nextcloud, ...). Pure functions: nothing in here
 // reads a file or touches Plasma. Only what the Focus tab needs is read: the UID, the
-// title (SUMMARY) and whether the to-do is finished. Everything else in the text (the
+// title (SUMMARY), the day it is due (DUE) and whether the to-do is finished. Everything else in the text (the
 // notes, the people, the places, the alarms) is ignored and never kept.
 
 // The text with its folded lines joined (a line that starts with a space or tab goes on
@@ -54,7 +54,29 @@ function splitLine(line) {
     return null
 }
 
-// The to-dos of the text: [{ uid, title, done }]. A to-do without a UID or without a title
+// The day of a DUE value as "YYYY-MM-DD", "" when it has none. "20261231" and a time
+// without "Z" give the day as written; a time in UTC ("...Z") gives the day it is here.
+function dueDay(value) {
+    var m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)(Z)?)?$/.exec(String(value).trim())
+    if (m === null) {
+        return ""
+    }
+    var y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3])
+    var check = new Date(Date.UTC(y, mo, d))
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo || check.getUTCDate() !== d) {
+        return ""
+    }
+    if (m[7] !== "Z") {
+        return m[1] + "-" + m[2] + "-" + m[3]
+    }
+    var at = new Date(Date.UTC(y, mo, d, Number(m[4]), Number(m[5]), Number(m[6])))
+    var two = function (n) {
+        return n < 10 ? "0" + n : "" + n
+    }
+    return at.getFullYear() + "-" + two(at.getMonth() + 1) + "-" + two(at.getDate())
+}
+
+// The to-dos of the text: [{ uid, title, done, due }] (no `due` for a to-do without one). A to-do without a UID or without a title
 // is left out. Several entries with one UID (a repeating to-do with changed occurrences)
 // count as one: open when any of them is open, titled as the first.
 // "Done" is STATUS COMPLETED or CANCELLED, a COMPLETED time, or PERCENT-COMPLETE 100.
@@ -74,7 +96,7 @@ function parse(text) {
                 // VALARM and the like inside the to-do: their properties are not the to-do's
                 depth++
             } else if (what === "VTODO") {
-                current = { uid: "", title: "", status: "", completed: false, percent: 0 }
+                current = { uid: "", title: "", status: "", completed: false, percent: 0, due: "" }
                 depth = 0
             }
         } else if (p.name === "END") {
@@ -91,6 +113,8 @@ function parse(text) {
                 current.uid = p.value.trim()
             } else if (p.name === "SUMMARY") {
                 current.title = unescapeText(p.value)
+            } else if (p.name === "DUE") {
+                current.due = dueDay(p.value)
             } else if (p.name === "STATUS") {
                 current.status = p.value.trim().toUpperCase()
             } else if (p.name === "COMPLETED") {
@@ -114,7 +138,11 @@ function parse(text) {
             first.done = first.done && done
         } else {
             byUid[t.uid] = out.length
-            out.push({ uid: t.uid, title: title, done: done })
+            var item = { uid: t.uid, title: title, done: done }
+            if (t.due !== "") {
+                item.due = t.due
+            }
+            out.push(item)
         }
     }
     return out

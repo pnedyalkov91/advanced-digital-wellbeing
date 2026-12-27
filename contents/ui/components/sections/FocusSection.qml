@@ -22,9 +22,11 @@ import QtQuick.Controls as QQC2
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../format"
+import "../../look"
 
 // The Focus timer on the Dashboard: what runs and the time left, a button to start,
-// pause or resume it, and what was focused today. The Focus tab has the rest.
+// pause or resume it, what was focused today, and the same charts as in the Reports for
+// today (by hour). The Focus tab has the rest.
 // `engine` is the FocusEngine. Emits openRequested() for the button that opens the
 // Focus tab.
 ColumnLayout {
@@ -32,10 +34,15 @@ ColumnLayout {
 
     property var engine: null
 
+    // Usage.report() of today, for the charts; see FocusBreakdown for the others
+    property var report: null
+    property string graphStyle: "lines"
+    property int hoverIndex: -1
+    signal pointerMoved(int index)
+
     signal openRequested
 
-    readonly property bool breakPhase: engine !== null && engine.shownPhase !== "focus"
-    readonly property color phaseColor: breakPhase ? Kirigami.Theme.positiveTextColor : Kirigami.Theme.highlightColor
+    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.shownMode : "focus")
 
     spacing: Kirigami.Units.largeSpacing
 
@@ -115,11 +122,28 @@ ColumnLayout {
         }
 
         PlasmaComponents3.Button {
+            visible: section.engine !== null && section.engine.canFinishFlow
+            text: section.engine ? i18n("Break · %1 min", section.engine.flowBreakMinutes) : ""
+            icon.name: "media-skip-forward"
+            onClicked: section.engine.finishFlow()
+        }
+
+        PlasmaComponents3.Button {
             readonly property var e: section.engine
 
             text: !e ? "" : e.running ? i18n("Pause") : e.paused ? i18n("Resume") : e.breakWaiting ? i18n("Start break") : i18n("Start focus")
             icon.name: e && e.running ? "media-playback-pause" : "media-playback-start"
             onClicked: e.toggle()
         }
+    }
+
+    FocusBreakdown {
+        engine: section.engine
+        report: section.report
+        graphStyle: section.graphStyle
+        hoverIndex: section.hoverIndex
+        maxTasks: 3
+        onPointerMoved: index => section.pointerMoved(index)
+        Layout.fillWidth: true
     }
 }
