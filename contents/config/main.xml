@@ -350,6 +350,10 @@
             <label>Show the Tasks sub-tab in the Focus tab</label>
             <default>true</default>
         </entry>
+        <entry name="focusTasksAutoDone" type="Bool">
+            <label>Mark a task with its own timer as done when that much time was focused on it</label>
+            <default>true</default>
+        </entry>
         <entry name="focusPauseOnLock" type="Bool">
             <label>Pause a focus session while the screen is locked</label>
             <default>true</default>
@@ -379,6 +383,10 @@
         <entry name="notifyFocusReminder" type="Bool">
             <label>Remind when a break or a focus session is waiting to be started</label>
             <default>true</default>
+        </entry>
+        <entry name="settingsKept" type="Bool">
+            <label>The widget has seen its saved settings, or saved its own (internal)</label>
+            <default>false</default>
         </entry>
         <entry name="focusHistoryRevision" type="Int">
             <label>Changed by the settings dialog after it deleted the focus sessions, so the widget reads them again (internal)</label>

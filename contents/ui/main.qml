@@ -329,9 +329,17 @@ PlasmoidItem {
 
     // Non-visual services. Dependencies are injected here rather than looked up
     // from inside the components.
+
+    // The settings, kept for the next time the widget is added (see SettingsKeeper.qml)
+    SettingsKeeper {
+        id: keptSettings
+        config: Plasmoid.configuration
+    }
+
     UsageStore {
         id: usageStore
         config: Plasmoid.configuration
+        settingsKeeper: keptSettings
         retentionMonths: Plasmoid.configuration.retentionMonths
         timerWarnMinutes: Plasmoid.configuration.timerWarnMinutes
     }
@@ -364,6 +372,7 @@ PlasmoidItem {
     FocusEngine {
         id: focusTimer
         config: Plasmoid.configuration
+        settingsKeeper: keptSettings
         tracker: usageTracker
         retentionMonths: Plasmoid.configuration.retentionMonths
         monitorApps: root.monitorApps

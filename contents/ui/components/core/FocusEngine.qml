@@ -49,6 +49,8 @@ Item {
 
     // Injected from main.qml
     property var config: null
+    // SettingsKeeper, or null
+    property var settingsKeeper: null
     property var tracker: null
     property int retentionMonths: 120
     // Whether the applications are monitored (General settings)
@@ -146,8 +148,19 @@ Item {
     // The focus length of the chosen task, in minutes; 0 when it has none of its own
     readonly property int taskMinutes: {
         var task = tasksEnabled ? tasks.find(t => t.id === activeTaskId) : undefined;
-        return task !== undefined ? task.minutes : 0;
+        if (task === undefined || task.minutes <= 0) {
+            return 0;
+        }
+        // With automatic completion the timer goes by what is left of the task
+        return tasksAutoDone && task.left >= doneSlackSecs ? Math.ceil(task.left / 60) : task.minutes;
     }
+    // A task with a length of its own is marked done once that much time was focused
+    // on it (Focus settings > Tasks)
+    readonly property bool tasksAutoDone: tasksEnabled && (config ? config.focusTasksAutoDone !== false : true)
+    // Less than this left counts as reached
+    readonly property int doneSlackSecs: 30
+    // The task that was last marked done that way, { id, title, minutes }, or null
+    property var autoDoneTask: null
     // The lengths the timer goes by: those of the settings, except that a chosen task
     // with a focus length of its own sets that one. (`settings` stays what the settings
     // hold: the templates and the person's own lengths are about that.)
@@ -286,6 +299,7 @@ Item {
                 _chooseTask(id);
             }
             _loadLists();
+            _completeIfReached(id);
             historyRevision++;
             return true;
         }
@@ -299,6 +313,9 @@ Item {
             return;
         }
         backend.setTaskDone(id, done);
+        if (autoDoneTask !== null && autoDoneTask.id === id) {
+            autoDoneTask = null;
+        }
         if (done && id === activeTaskId && phase !== "focus") {
             backend.writeActiveTask(0);
         }
@@ -363,6 +380,7 @@ Item {
         if (id === activeTaskId) {
             _dropChosenLength();
         }
+        _completeIfReached(id);
         return true;
     }
 
@@ -434,6 +452,7 @@ Item {
         _syncFromStore();
         // A new phase, not a paused one that goes on
         var fresh = phaseState.phase === "idle";
+        autoDoneTask = null;
         var next = Focus.start(phaseState, timerSettings, Date.now());
         if (next !== phaseState && _commit(next, null) && fresh) {
             var kind = next.phase === "focus" ? "focus" : "break";
@@ -690,6 +709,11 @@ Item {
     }
 
     Component.onCompleted: {
+        // Saved settings first (see SettingsKeeper.qml): they set the lengths and how
+        // long sessions are kept
+        if (settingsKeeper) {
+            settingsKeeper.restore();
+        }
         _started = true;
         if (moduleEnabled) {
             _init();
@@ -926,7 +950,7 @@ Item {
             historyRevision++;
             if (persistent) {
                 _refreshToday();
-                _afterSession();
+                _afterSession(session);
             } else if (session.day === _day) {
                 todayCount++;
                 todaySecs += session.secs;
@@ -944,11 +968,12 @@ Item {
 
     // A session was stored: its task has more sessions now, and a task that was finished
     // during the session is no longer the chosen one
-    function _afterSession() {
+    function _afterSession(session) {
         if (!tasksEnabled) {
             return;
         }
         _loadLists();
+        _completeIfReached(session.task);
         var chosen = tasks.find(t => t.id === activeTaskId);
         if (chosen !== undefined && chosen.done) {
             backend.writeActiveTask(0);
@@ -1001,6 +1026,31 @@ Item {
 
     // Reads the tasks and the chosen task. Not before the sessions are known: a finished
     // session changes the counts of its task.
+    // Marks the task done when its own length has been focused
+    function _completeIfReached(id) {
+        if (!tasksAutoDone || !persistent) {
+            return;
+        }
+        var task = tasks.find(t => t.id === id);
+        if (task === undefined || task.done || task.minutes <= 0 || task.left >= doneSlackSecs) {
+            return;
+        }
+        if (!backend.setTaskDone(id, true)) {
+            return;
+        }
+        // While a focus session runs on it, it stays chosen until that one ends
+        if (id === activeTaskId && phase !== "focus") {
+            backend.writeActiveTask(0);
+            _dropChosenLength();
+        }
+        _loadLists();
+        autoDoneTask = {
+            id: id,
+            title: task.title,
+            minutes: task.minutes
+        };
+    }
+
     function _loadLists() {
         if (backend === null) {
             tasks = [];

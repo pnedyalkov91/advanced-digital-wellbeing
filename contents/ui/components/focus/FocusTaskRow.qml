@@ -141,7 +141,7 @@ Rectangle {
                 PlasmaComponents3.Label {
                     objectName: "lengthText" + row.task.id
                     visible: row.task.minutes > 0 && !row.task.done && !row.editing
-                    text: i18n("%1-minute timer", row.task.minutes)
+                    text: row.engine !== null && row.engine.tasksAutoDone && row.task.left > 0 ? i18n("%1-minute timer · %2 left", row.task.minutes, fmt.text(Math.ceil(row.task.left / 60) * 60)) : i18n("%1-minute timer", row.task.minutes)
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
                     opacity: 0.65
                 }

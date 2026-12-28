@@ -34,6 +34,8 @@ PlasmaComponents3.ComboBox {
     // Draws the icon in the text color (for an icon that is a plain silhouette)
     property bool iconMask: false
     property string tip: ""
+    // The list is at least this wide
+    property int listWidth: Kirigami.Units.gridUnit * 14
 
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
     implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.8)
@@ -87,7 +89,7 @@ PlasmaComponents3.ComboBox {
     }
 
     // The list is as wide as its entries need, not as narrow as the chip
-    popup.width: Math.max(chip.width, Kirigami.Units.gridUnit * 14)
+    popup.width: Math.max(chip.width, chip.listWidth)
     popup.x: Math.round((chip.width - popup.width) / 2)
     popup.margins: Kirigami.Units.smallSpacing
 

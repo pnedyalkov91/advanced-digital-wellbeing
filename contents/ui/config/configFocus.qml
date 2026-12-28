@@ -55,6 +55,7 @@ KCM.SimpleKCM {
     property string cfg_focusCalendarSources: "[]"
     property int cfg_focusCalendarMinutes: 0
     property bool cfg_focusTasksEnabled: true
+    property bool cfg_focusTasksAutoDone: true
     property bool cfg_focusSoundsEnabled: true
     property bool cfg_focusSoundsOnline: false
     property bool cfg_focusSoundsWithTimer: false
@@ -76,6 +77,7 @@ KCM.SimpleKCM {
     property string cfg_focusCalendarSourcesDefault: "[]"
     property int cfg_focusCalendarMinutesDefault: 0
     property bool cfg_focusTasksEnabledDefault: true
+    property bool cfg_focusTasksAutoDoneDefault: true
     property bool cfg_focusSoundsEnabledDefault: true
     property bool cfg_focusSoundsOnlineDefault: false
     property bool cfg_focusSoundsWithTimerDefault: false
@@ -167,6 +169,7 @@ KCM.SimpleKCM {
         cfg_focusCalendarSources = cfg_focusCalendarSourcesDefault;
         cfg_focusCalendarMinutes = cfg_focusCalendarMinutesDefault;
         cfg_focusTasksEnabled = cfg_focusTasksEnabledDefault;
+        cfg_focusTasksAutoDone = cfg_focusTasksAutoDoneDefault;
         cfg_focusSoundsEnabled = cfg_focusSoundsEnabledDefault;
         cfg_focusSoundsOnline = cfg_focusSoundsOnlineDefault;
         cfg_focusSoundsWithTimer = cfg_focusSoundsWithTimerDefault;

@@ -90,7 +90,12 @@ ColumnLayout {
     ]
 
     // The task choices of the box: no task, then the open tasks
-    readonly property var taskChoices: engine ? [{ id: 0, title: i18n("No task") }].concat(engine.openTasks) : []
+    // (`label` is the entry of the list: the title with the time left and the date)
+    readonly property var taskChoices: engine ? [{ id: 0, title: i18n("No task"), label: i18n("No task") }].concat(engine.openTasks.map(t => ({
+                    id: t.id,
+                    title: t.title,
+                    label: taskLabel.text(t, engine.todayKey, engine.tasksAutoDone)
+                }))) : []
     readonly property int taskIndex: {
         if (engine) {
             for (var i = 1; i < taskChoices.length; i++) {
@@ -191,6 +196,10 @@ ColumnLayout {
 
     spacing: Kirigami.Units.largeSpacing
 
+    TaskLabel {
+        id: taskLabel
+    }
+
     DurationFormat {
         id: fmtDuration
     }
@@ -209,6 +218,32 @@ ColumnLayout {
         visible: page.engine !== null && !page.engine.historyAvailable
         type: Kirigami.MessageType.Warning
         text: i18n("The sessions cannot be stored (the database module of Qt is missing or refused a write). The timer works, but it is forgotten when the shell restarts.")
+    }
+
+    // A task reached its own length and was marked done
+    Kirigami.InlineMessage {
+        id: doneMessage
+        objectName: "taskDone"
+        readonly property var task: page.engine !== null ? page.engine.autoDoneTask : null
+        Layout.fillWidth: true
+        visible: false
+        type: Kirigami.MessageType.Positive
+        showCloseButton: true
+        text: task !== null ? i18n("“%1” is done: its %2 minutes of focus are reached.", task.title, task.minutes) : ""
+        // (set, not bound: the close button sets `visible` itself)
+        onTaskChanged: visible = task !== null
+        Component.onCompleted: visible = task !== null
+        actions: [
+            Kirigami.Action {
+                text: i18n("Reopen")
+                icon.name: "edit-undo"
+                onTriggered: {
+                    var id = doneMessage.task.id;
+                    page.engine.setTaskDone(id, false);
+                    page.engine.selectTask(id);
+                }
+            }
+        ]
     }
 
     // ── Pomodoro | Flowmodoro | Short break | Long break ─────────
@@ -532,7 +567,9 @@ ColumnLayout {
             iconName: "checkbox-symbolic"
             tip: page.engine !== null && page.engine.openTasks.length === 0 ? i18n("No open tasks. Add some in the Tasks tab to count the sessions for them.") : i18n("The task the focus sessions are for")
             model: page.taskChoices
-            textRole: "title"
+            textRole: "label"
+            chipText: page.taskIndex > 0 && page.taskChoices[page.taskIndex] !== undefined ? page.taskChoices[page.taskIndex].title : i18n("No task")
+            listWidth: Kirigami.Units.gridUnit * 18
             chosen: page.taskIndex
             onActivated: index => page.engine.selectTask(page.taskChoices[index].id)
         }
@@ -697,7 +734,8 @@ ColumnLayout {
                 var more = page.engine !== null ? page.engine.doneTasks.filter(t => t.id === own) : [];
                 return page.taskChoices.concat(more.map(t => ({
                             id: t.id,
-                            title: t.title
+                            title: t.title,
+                            label: t.title
                         })));
             }
             readonly property int chosenIndex: Math.max(0, choices.findIndex(c => c.id === modelData.taskId))
@@ -735,7 +773,8 @@ ColumnLayout {
                 iconName: "checkbox-symbolic"
                 tip: chosen > 0 ? i18n("Task: %1", row.modelData.task) : i18n("The task this session was for")
                 model: row.choices
-                textRole: "title"
+                textRole: "label"
+                listWidth: Kirigami.Units.gridUnit * 18
                 chosen: row.chosenIndex
                 chipText: chosen > 0 ? row.modelData.task : i18n("Add task")
                 onActivated: index => page.engine.setSessionTask(row.modelData.started, row.choices[index].id)

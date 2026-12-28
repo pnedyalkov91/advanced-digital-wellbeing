@@ -111,6 +111,10 @@ Item {
     // The database (a SqlBackend), or null when the history is kept in the
     // configuration. "database" or "config", published to the settings dialog.
     property var _sql: null
+    // Injected: SettingsKeeper, or null
+    property var settingsKeeper: null
+    // load() has run; before it there is nothing to adopt a changed setting into
+    property bool _loaded: false
     readonly property string storageMode: _sql !== null ? "database" : "config"
     // Database mode: the days changed since they were last written (a set of day
     // keys), and whether every day has to be written (days were folded or
@@ -251,6 +255,11 @@ Item {
     }
 
     function load() {
+        // A widget that was just added gets its saved settings first: they decide, for
+        // one, how much of the history is kept
+        if (settingsKeeper) {
+            settingsKeeper.restore()
+        }
         // The history is in the database when there is one, else in the configuration
         var stored = null
         _sql = _openDatabase()
@@ -296,6 +305,7 @@ Item {
         todaySecs = Usage.totalFor(records, todayKey)
         revision++
         _publishKnownApps()
+        _loaded = true
         if (movedFromConfig) {
             // Written at once, and only taken out of the configuration when the
             // database holds all of it
@@ -480,7 +490,7 @@ Item {
     // from now; one that is unchanged keeps its baseline and notification state
     // (the dialog does not know about them and may hold an older copy).
     function _adoptTimers() {
-        if (!config || _persisting) {
+        if (!config || _persisting || !_loaded) {
             return
         }
         var incoming = Usage.parseTimers(config.timers)
@@ -521,7 +531,7 @@ Item {
     }
 
     function _adoptGoal() {
-        if (!config || _persisting) {
+        if (!config || _persisting || !_loaded) {
             return
         }
         var secs = Usage.parseGoal(config.screenGoalSecs)

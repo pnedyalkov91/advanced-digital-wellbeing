@@ -41,6 +41,10 @@ ConfigGrid {
         id: dueFormat
     }
 
+    DurationFormat {
+        id: fmtDuration
+    }
+
     // ── Tasks ────────────────────────────────────────────────
     SectionHeader {
         title: i18n("Tasks")
@@ -54,6 +58,18 @@ ConfigGrid {
             text: checked ? i18n("Show the Tasks sub-tab") : i18n("Off: the Tasks sub-tab is hidden")
             checked: tab.configRoot.cfg_focusTasksEnabled
             onToggled: tab.configRoot.cfg_focusTasksEnabled = checked
+        }
+    }
+
+    FormRow {
+        label: i18n("Time reached:")
+        enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled
+
+        LabeledSwitch {
+            objectName: "autoDoneSwitch"
+            text: checked ? i18n("A task with its own timer is marked done") : i18n("Tasks are only marked done by hand")
+            checked: tab.configRoot.cfg_focusTasksAutoDone
+            onToggled: tab.configRoot.cfg_focusTasksAutoDone = checked
         }
     }
 
@@ -211,7 +227,7 @@ ConfigGrid {
                     PlasmaComponents3.Label {
                         objectName: "lengthText" + taskRow.modelData.id
                         visible: taskRow.modelData.minutes > 0 && !taskRow.modelData.done && !taskRow.editing
-                        text: i18n("%1-minute timer", taskRow.modelData.minutes)
+                        text: tab.configRoot.cfg_focusTasksAutoDone && taskRow.modelData.left > 0 ? i18n("%1-minute timer · %2 left", taskRow.modelData.minutes, fmtDuration.text(Math.ceil(taskRow.modelData.left / 60) * 60)) : i18n("%1-minute timer", taskRow.modelData.minutes)
                         font.pointSize: Kirigami.Theme.smallFont.pointSize
                         opacity: 0.65
                     }

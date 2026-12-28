@@ -177,6 +177,17 @@ function create(tx) {
     if (hasTasks(tx) && !hasMinutes(tx)) {
         tx.executeSql("ALTER TABLE tasks ADD COLUMN minutes INTEGER")
     }
+    // From when the focused time counts against a task's length (ms), added the same
+    // way. Tasks that had a length before start counting now.
+    if (hasTasks(tx) && !hasSince(tx)) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN since INTEGER")
+        tx.executeSql("UPDATE tasks SET since = ? WHERE minutes IS NOT NULL", [Date.now()])
+    }
+}
+
+function hasSince(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    return sql.length > 0 && /\bsince\b/.test(String(sql[0].sql))
 }
 
 function hasMinutes(tx) {
@@ -469,12 +480,17 @@ function tasks(tx) {
     // (a database that the settings page only looks at may not have the column yet)
     var due = hasDue(tx) ? "t.due" : "NULL"
     var minutes = hasMinutes(tx) ? "t.minutes" : "NULL"
+    var since = hasSince(tx) ? "COALESCE(t.since, 0)" : "0"
     return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " +
-        due + " AS due, " + minutes + " AS minutes, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
+        due + " AS due, " + minutes + " AS minutes, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs, " +
+        "COALESCE(SUM(CASE WHEN s.ended > " + since + " THEN s.secs ELSE 0 END), 0) AS spent " +
         "FROM tasks t LEFT JOIN sessions s ON s.task_id = t.id GROUP BY t.id " +
         "ORDER BY t.done, CASE WHEN t.done = 0 AND " + due + " IS NULL THEN 1 ELSE 0 END, CASE t.done WHEN 0 THEN " + due + " END, " +
         "CASE t.done WHEN 0 THEN t.id ELSE -t.finished END, t.id DESC").map(function (row) {
-        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), minutes: cleanMinutes(row.minutes), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
+        // `left`: what of the task's own length has not been focused yet, in seconds
+        var own = cleanMinutes(row.minutes)
+        var left = own > 0 ? Math.max(0, own * 60 - (Number(row.spent) || 0)) : 0
+        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), minutes: own, left: left, imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
     })
 }
 
@@ -520,7 +536,16 @@ function cleanMinutes(minutes) {
 // Sets (or with 0 removes) the focus length of a task
 function setTaskMinutes(tx, id, minutes) {
     var clean = cleanMinutes(minutes)
-    var rs = tx.executeSql("UPDATE tasks SET minutes = ? WHERE id = ?", [clean > 0 ? clean : null, Math.floor(id)])
+    var rs
+    if (!hasSince(tx)) {
+        rs = tx.executeSql("UPDATE tasks SET minutes = ? WHERE id = ?", [clean > 0 ? clean : null, Math.floor(id)])
+    } else if (clean > 0) {
+        // A task that gets a length starts counting now; a changed length keeps what
+        // was already focused
+        rs = tx.executeSql("UPDATE tasks SET since = CASE WHEN minutes IS NULL THEN ? ELSE since END, minutes = ? WHERE id = ?", [Date.now(), clean, Math.floor(id)])
+    } else {
+        rs = tx.executeSql("UPDATE tasks SET minutes = NULL, since = NULL WHERE id = ?", [Math.floor(id)])
+    }
     if (rs.rowsAffected > 0) {
         _bump(tx)
     }
@@ -542,6 +567,10 @@ function renameTask(tx, id, title) {
 
 // Marks a task done (at `now`) or open again
 function setTaskDone(tx, id, done, now) {
+    // A task that is taken up again has its whole length ahead of it
+    if (!done && hasSince(tx)) {
+        tx.executeSql("UPDATE tasks SET since = ? WHERE id = ? AND done = 1", [Math.floor(now), Math.floor(id)])
+    }
     var rs = tx.executeSql("UPDATE tasks SET done = ?, finished = ? WHERE id = ?", [done ? 1 : 0, done ? Math.floor(now) : 0, Math.floor(id)])
     if (rs.rowsAffected > 0) {
         _bump(tx)
