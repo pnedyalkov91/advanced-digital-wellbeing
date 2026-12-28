@@ -68,6 +68,8 @@ QtObject {
     readonly property color pomodoroColor: "#e5484d"
     readonly property color shortBreakColor: "#23915a"
     readonly property color longBreakColor: "#2f7fd6"
+    // The break a Flowmodoro session earned, apart from a short break in the charts
+    readonly property color flowBreakColor: "#7fc99a"
     readonly property color flowColor: "#8e5bd6"
 
     // `phase`: "focus", "flow" (a Flowmodoro session), "short" or "long"

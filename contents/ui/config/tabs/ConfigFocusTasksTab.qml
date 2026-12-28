@@ -155,6 +155,7 @@ ConfigGrid {
                 required property var modelData
                 property bool editing: false
                 property bool picking: false
+                property bool timing: false
                 readonly property string due: modelData.due || ""
 
                 Layout.fillWidth: true
@@ -207,6 +208,26 @@ ConfigGrid {
                         opacity: late || taskRow.due === tab.today ? 1 : 0.65
                     }
 
+                    PlasmaComponents3.Label {
+                        objectName: "lengthText" + taskRow.modelData.id
+                        visible: taskRow.modelData.minutes > 0 && !taskRow.modelData.done && !taskRow.editing
+                        text: i18n("%1-minute timer", taskRow.modelData.minutes)
+                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                        opacity: 0.65
+                    }
+
+                    PlasmaComponents3.ToolButton {
+                        objectName: "lengthButton" + taskRow.modelData.id
+                        visible: !taskRow.modelData.done
+                        icon.name: "chronometer"
+                        checkable: true
+                        checked: taskRow.timing
+                        onToggled: taskRow.timing = checked
+                        Accessible.name: i18n("Timer length of this task")
+                        PlasmaComponents3.ToolTip.visible: hovered
+                        PlasmaComponents3.ToolTip.text: Accessible.name
+                    }
+
                     PlasmaComponents3.ToolButton {
                         objectName: "dueButton" + taskRow.modelData.id
                         visible: !taskRow.modelData.done
@@ -244,6 +265,21 @@ ConfigGrid {
                         Accessible.name: i18n("Delete the task")
                         PlasmaComponents3.ToolTip.visible: hovered
                         PlasmaComponents3.ToolTip.text: i18n("Delete the task")
+                    }
+                }
+
+                Loader {
+                    Layout.fillWidth: true
+                    active: taskRow.timing && !taskRow.modelData.done
+                    visible: active
+                    sourceComponent: LengthPicker {
+                        minutes: taskRow.modelData.minutes
+                        fallback: tab.configRoot.cfg_focusMinutes
+                        onPicked: minutes => {
+                            var task = taskRow.modelData.id;
+                            taskRow.timing = false;
+                            tab.configRoot.setTaskMinutes(task, minutes);
+                        }
                     }
                 }
 

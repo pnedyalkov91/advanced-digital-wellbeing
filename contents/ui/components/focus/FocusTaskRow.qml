@@ -36,6 +36,8 @@ Rectangle {
     property bool editing: false
     // The due date is being chosen
     property bool picking: false
+    // The timer length is being chosen
+    property bool timing: false
     readonly property string today: engine !== null ? engine.todayKey : ""
     readonly property string due: task.due || ""
     // This task is the one the focus sessions are for
@@ -137,6 +139,14 @@ Rectangle {
                 }
 
                 PlasmaComponents3.Label {
+                    objectName: "lengthText" + row.task.id
+                    visible: row.task.minutes > 0 && !row.task.done && !row.editing
+                    text: i18n("%1-minute timer", row.task.minutes)
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.65
+                }
+
+                PlasmaComponents3.Label {
                     visible: row.task.imported === true && !row.editing
                     text: i18n("From a calendar file")
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -157,6 +167,18 @@ Rectangle {
                 checkable: true
                 checked: row.chosen
                 onClicked: row.engine.selectTask(row.chosen ? 0 : row.task.id)
+            }
+
+            PlasmaComponents3.ToolButton {
+                objectName: "lengthButton" + row.task.id
+                visible: !row.task.done && !row.editing
+                icon.name: "chronometer"
+                checkable: true
+                checked: row.timing
+                onToggled: row.timing = checked
+                Accessible.name: i18n("Timer length of this task")
+                PlasmaComponents3.ToolTip.visible: hovered
+                PlasmaComponents3.ToolTip.text: Accessible.name
             }
 
             PlasmaComponents3.ToolButton {
@@ -184,6 +206,21 @@ Rectangle {
                 onClicked: row.engine.deleteTask(row.task.id)
                 PlasmaComponents3.ToolTip.visible: hovered
                 PlasmaComponents3.ToolTip.text: i18n("Delete the task")
+            }
+        }
+
+        Loader {
+            Layout.fillWidth: true
+            active: row.timing && !row.task.done
+            visible: active
+            sourceComponent: LengthPicker {
+                minutes: row.task.minutes
+                fallback: row.engine ? row.engine.settings.focusMin : 25
+                onPicked: minutes => {
+                    var task = row.task.id;
+                    row.timing = false;
+                    row.engine.setTaskMinutes(task, minutes);
+                }
             }
         }
 

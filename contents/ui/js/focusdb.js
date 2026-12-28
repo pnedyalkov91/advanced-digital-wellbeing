@@ -55,6 +55,11 @@
 //       the playlist of the Sounds sub-tab: a name, the file (file:// address) or the
 //       internet address the person added, whether it is an internet address, and when.
 //       Nothing is added by the widget itself. Kept in this database only; not exported.
+//   breaks   ( id, day, started, ended, planned, secs, completed, kind )
+//       one row per break that ran for a minute or more, for the statistics. kind "short",
+//       "long" or "flow" (earned by a Flowmodoro session); the other columns are as for
+//       sessions. The table was added without a new schema version: an older widget
+//       does not look at it.
 //   kv       ( key, value )
 //       schema   the schema version
 //       state    the timer, as JSON (see focus.js), changed only through commit()
@@ -90,7 +95,17 @@ var STATEMENTS = [
         "completed INTEGER NOT NULL, " +
         "apps TEXT NOT NULL DEFAULT '[]')",
     "CREATE INDEX IF NOT EXISTS sessions_day ON sessions (day)",
-    "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)"
+    "CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS breaks (" +
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+        "day TEXT NOT NULL, " +
+        "started INTEGER NOT NULL UNIQUE, " +
+        "ended INTEGER NOT NULL, " +
+        "planned INTEGER NOT NULL, " +
+        "secs INTEGER NOT NULL, " +
+        "completed INTEGER NOT NULL, " +
+        "kind TEXT NOT NULL)",
+    "CREATE INDEX IF NOT EXISTS breaks_day ON breaks (day)"
 ]
 
 function _all(tx, sql, values) {
@@ -157,6 +172,16 @@ function create(tx) {
         version = 5
     }
     _setKv(tx, "schema", version)
+    // The focus length of a task, added without a new schema version: an older widget
+    // names the columns it uses, and does not look at this one
+    if (hasTasks(tx) && !hasMinutes(tx)) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN minutes INTEGER")
+    }
+}
+
+function hasMinutes(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    return sql.length > 0 && /\bminutes\b/.test(String(sql[0].sql))
 }
 
 // Schema 1 -> 2: the tasks, and the task of a session
@@ -272,6 +297,35 @@ function addSession(tx, s) {
     ])
 }
 
+// Saves a break: { day, started, ended, planned, secs, completed, kind }. One with the
+// same start is already there: it is left alone.
+function addBreak(tx, b) {
+    tx.executeSql("INSERT OR IGNORE INTO breaks (day, started, ended, planned, secs, completed, kind) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+        String(b.day),
+        Math.floor(b.started),
+        Math.floor(b.ended),
+        Math.round(b.planned / 1000),
+        Math.max(0, Math.round(b.secs)),
+        b.completed ? 1 : 0,
+        b.kind === "long" || b.kind === "flow" ? b.kind : "short"
+    ])
+}
+
+// Is the table of the breaks there? A database that was only looked at may not have it.
+function hasBreaks(tx) {
+    return _all(tx, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'breaks'").length > 0
+}
+
+// The breaks of the period for the statistics: [{ day, started, secs, rest }]
+function breaks(tx, first, last) {
+    if (!hasBreaks(tx)) {
+        return []
+    }
+    return _all(tx, "SELECT day, started, secs, kind FROM breaks WHERE day >= ? AND day <= ? ORDER BY started", [first, last]).map(function (row) {
+        return { day: String(row.day), started: Number(row.started), secs: Number(row.secs), rest: String(row.kind) }
+    })
+}
+
 // Changes the timer, and records the session that ended with the change, in one
 // transaction, but only if the stored timer is still the one the change was made
 // from (`expectedRev` is its rev). With two widgets (a panel each) both see a phase
@@ -280,7 +334,8 @@ function addSession(tx, s) {
 // `tickMs` (ms since epoch, 0 for none) is stored as the time the timer last ran, in the
 // same transaction: a timer that starts must not find an old time from the last session
 // there when the shell restarts, or all the time between would be taken for a gap.
-function commit(tx, expectedRev, state, session, tickMs) {
+// `rest` (or nothing) is the break that ended with the change, recorded the same way.
+function commit(tx, expectedRev, state, session, tickMs, rest) {
     var stored = readState(tx)
     var storedRev = stored !== null && isFinite(Number(stored.rev)) ? Number(stored.rev) : 0
     if (storedRev !== expectedRev) {
@@ -289,6 +344,9 @@ function commit(tx, expectedRev, state, session, tickMs) {
     _setKv(tx, "state", JSON.stringify(state))
     if (session) {
         addSession(tx, session)
+    }
+    if (rest) {
+        addBreak(tx, rest)
     }
     if (tickMs > 0) {
         writeTick(tx, tickMs)
@@ -350,11 +408,17 @@ function setSessionTask(tx, started, id) {
 // Deletes the sessions before day `cutoff` (the retention of the General settings);
 // returns how many
 function pruneBefore(tx, cutoff) {
+    if (hasBreaks(tx)) {
+        tx.executeSql("DELETE FROM breaks WHERE day < ?", [cutoff])
+    }
     return tx.executeSql("DELETE FROM sessions WHERE day < ?", [cutoff]).rowsAffected
 }
 
-// Deletes every session (the timer itself is kept)
+// Deletes every session and break (the timer itself is kept)
 function deleteSessions(tx) {
+    if (hasBreaks(tx)) {
+        tx.executeSql("DELETE FROM breaks")
+    }
     tx.executeSql("DELETE FROM sessions")
 }
 
@@ -397,18 +461,20 @@ function cleanDue(text) {
 
 // All tasks: the open ones by due date (those without one last, in the order they were
 // made), then the done ones, the latest first:
-// [{ id, title, done, created, finished, due, imported, sessions, secs }] where `due` is
-// "YYYY-MM-DD" or "", and `sessions` and `secs` are the focus sessions that were for the
+// [{ id, title, done, created, finished, due, minutes, imported, sessions, secs }] where
+// `due` is "YYYY-MM-DD" or "", `minutes` is the focus length of the task (0: that of the
+// settings), and `sessions` and `secs` are the focus sessions that were for the
 // task and the time they ran
 function tasks(tx) {
     // (a database that the settings page only looks at may not have the column yet)
     var due = hasDue(tx) ? "t.due" : "NULL"
+    var minutes = hasMinutes(tx) ? "t.minutes" : "NULL"
     return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " +
-        due + " AS due, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
+        due + " AS due, " + minutes + " AS minutes, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs " +
         "FROM tasks t LEFT JOIN sessions s ON s.task_id = t.id GROUP BY t.id " +
         "ORDER BY t.done, CASE WHEN t.done = 0 AND " + due + " IS NULL THEN 1 ELSE 0 END, CASE t.done WHEN 0 THEN " + due + " END, " +
         "CASE t.done WHEN 0 THEN t.id ELSE -t.finished END, t.id DESC").map(function (row) {
-        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
+        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), minutes: cleanMinutes(row.minutes), imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
     })
 }
 
@@ -438,6 +504,23 @@ function setTaskDue(tx, id, due) {
         return false
     }
     var rs = tx.executeSql("UPDATE tasks SET due = ? WHERE id = ?", [clean === "" ? null : clean, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        _bump(tx)
+    }
+    return rs.rowsAffected > 0
+}
+
+// A focus length of a task: whole minutes up to 180 (the longest a focus session can
+// be), or 0 for none
+function cleanMinutes(minutes) {
+    var n = Math.round(Number(minutes))
+    return isFinite(n) && n > 0 ? Math.min(180, n) : 0
+}
+
+// Sets (or with 0 removes) the focus length of a task
+function setTaskMinutes(tx, id, minutes) {
+    var clean = cleanMinutes(minutes)
+    var rs = tx.executeSql("UPDATE tasks SET minutes = ? WHERE id = ?", [clean > 0 ? clean : null, Math.floor(id)])
     if (rs.rowsAffected > 0) {
         _bump(tx)
     }

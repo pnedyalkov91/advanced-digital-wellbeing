@@ -115,12 +115,12 @@ Item {
         })
     }
 
-    // Stores `state` and the finished `session` (or null) if the stored timer still has
-    // revision `expectedRev` (see Db.commit); `tickMs` is when it ran last (0 for no
-    // change). True when it was stored.
-    function commit(expectedRev, state, session, tickMs) {
+    // Stores `state` and the finished `session` or break `rest` (or null) if the stored
+    // timer still has revision `expectedRev` (see Db.commit); `tickMs` is when it ran
+    // last (0 for no change). True when it was stored.
+    function commit(expectedRev, state, session, tickMs, rest) {
         return _write(function (tx) {
-            return Db.commit(tx, expectedRev, state, session, tickMs)
+            return Db.commit(tx, expectedRev, state, session, tickMs, rest)
         })
     }
 
@@ -135,6 +135,13 @@ Item {
     function sessions(first, last) {
         return _read(function (tx) {
             return Db.sessions(tx, first, last)
+        }, [])
+    }
+
+    // The breaks of the period, for the statistics
+    function breaks(first, last) {
+        return _read(function (tx) {
+            return Db.breaks(tx, first, last)
         }, [])
     }
 
@@ -219,6 +226,12 @@ Item {
     function setTaskDue(id, due) {
         return _write(function (tx) {
             return Db.setTaskDue(tx, id, due)
+        })
+    }
+
+    function setTaskMinutes(id, minutes) {
+        return _write(function (tx) {
+            return Db.setTaskMinutes(tx, id, minutes)
         })
     }
 

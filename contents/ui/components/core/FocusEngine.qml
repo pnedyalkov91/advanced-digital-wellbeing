@@ -32,10 +32,11 @@ import "../../js/usage.js" as Usage
 // it ticks once a second, applies what the pure functions say and tells the person.
 //
 // Privacy: nothing leaves the computer and nothing is recorded about the person that the
-// widget does not record anyway. A finished session stores its times and, only when
-// the monitoring of applications is on, the (at most five) applications that had the
-// most time in it, taken from what the usage tracker counts (so the applications
-// that are excluded in the General settings are not in it either).
+// widget does not record anyway. A break stores its times and its kind. A finished
+// session stores its times and, only when the monitoring of applications is on, the
+// (at most five) applications that had the most time in it, taken from what the
+// usage tracker counts (so the applications that are excluded in the General
+// settings are not in it either).
 //
 // The timer is kept in the database (a state with a revision), so it goes on after the
 // shell restarts and two widgets (say, one in each panel) show the same timer: a change
@@ -82,8 +83,12 @@ Item {
     // is paused; and the same as `shownPhase`, with "flow" for its focus sessions
     readonly property bool flow: phaseState.flow === true
     readonly property bool flowSession: Focus.isFlow(phaseState)
-    readonly property string shownMode: flow && shownPhase === "focus" ? "flow" : shownPhase
-    readonly property real plannedMs: idle ? Focus.plannedNext(phaseState, settings) : phaseState.plannedMs
+    readonly property bool flowBreak: Focus.isFlowBreak(phaseState)
+    // The tab of the Focus tab: the break of a Flowmodoro session stays with Flowmodoro
+    readonly property string shownMode: flowBreak || (flow && shownPhase === "focus") ? "flow" : shownPhase
+    // What to color by: that break has the color of a break
+    readonly property string colorMode: flowBreak ? "short" : shownMode
+    readonly property real plannedMs: idle ? Focus.plannedNext(phaseState, timerSettings) : phaseState.plannedMs
     // The time to show: what is left, or while waiting the length of what comes next; a
     // Flowmodoro session shows the time focused so far
     readonly property real displayMs: flowSession ? Math.floor(Focus.activeMs(phaseState, nowMs) / 1000) * 1000 : idle ? plannedMs : Focus.remaining(phaseState, nowMs)
@@ -97,7 +102,7 @@ Item {
     // The length of what waits to be started, in minutes, and where it comes from: the
     // settings (`defaultMinutes`) or a length chosen in the Focus tab for this phase only
     readonly property int lengthMinutes: Math.round(plannedMs / 60000)
-    readonly property int defaultMinutes: Math.round(Focus.phaseMs(settings, shownPhase) / 60000)
+    readonly property int defaultMinutes: Math.round(Focus.phaseMs(timerSettings, shownPhase) / 60000)
     readonly property int maxMinutes: Focus.maxMinutes(shownPhase)
     readonly property bool lengthChosen: idle && phaseState.nextMin > 0 && phaseState.earned !== true
     // Focus sessions done since the last long break, and how many make a cycle
@@ -111,7 +116,7 @@ Item {
         if (flowSession) {
             return i18n("Flow");
         }
-        return phase === "focus" ? i18n("Focus") : flow ? i18n("Break") : phase === "long" ? i18n("Long break") : i18n("Short break");
+        return phase === "focus" ? i18n("Focus") : flowBreak ? i18n("Flow break") : phase === "long" ? i18n("Long break") : i18n("Short break");
     }
     readonly property string phaseIcon: Focus.isBreak(shownPhase) ? "face-smile" : "chronometer"
 
@@ -119,6 +124,8 @@ Item {
     property int todayCount: 0
     property int todayCompleted: 0
     property int todaySecs: 0
+    // Time of today's breaks
+    property int todayBreakSecs: 0
     // Counts every change of the stored sessions, so a view that reads them follows
     property int historyRevision: 0
 
@@ -135,6 +142,18 @@ Item {
         autoFocus: config ? config.autoStartFocus === true : false,
         flowRatio: config ? config.focusFlowRatio : 5
     })
+
+    // The focus length of the chosen task, in minutes; 0 when it has none of its own
+    readonly property int taskMinutes: {
+        var task = tasksEnabled ? tasks.find(t => t.id === activeTaskId) : undefined;
+        return task !== undefined ? task.minutes : 0;
+    }
+    // The lengths the timer goes by: those of the settings, except that a chosen task
+    // with a focus length of its own sets that one. (`settings` stays what the settings
+    // hold: the templates and the person's own lengths are about that.)
+    readonly property var timerSettings: taskMinutes > 0 ? Object.assign({}, settings, {
+        focusMin: taskMinutes
+    }) : settings
 
     // The template that the settings match, "" for lengths of the person's own
     readonly property string template: Focus.templateOf(settings)
@@ -184,7 +203,7 @@ Item {
 
     readonly property bool tasksEnabled: moduleEnabled && (config ? config.focusTasksEnabled !== false : true)
     readonly property bool tasksAvailable: persistent
-    // Every task: [{ id, title, done, created, finished, due, sessions, secs }], open ones
+    // Every task: [{ id, title, done, created, finished, due, minutes, sessions, secs }], open ones
     // first, by due date
     property var tasks: []
     // Today, "YYYY-MM-DD": what a due date is compared with
@@ -258,9 +277,14 @@ Item {
     }
 
     // Says afterwards what the focus session that started at `started` was for (0: no
-    // task)
+    // task). An open task given to the latest session is also remembered for the next
+    // ones, when none is chosen and no focus session is going on.
     function setSessionTask(started, id) {
         if (tasksEnabled && persistent && backend.setSessionTask(started, id)) {
+            var latest = recentSessions(1)[0];
+            if (activeTaskId === 0 && phase !== "focus" && latest !== undefined && latest.started === started && openTasks.some(t => t.id === id)) {
+                _chooseTask(id);
+            }
             _loadLists();
             historyRevision++;
             return true;
@@ -304,9 +328,42 @@ Item {
             return;
         }
         var ok = id === 0 || openTasks.some(t => t.id === id);
-        if (ok && backend.writeActiveTask(id)) {
-            _loadLists();
+        if (ok) {
+            _chooseTask(id);
         }
+    }
+
+    // Stores the chosen task. A length chosen by hand for what waits was for the task
+    // before: it is dropped when that one or this one has a length of its own.
+    function _chooseTask(id) {
+        var before = activeTaskId;
+        var own = taskMinutes > 0;
+        if (!backend.writeActiveTask(id)) {
+            return;
+        }
+        _loadLists();
+        if (id !== before && (own || taskMinutes > 0)) {
+            _dropChosenLength();
+        }
+    }
+
+    function _dropChosenLength() {
+        if (idle && phaseState.next === "focus" && lengthChosen) {
+            setLength(0);
+        }
+    }
+
+    // The focus length of a task, in minutes (0: that of the settings). A running phase
+    // keeps its length.
+    function setTaskMinutes(id, minutes) {
+        if (!tasksEnabled || !persistent || !backend.setTaskMinutes(id, minutes)) {
+            return false;
+        }
+        _loadLists();
+        if (id === activeTaskId) {
+            _dropChosenLength();
+        }
+        return true;
     }
 
     // ── Sounds ────────────────────────────────────────────────
@@ -377,7 +434,7 @@ Item {
         _syncFromStore();
         // A new phase, not a paused one that goes on
         var fresh = phaseState.phase === "idle";
-        var next = Focus.start(phaseState, settings, Date.now());
+        var next = Focus.start(phaseState, timerSettings, Date.now());
         if (next !== phaseState && _commit(next, null) && fresh) {
             var kind = next.phase === "focus" ? "focus" : "break";
             phaseStarted(kind);
@@ -416,7 +473,7 @@ Item {
             return;
         }
         _syncFromStore();
-        var next = Focus.setNextMinutes(phaseState, settings, minutes > 0 ? minutes : defaultMinutes);
+        var next = Focus.setNextMinutes(phaseState, timerSettings, minutes > 0 ? minutes : defaultMinutes);
         if (next !== phaseState) {
             _commit(next, null);
         }
@@ -438,10 +495,12 @@ Item {
             return;
         }
         _syncFromStore();
-        var out = Focus.stop(phaseState, Date.now());
+        var now = Date.now();
+        var rest = Focus.breakRecord(phaseState, now);
+        var out = Focus.stop(phaseState, now);
         if (out.state !== phaseState) {
             _decorate(out.session);
-            _commit(out.state, out.session);
+            _commit(out.state, out.session, rest);
         }
     }
 
@@ -456,7 +515,7 @@ Item {
             return;
         }
         _decorate(out.session);
-        if (_commit(out.state, out.session) && !out.state.earned) {
+        if (_commit(out.state, out.session)) {
             phaseStarted("break");
             _notifyStarted(out.state);
         }
@@ -474,9 +533,11 @@ Item {
             return;
         }
         _syncFromStore();
+        // What was rested until now counts; a break that only waited has nothing
+        var rest = Focus.breakRecord(phaseState, Date.now());
         var next = Focus.skipBreak(phaseState);
         if (next !== phaseState) {
-            _commit(next, null);
+            _commit(next, null, rest);
         }
     }
 
@@ -489,6 +550,16 @@ Item {
     // The sessions of the period for the statistics (see Focus.breakdown)
     function sessionsFor(first, last) {
         return backend !== null ? backend.sessions(first, last) : [];
+    }
+
+    // The breaks of the period, the same way
+    function breaksFor(first, last) {
+        return backend !== null ? backend.breaks(first, last) : [];
+    }
+
+    // Seconds of break in the period
+    function breakSecsFor(first, last) {
+        return breaksFor(first, last).reduce((sum, b) => sum + b.secs, 0);
     }
 
     // The `count` applications with the most time in the focus sessions of the period:
@@ -738,12 +809,13 @@ Item {
     // when the settings say so, the next phase begins. Only the widget whose change is
     // stored tells the person, so two widgets send one notification.
     function _finish(now) {
-        var out = Focus.complete(phaseState, settings, now);
+        var out = Focus.complete(phaseState, timerSettings, now);
         if (out.event === null) {
             return;
         }
+        var rest = Focus.breakRecord(phaseState, now);
         _decorate(out.session);
-        if (!_commit(out.state, out.session)) {
+        if (!_commit(out.state, out.session, rest)) {
             return;
         }
         if (out.event.stale) {
@@ -768,7 +840,7 @@ Item {
     function _notifyStarted(s) {
         var focus = s.phase === "focus";
         var following = focus ? (s.cycle + 1 >= settings.longEvery ? "long" : "short") : "focus";
-        var values = { minutes: Math.round(s.plannedMs / 60000), next: Math.round(Focus.phaseMs(settings, following) / 60000), count: todayCompleted };
+        var values = { minutes: Math.round(s.plannedMs / 60000), next: Math.round(Focus.phaseMs(timerSettings, following) / 60000), count: todayCompleted };
         _notify(focus ? "focusStart" : "breakStart", values, focus ? "chronometer" : "face-smile", "");
     }
 
@@ -780,7 +852,7 @@ Item {
         }
         var kind = Focus.reminderKind(s);
         if (_commit(Focus.markReminded(s), null)) {
-            var values = { minutes: 0, next: Math.round(Focus.plannedNext(s, settings) / 60000), count: todayCompleted };
+            var values = { minutes: 0, next: Math.round(Focus.plannedNext(s, timerSettings) / 60000), count: todayCompleted };
             _notify(kind, values, kind === "breakWaiting" ? "face-smile" : "chronometer", kind === "breakWaiting" ? "break" : "focus");
         }
     }
@@ -830,12 +902,16 @@ Item {
         return true;
     }
 
-    // Makes `next` the timer, and stores `session` (or null) with it, unless another
-    // widget changed the timer first. False when this change was not made.
-    function _commit(next, session) {
+    // Makes `next` the timer, and stores `session` (or null) and the break `rest` (or
+    // none) with it, unless another widget changed the timer first. False when this
+    // change was not made.
+    function _commit(next, session, rest) {
         var now = Date.now();
+        if (rest) {
+            rest.day = Usage.dateKey(rest.started);
+        }
         if (persistent) {
-            if (!backend.commit(phaseState.rev, next, session, now)) {
+            if (!backend.commit(phaseState.rev, next, session, now, rest || null)) {
                 if (_takeOver()) {
                     return false;
                 }
@@ -855,6 +931,12 @@ Item {
                 todayCount++;
                 todaySecs += session.secs;
                 todayCompleted += session.completed ? 1 : 0;
+            }
+        }
+        if (rest) {
+            historyRevision++;
+            if (persistent) {
+                _refreshToday();
             }
         }
         return true;
@@ -973,6 +1055,7 @@ Item {
         todayCount = stats.count;
         todayCompleted = stats.completed;
         todaySecs = stats.secs;
+        todayBreakSecs = breakSecsFor(_day, _day);
     }
 
     // Deletes the sessions older than the retention of the history (General settings)

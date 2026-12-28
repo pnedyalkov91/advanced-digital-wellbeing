@@ -21,10 +21,11 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../format"
+import "../../look"
 import "../widgets"
 
-// The Focus timer in the Reports: how much was focused in the period (a day, a week, a
-// month or a year), how many sessions were finished, and, when the applications are
+// The Focus timer in the Reports: how much was focused and rested in the period (a day,
+// a week, a month or a year), how many sessions were finished, and, when the applications are
 // monitored, the ones used most while focusing.
 // Under the numbers are the charts (FocusBreakdown).
 //   engine:  the FocusEngine
@@ -49,6 +50,7 @@ ColumnLayout {
     property var icons: null
     property bool showApps: true
 
+    readonly property int breakSecs: engine && engine.historyRevision >= 0 && first !== "" ? engine.breakSecsFor(first, last) : 0
     readonly property int finishedPercent: stats.count > 0 ? Math.round(100 * stats.completed / stats.count) : 0
     // The applications used most while focusing, in the period
     readonly property var apps: showApps && engine && engine.historyRevision >= 0 && first !== "" ? engine.topAppsFor(first, last, 3) : []
@@ -64,58 +66,79 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    RowLayout {
+    // The numbers of the period: in one row, or two by two where the row has no room.
+    // The Item asks for no width, so the numbers never widen the page.
+    Item {
         Layout.fillWidth: true
-        spacing: Kirigami.Units.largeSpacing * 2
+        implicitHeight: numbers.implicitHeight
 
-        Item {
-            Layout.fillWidth: true
-        }
+        GridLayout {
+            id: numbers
+            objectName: "focusNumbers"
 
-        StatBlock {
-            title: i18n("Focus time")
-            seconds: section.stats.secs
-            accent: Kirigami.Theme.highlightColor
-        }
+            readonly property real oneRow: focusStat.implicitWidth + breakStat.implicitWidth + countStat.implicitWidth + finishedStat.implicitWidth + 3 * columnSpacing
 
-        ColumnLayout {
-            spacing: 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: parent.width >= oneRow ? 4 : 2
+            columnSpacing: Kirigami.Units.largeSpacing * 2
+            rowSpacing: Kirigami.Units.largeSpacing
 
-            PlasmaComponents3.Label {
-                text: i18n("Sessions")
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                opacity: 0.75
+            StatBlock {
+                id: focusStat
+                title: i18n("Focus time")
+                seconds: section.stats.secs
+                accent: Kirigami.Theme.highlightColor
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            PlasmaComponents3.Label {
-                text: section.stats.count
-                font.bold: true
-                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.4)
-                Layout.alignment: Qt.AlignHCenter
-            }
-        }
-
-        ColumnLayout {
-            spacing: 1
-
-            PlasmaComponents3.Label {
-                text: i18n("Finished")
-                font.pointSize: Kirigami.Theme.smallFont.pointSize
-                opacity: 0.75
+            StatBlock {
+                id: breakStat
+                objectName: "breakTime"
+                title: i18n("Break time")
+                seconds: section.breakSecs
+                accent: Look.shortBreakColor
                 Layout.alignment: Qt.AlignHCenter
             }
 
-            PlasmaComponents3.Label {
-                text: i18nc("A percentage", "%1%", section.finishedPercent)
-                font.bold: true
-                font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.4)
+            ColumnLayout {
+                id: countStat
+                spacing: 1
                 Layout.alignment: Qt.AlignHCenter
-            }
-        }
 
-        Item {
-            Layout.fillWidth: true
+                PlasmaComponents3.Label {
+                    text: i18n("Sessions")
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.75
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                PlasmaComponents3.Label {
+                    text: section.stats.count
+                    font.bold: true
+                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.4)
+                    Layout.alignment: Qt.AlignHCenter
+                }
+            }
+
+            ColumnLayout {
+                id: finishedStat
+                spacing: 1
+                Layout.alignment: Qt.AlignHCenter
+
+                PlasmaComponents3.Label {
+                    text: i18n("Finished")
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    opacity: 0.75
+                    Layout.alignment: Qt.AlignHCenter
+                }
+
+                PlasmaComponents3.Label {
+                    text: i18nc("A percentage", "%1%", section.finishedPercent)
+                    font.bold: true
+                    font.pointSize: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.4)
+                    Layout.alignment: Qt.AlignHCenter
+                }
+            }
         }
     }
 
@@ -130,11 +153,11 @@ ColumnLayout {
         Layout.fillWidth: true
     }
 
-    PlasmaComponents3.Label {
+    GroupHeader {
+        objectName: "appsHeader"
         visible: section.apps.length > 0
-        text: i18n("Most used while focusing")
-        font.pointSize: Kirigami.Theme.smallFont.pointSize
-        opacity: 0.75
+        title: i18n("Most used while focusing")
+        Layout.fillWidth: true
     }
 
     Repeater {

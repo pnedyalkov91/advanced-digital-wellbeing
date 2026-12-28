@@ -26,15 +26,16 @@ import "../format"
 import "../../js/focus.js" as Focus
 
 // The charts of the focus time of a period, the same way as the other groups of the
-// Dashboard and Reports: a donut chart of the two timers (Pomodoro and Flowmodoro), the
-// same by hour, day, week or month as a graph, and the tasks the time was for.
+// Dashboard and Reports: a donut chart of the two timers (Pomodoro and Flowmodoro) and
+// of the breaks (short, long, Flowmodoro), the same by hour, day, week or month as a
+// graph, and the tasks the time was for.
 //
 //   engine:     the FocusEngine
 //   report:     Usage.report() of the period: its range and slots
 //   graphStyle: "lines" | "bars", set by the section frame from the edit mode choice
 //   hoverIndex / pointerMoved(index), drillable / barActivated(key): as SeriesGraph
 //   maxTasks:   how many tasks are listed
-// It takes no room while the period has no focus time.
+// It takes no room while the period has no focus or break time.
 ColumnLayout {
     id: charts
 
@@ -57,14 +58,15 @@ ColumnLayout {
                 tasks: []
             };
         }
-        return Focus.breakdown(engine.sessionsFor(report.range.start, report.range.end), report.bars, report.unit);
+        var rows = engine.sessionsFor(report.range.start, report.range.end).concat(engine.breaksFor(report.range.start, report.range.end));
+        return Focus.breakdown(rows, report.bars, report.unit);
     }
 
     function kindName(id) {
-        return id === "flow" ? i18n("Flowmodoro") : i18n("Pomodoro");
+        return id === "flow" ? i18n("Flowmodoro") : id === "short" ? i18n("Short break") : id === "long" ? i18n("Long break") : id === "flowBreak" ? i18n("Flow break") : i18n("Pomodoro");
     }
     function kindColor(id) {
-        return id === "flow" ? Look.flowColor : Look.pomodoroColor;
+        return id === "flow" ? Look.flowColor : id === "short" ? Look.shortBreakColor : id === "long" ? Look.longBreakColor : id === "flowBreak" ? Look.flowBreakColor : Look.pomodoroColor;
     }
 
     visible: split.total > 0
@@ -110,11 +112,11 @@ ColumnLayout {
         Layout.preferredHeight: implicitHeight
     }
 
-    PlasmaComponents3.Label {
+    GroupHeader {
+        objectName: "tasksHeader"
         visible: charts.maxTasks > 0 && charts.split.tasks.length > 0 && charts.engine.tasksEnabled
-        text: i18n("Time on tasks")
-        font.pointSize: Kirigami.Theme.smallFont.pointSize
-        opacity: 0.75
+        title: i18n("Time on tasks")
+        Layout.fillWidth: true
     }
 
     Repeater {

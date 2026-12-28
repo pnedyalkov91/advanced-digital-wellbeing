@@ -265,6 +265,10 @@ KCM.SimpleKCM {
         return _changeTasks(db => db.renameTask(id, title));
     }
 
+    function setTaskMinutes(id, minutes) {
+        return _changeTasks(db => db.setTaskMinutes(id, minutes));
+    }
+
     function setTaskDue(id, due) {
         return _changeTasks(db => db.setTaskDue(id, due));
     }

@@ -37,7 +37,7 @@ ColumnLayout {
     // The music player (FocusSounds in main.qml); null: no music button
     property var music: null
 
-    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.shownMode : "focus")
+    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.colorMode : "focus")
 
     // The settings of the widget are asked for (to add music)
     signal settingsRequested
@@ -57,7 +57,7 @@ ColumnLayout {
             var earned = i18n("Break earned: %1 min", engine.flowBreakMinutes);
             return held !== "" ? held + " · " + earned : earned;
         }
-        if (engine.idle && engine.shownMode === "flow") {
+        if (engine.idle && engine.colorMode === "flow") {
             return i18n("Counts up, with no time limit");
         }
         if (engine.paused) {
@@ -104,7 +104,7 @@ ColumnLayout {
 
     // The length of what starts next can be set: nothing runs or is paused, and what
     // waits has a length (a Flowmodoro session has none)
-    readonly property bool canSetLength: engine !== null && engine.idle && engine.shownMode !== "flow"
+    readonly property bool canSetLength: engine !== null && engine.idle && engine.colorMode !== "flow"
     // What the wheel has turned so far (a touchpad sends many small steps)
     property real wheelCollected: 0
 
@@ -322,7 +322,7 @@ ColumnLayout {
             enabled: stops || (page.engine !== null && page.engine.lengthChosen)
             readonly property bool flowing: page.engine !== null && page.engine.flowSession
             glyph: flowing ? "stop" : "reset"
-            tip: page.engine === null ? "" : flowing ? i18n("Stop: the time is saved, with no break") : stops ? i18n("Stop and start over") : i18n("Back to %1 minutes, the length in the settings", page.engine.defaultMinutes)
+            tip: page.engine === null ? "" : flowing ? i18n("Stop: the time is saved, with no break") : stops ? i18n("Stop and start over") : page.engine.taskMinutes > 0 ? i18n("Back to %1 minutes, the length of the task", page.engine.defaultMinutes) : i18n("Back to %1 minutes, the length in the settings", page.engine.defaultMinutes)
             onClicked: stops ? page.engine.stop() : page.engine.setLength(0)
         }
 
@@ -428,10 +428,10 @@ ColumnLayout {
             visible: page.engine !== null && !page.engine.flow
             enabled: page.canSetLength
             iconName: "chronometer"
-            tip: i18n("Lengths of focus and break")
+            tip: page.engine !== null && page.engine.taskMinutes > 0 ? i18n("The focus length is the chosen task's own; the lengths here are for other tasks") : i18n("Lengths of focus and break")
             model: templates.labels
             chosen: templates.indexOf(page.customShown || page.engine === null ? "" : page.engine.template)
-            chipText: page.engine ? i18n("%1 / %2", page.engine.settings.focusMin, page.engine.settings.shortMin) : ""
+            chipText: !page.engine ? "" : page.engine.taskMinutes > 0 ? i18n("%1 / %2 · task", page.engine.timerSettings.focusMin, page.engine.settings.shortMin) : i18n("%1 / %2", page.engine.settings.focusMin, page.engine.settings.shortMin)
             onActivated: index => {
                 var key = templates.keys[index];
                 page.customChosen = key === "custom";
@@ -685,7 +685,8 @@ ColumnLayout {
     Repeater {
         model: page.recent
 
-        ColumnLayout {
+        // One line: when, what for, how long
+        RowLayout {
             id: row
 
             required property var modelData
@@ -704,49 +705,50 @@ ColumnLayout {
             readonly property date endDate: new Date(modelData.ended)
             readonly property bool today: Usage.dateKey(modelData.started) === Usage.dateKey(Date.now())
 
+            objectName: "sessionRow" + index
             Layout.fillWidth: true
-            spacing: 0
+            spacing: Kirigami.Units.smallSpacing
 
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Kirigami.Units.smallSpacing
-
-                Kirigami.Icon {
-                    source: row.modelData.completed ? "dialog-ok-apply" : "dialog-cancel"
-                    opacity: row.modelData.completed ? 1 : 0.5
-                    Layout.preferredWidth: Kirigami.Units.iconSizes.small
-                    Layout.preferredHeight: Kirigami.Units.iconSizes.small
-                }
-
-                PlasmaComponents3.Label {
-                    text: (row.today ? "" : Look.formatDate(row.startDate, "short") + " ") + Look.formatTime(row.startDate) + " – " + Look.formatTime(row.endDate)
-                    elide: Text.ElideRight
-                    Layout.fillWidth: true
-                }
-
-                PlasmaComponents3.Label {
-                    text: fmtDuration.text(row.modelData.secs) + (row.modelData.completed ? "" : " · " + i18n("stopped"))
-                    opacity: 0.8
-                }
+            Kirigami.Icon {
+                source: row.modelData.completed ? "dialog-ok-apply" : "dialog-cancel"
+                opacity: row.modelData.completed ? 1 : 0.5
+                Layout.preferredWidth: Kirigami.Units.iconSizes.small
+                Layout.preferredHeight: Kirigami.Units.iconSizes.small
             }
 
-            // What the session was for, under the time. It can be chosen or changed here
-            // too: the task is often not picked before the timer is started.
+            PlasmaComponents3.Label {
+                objectName: "sessionTime" + row.index
+                text: (row.today ? "" : Look.formatDate(row.startDate, "short") + " ") + Look.formatTime(row.startDate) + " – " + Look.formatTime(row.endDate)
+            }
+
+            // What the session was for. It can be chosen or changed here too: the task is
+            // often not picked before the timer is started. A long title is what gives way
+            // when the line is short of room.
             ChipBox {
                 objectName: "sessionTask" + row.index
-                Layout.leftMargin: Kirigami.Units.iconSizes.small + Kirigami.Units.smallSpacing
-                Layout.maximumWidth: implicitWidth
                 Layout.fillWidth: true
+                Layout.minimumWidth: Kirigami.Units.gridUnit * 4
+                Layout.maximumWidth: implicitWidth
                 implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.5)
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 visible: page.taskShown && row.choices.length > 1
                 iconName: "checkbox-symbolic"
-                tip: i18n("The task this session was for")
+                tip: chosen > 0 ? i18n("Task: %1", row.modelData.task) : i18n("The task this session was for")
                 model: row.choices
                 textRole: "title"
                 chosen: row.chosenIndex
                 chipText: chosen > 0 ? row.modelData.task : i18n("Add task")
                 onActivated: index => page.engine.setSessionTask(row.modelData.started, row.choices[index].id)
+            }
+
+            Item {
+                Layout.fillWidth: true
+            }
+
+            PlasmaComponents3.Label {
+                objectName: "sessionSecs" + row.index
+                text: fmtDuration.text(row.modelData.secs) + (row.modelData.completed ? "" : " · " + i18n("stopped"))
+                opacity: 0.8
             }
         }
     }

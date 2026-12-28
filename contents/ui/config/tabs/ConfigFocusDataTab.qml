@@ -39,7 +39,7 @@ ConfigGrid {
         visible: true
         type: Kirigami.MessageType.Information
         showCloseButton: true
-        text: i18n("Everything stays on this computer, in a database of its own (separate from the usage history); nothing is sent anywhere (the one exception is an internet address that you add to the Sounds and then play). For each focus session the start and end, how long it ran and whether it was finished are stored, and which task it was for (as a number; the title is only kept with the task itself). Your tasks (with their due dates) and the list of sounds (the names, and the file or internet address of each) are stored as you typed or picked them. When the monitoring of applications is on (General settings), the five applications used most during the session are stored too; the applications you excluded there never are. Sessions, and tasks that have been done for longer, are deleted after the time set in General settings > Keep history for.")
+        text: i18n("Everything stays on this computer, in a database of its own (separate from the usage history); nothing is sent anywhere (the one exception is an internet address that you add to the Sounds and then play). For each focus session the start and end, how long it ran and whether it was finished are stored, and which task it was for (as a number; the title is only kept with the task itself). For each break of a minute or more the start and end, how long it ran and its kind are stored. Your tasks (with their due dates) and the list of sounds (the names, and the file or internet address of each) are stored as you typed or picked them. When the monitoring of applications is on (General settings), the five applications used most during the session are stored too; the applications you excluded there never are. Sessions and breaks, and tasks that have been done for longer, are deleted after the time set in General settings > Keep history for.")
     }
 
     Kirigami.InlineMessage {
@@ -108,7 +108,7 @@ ConfigGrid {
         visible: false
         type: Kirigami.MessageType.Warning
         showCloseButton: true
-        text: i18n("Every recorded focus session will be deleted from this computer for good. The tasks, the usage history and the settings are kept.")
+        text: i18n("Every recorded focus session and break will be deleted from this computer for good. The tasks, the usage history and the settings are kept.")
         actions: [
             Kirigami.Action {
                 text: i18n("Delete")

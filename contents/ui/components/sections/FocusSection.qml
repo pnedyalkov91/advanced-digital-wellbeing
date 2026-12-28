@@ -42,7 +42,7 @@ ColumnLayout {
 
     signal openRequested
 
-    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.shownMode : "focus")
+    readonly property color phaseColor: Look.phaseColor(engine !== null ? engine.colorMode : "focus")
 
     spacing: Kirigami.Units.largeSpacing
 
@@ -93,10 +93,11 @@ ColumnLayout {
                     if (!e) {
                         return "";
                     }
-                    if (e.todayCount === 0) {
+                    if (e.todayCount === 0 && e.todayBreakSecs === 0) {
                         return i18n("No focus session yet today");
                     }
-                    return i18np("%1 session finished today, %2 of focus", "%1 sessions finished today, %2 of focus", e.todayCompleted, fmtDuration.text(e.todaySecs));
+                    var done = i18np("%1 session finished today, %2 of focus", "%1 sessions finished today, %2 of focus", e.todayCompleted, fmtDuration.text(e.todaySecs));
+                    return e.todayBreakSecs > 0 ? i18n("%1, %2 of breaks", done, fmtDuration.text(e.todayBreakSecs)) : done;
                 }
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 opacity: 0.75
