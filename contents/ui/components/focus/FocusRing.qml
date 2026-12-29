@@ -30,6 +30,7 @@ Item {
     // 0..1
     property real progress: 0
     property color color: Kirigami.Theme.highlightColor
+    property color trackColor: Qt.alpha(Kirigami.Theme.textColor, 0.12)
     property real lineWidth: Kirigami.Units.smallSpacing * 2
     property bool openEnded: false
     // The open-ended arc moves (the timer is running)
@@ -57,7 +58,7 @@ Item {
         layer.samples: 4
 
         ShapePath {
-            strokeColor: Qt.alpha(Kirigami.Theme.textColor, 0.12)
+            strokeColor: ring.trackColor
             strokeWidth: ring.lineWidth
             fillColor: "transparent"
 

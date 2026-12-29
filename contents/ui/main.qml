@@ -253,7 +253,8 @@ PlasmoidItem {
         }
 
         // The Focus timer: the phase and the time left while one runs (to the minute, so
-        // the tooltip does not change every second), and how much was focused today
+        // the rows are not built again every second; the live time is the ring's, above
+        // them), and how much was focused today
         if (cfg.tooltipShowFocus && focusTimer.moduleEnabled && (!focusTimer.idle || focusTimer.todayCount > 0)) {
             var focusRows = [];
             if (!focusTimer.idle) {
@@ -261,7 +262,9 @@ PlasmoidItem {
                     icon: focusTimer.phaseIcon,
                     label: focusTimer.paused ? i18n("%1 (paused)", focusTimer.phaseTitle) : focusTimer.phaseTitle,
                     value: focusTimer.flowSession ? i18n("%1 so far", fmtDuration.text(Math.floor(focusTimer.displayMs / 60000) * 60)) : i18n("%1 left", fmtDuration.text(Math.ceil(focusTimer.remainingMs / 60000) * 60)),
-                    over: false
+                    over: false,
+                    // The tooltip item shows this one as the ring with a live time
+                    live: true
                 });
             }
             if (focusTimer.todayCount > 0) {
@@ -313,6 +316,8 @@ PlasmoidItem {
             title: i18n("Screen time")
             titleIcon: root.panelIcon
             json: root.tooltipJson
+            focusEngine: focusTimer
+            focusShown: Plasmoid.configuration.tooltipShowFocus
         }
     }
 
@@ -425,6 +430,8 @@ PlasmoidItem {
 
     property Component trayCompactView: CompactRepresentationInTray {
         iconName: root.panelIcon
+        cfg: Plasmoid.configuration
+        focusEngine: focusTimer
     }
 
     // What the panel shows next to the icon (Appearance > Panel): the items the user
@@ -441,6 +448,7 @@ PlasmoidItem {
         entries: panelContent.entries
         cfg: Plasmoid.configuration
         iconName: root.panelIcon
+        focusEngine: focusTimer
         vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
         onToggled: root.expanded = !root.expanded
     }

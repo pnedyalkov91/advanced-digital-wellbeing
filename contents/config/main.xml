@@ -154,6 +154,18 @@
             <min>-8</min>
             <max>8</max>
         </entry>
+        <entry name="panelFocusRing" type="Bool">
+            <label>A ring around the icon while the Focus timer runs</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelFocusTime" type="Bool">
+            <label>The time of the Focus timer beside the icon in a panel while it runs</label>
+            <default>true</default>
+        </entry>
+        <entry name="trayFocusMinutes" type="Bool">
+            <label>In the system tray, the minutes of the Focus timer in place of the icon</label>
+            <default>false</default>
+        </entry>
         <entry name="panelIcon" type="String">
             <label>Name of the icon shown in the panel</label>
             <default>preferences-system-time</default>

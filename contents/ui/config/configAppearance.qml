@@ -52,6 +52,9 @@ KCM.SimpleKCM {
     property string cfg_panelInfoMode: "single"
     property string cfg_panelItems: ""
     property bool cfg_panelShowIcon: true
+    property bool cfg_panelFocusRing: true
+    property bool cfg_panelFocusTime: true
+    property bool cfg_trayFocusMinutes: false
     property string cfg_panelDurationFormat: "short"
     property string cfg_panelSeparator: "\u2022"
     property int cfg_panelItemSpacing: 6
@@ -108,6 +111,9 @@ KCM.SimpleKCM {
     property string cfg_panelInfoModeDefault: "single"
     property string cfg_panelItemsDefault: ""
     property bool cfg_panelShowIconDefault: true
+    property bool cfg_panelFocusRingDefault: true
+    property bool cfg_panelFocusTimeDefault: true
+    property bool cfg_trayFocusMinutesDefault: false
     property string cfg_panelDurationFormatDefault: "short"
     property string cfg_panelSeparatorDefault: "\u2022"
     property int cfg_panelItemSpacingDefault: 6
@@ -184,14 +190,14 @@ KCM.SimpleKCM {
             visible: tabBar.currentIndex === 0 && root.inSystemTray
             Layout.fillWidth: true
             type: Kirigami.MessageType.Information
-            text: i18n("This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel.")
+            text: i18n("This widget is in the System Tray. You can choose its icon and set the Focus timer's ring here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel.")
         }
 
         Kirigami.InlineMessage {
             visible: tabBar.currentIndex === 0 && root.inVerticalPanel
             Layout.fillWidth: true
             type: Kirigami.MessageType.Information
-            text: i18n("This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel.")
+            text: i18n("This widget is in a vertical panel, which is too narrow for text, so only its icon is shown (and, while it runs, the Focus timer). You can choose the icon and set the Focus timer here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel.")
         }
 
         Kirigami.InlineMessage {
@@ -212,6 +218,7 @@ KCM.SimpleKCM {
             visible: tabBar.currentIndex === 0
             iconEditable: !root.onDesktop
             infoEditable: !root.inSystemTray && !root.onDesktop && !root.inVerticalPanel
+            inTray: root.inSystemTray
             configRoot: root
             Layout.fillWidth: true
         }

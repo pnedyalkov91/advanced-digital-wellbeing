@@ -43,6 +43,8 @@ ConfigGrid {
     property bool iconEditable: true
     // The information beside the icon can be set (a horizontal panel only)
     property bool infoEditable: true
+    // The widget is in the system tray
+    property bool inTray: false
 
     // The settings page (configAppearance) that owns the cfg_ values
     required property var configRoot
@@ -152,6 +154,51 @@ ConfigGrid {
             text: checked ? i18n("Shown beside the information") : i18n("Hidden, only the information")
             checked: tab.configRoot.cfg_panelShowIcon
             onToggled: tab.configRoot.cfg_panelShowIcon = checked
+        }
+    }
+
+    // ---- While the Focus timer runs ---------------------------------------------
+
+    SectionHeader {
+        title: i18n("While the Focus timer runs")
+        enabled: tab.iconEditable
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        label: i18n("Ring:")
+
+        LabeledSwitch {
+            objectName: "focusRingSwitch"
+            text: checked ? i18n("Around the icon") : i18n("Hidden")
+            checked: tab.configRoot.cfg_panelFocusRing
+            onToggled: tab.configRoot.cfg_panelFocusRing = checked
+        }
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        visible: !tab.inTray
+        label: i18n("Live time:")
+
+        LabeledSwitch {
+            objectName: "focusTimeSwitch"
+            text: checked ? i18n("Shown by the icon") : i18n("Hidden")
+            checked: tab.configRoot.cfg_panelFocusTime
+            onToggled: tab.configRoot.cfg_panelFocusTime = checked
+        }
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        visible: tab.inTray
+        label: i18n("Minutes:")
+
+        LabeledSwitch {
+            objectName: "trayMinutesSwitch"
+            text: checked ? i18n("Shown in place of the icon") : i18n("Not shown, the icon stays")
+            checked: tab.configRoot.cfg_trayFocusMinutes
+            onToggled: tab.configRoot.cfg_trayFocusMinutes = checked
         }
     }
 
