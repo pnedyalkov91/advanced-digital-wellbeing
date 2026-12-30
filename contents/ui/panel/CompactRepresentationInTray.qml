@@ -27,6 +27,9 @@ Item {
     id: trayCompact
 
     property string iconName: "preferences-system-time"
+    // Plasmoid.configuration and the FocusEngine, for the ring around the icon
+    property var cfg: null
+    property var focusEngine: null
 
     // Only a hint for the tray; it sets the real size
     implicitWidth: Kirigami.Units.iconSizes.smallMedium
@@ -37,10 +40,12 @@ Item {
         id: hover
     }
 
-    Kirigami.Icon {
+    FocusHalo {
         anchors.fill: parent
-        source: trayCompact.iconName
-        fallback: "preferences-system-time"
-        active: hover.hovered
+        engine: trayCompact.focusEngine
+        iconName: trayCompact.iconName
+        ringOn: !trayCompact.cfg || trayCompact.cfg.panelFocusRing !== false
+        minutesOn: !!trayCompact.cfg && trayCompact.cfg.trayFocusMinutes === true
+        hovered: hover.hovered
     }
 }

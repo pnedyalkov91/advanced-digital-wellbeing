@@ -43,6 +43,8 @@ ConfigGrid {
     property bool iconEditable: true
     // The information beside the icon can be set (a horizontal panel only)
     property bool infoEditable: true
+    // The widget is in the system tray
+    property bool inTray: false
 
     // The settings page (configAppearance) that owns the cfg_ values
     required property var configRoot
@@ -155,6 +157,51 @@ ConfigGrid {
         }
     }
 
+    // ---- While the Focus timer runs ---------------------------------------------
+
+    SectionHeader {
+        title: i18n("While the Focus timer runs")
+        enabled: tab.iconEditable
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        label: i18n("Ring:")
+
+        LabeledSwitch {
+            objectName: "focusRingSwitch"
+            text: checked ? i18n("Around the icon") : i18n("Hidden")
+            checked: tab.configRoot.cfg_panelFocusRing
+            onToggled: tab.configRoot.cfg_panelFocusRing = checked
+        }
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        visible: !tab.inTray
+        label: i18n("Live time:")
+
+        LabeledSwitch {
+            objectName: "focusTimeSwitch"
+            text: checked ? i18n("Shown by the icon") : i18n("Hidden")
+            checked: tab.configRoot.cfg_panelFocusTime
+            onToggled: tab.configRoot.cfg_panelFocusTime = checked
+        }
+    }
+
+    FormRow {
+        enabled: tab.iconEditable
+        visible: tab.inTray
+        label: i18n("Minutes:")
+
+        LabeledSwitch {
+            objectName: "trayMinutesSwitch"
+            text: checked ? i18n("Shown in place of the icon") : i18n("Not shown, the icon stays")
+            checked: tab.configRoot.cfg_trayFocusMinutes
+            onToggled: tab.configRoot.cfg_trayFocusMinutes = checked
+        }
+    }
+
     // ---- Information ----------------------------------------------------------------
 
     SectionHeader {
@@ -175,7 +222,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("In the System Tray, in a vertical panel and on the desktop only the icon is shown.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -198,7 +244,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: tab.multiline ? i18n("Rows under each other that take turns: as many are shown at a time as fit in the panel, then the next ones fade in.") : i18n("All the items next to each other, one line.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -301,7 +346,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Automatic fits as many rows as the panel's height allows. Items that do not fit take turns.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -605,7 +649,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("With no offset the shadow is an outline around the letters, which keeps text readable over a busy panel.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -620,7 +663,6 @@ ConfigGrid {
 
         Rectangle {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             implicitHeight: previewRow.implicitHeight + Kirigami.Units.largeSpacing * 2
             radius: 4
             color: Kirigami.Theme.backgroundColor

@@ -54,7 +54,6 @@ ConfigGrid {
             model: tabs
             textRole: "text"
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 12
             currentIndex: Math.max(0, tabs.findIndex(t => t.key === tab.configRoot.cfg_defaultTab))
             onActivated: index => tab.configRoot.cfg_defaultTab = tabs[index].key
         }
@@ -99,7 +98,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("The size is in grid units (about the height of a line of text). The popup is never larger than the screen allows.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -143,7 +141,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Opens these settings from the popup. In the System Tray the tray's own settings button is used instead.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -262,7 +259,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("An application without a color of its own gets one of these, the most used first.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -279,7 +275,6 @@ ConfigGrid {
             value: tab.configRoot.cfg_colorAppMap
             startColor: Looks.DEFAULT_APP_COLORS[0]
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             onChanged: text => tab.configRoot.cfg_colorAppMap = text
         }
     }

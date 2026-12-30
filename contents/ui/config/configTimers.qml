@@ -21,6 +21,8 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import org.kde.plasma.plasmoid
+import "controls"
 import "../components/core"
 import "../components/sections"
 import "../js/usage.js" as Usage
@@ -103,6 +105,12 @@ KCM.SimpleKCM {
 
     ColumnLayout {
         spacing: Kirigami.Units.largeSpacing * 2
+
+        RestartNotice {
+            Layout.fillWidth: true
+            settingsPage: page
+            configuration: Plasmoid.configuration
+        }
 
         PlasmaComponents3.Label {
             text: i18n("Set a daily screen time goal and daily limits for applications and categories. Each can instead run on certain days of the week until an end time, and you get a notification when that time is near and when it arrives. Press Apply to save; the widget picks the changes up at once, and anything you set in the widget shows up here too.")

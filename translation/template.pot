@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Advanced Digital Wellbeing\n"
 "Report-Msgid-Bugs-To: https://github.com/pnedyalkov91/advanced-digital-wellbeing/issues\n"
-"POT-Creation-Date: 2026-12-09 12:26+0200\n"
+"POT-Creation-Date: 2026-12-30 10:13+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,8 +18,24 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: contents/ui/panel/PanelContent.qml:86
+#: contents/ui/components/format/ScanSchedule.qml:32
+msgid "%1 (failed)"
+msgstr ""
+
+#: contents/ui/components/sections/FocusSection.qml:84 contents/ui/main.qml:263
+#: contents/ui/panel/PanelContent.qml:163
+#: contents/ui/panel/TooltipContent.qml:99
+msgid "%1 (paused)"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:475
+#: contents/ui/components/widgets/TemplateChoices.qml:33
+#: contents/ui/panel/PanelContent.qml:88
 msgid "%1 / %2"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:475
+msgid "%1 / %2 · task"
 msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:38
@@ -29,46 +45,69 @@ msgid_plural "%1 days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:547
+#: contents/ui/config/backup/BackupSection.qml:544
 msgid "%1 entry in the file is not valid and will be left out."
 msgid_plural "%1 entries in the file are not valid and will be left out."
 msgstr[0] ""
 msgstr[1] ""
 
+#: contents/ui/components/focus/FocusTaskRow.qml:168
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:58
+msgid "%1 focus session"
+msgid_plural "%1 focus sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:420
+msgid "%1 focus session finished today"
+msgid_plural "%1 focus sessions finished today"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:423
+msgid "%1 focus session until the long break"
+msgid_plural "%1 focus sessions until the long break"
+msgstr[0] ""
+msgstr[1] ""
+
 #: contents/ui/components/format/DurationFormat.qml:42
-#: contents/ui/config/configNotifications.qml:52
-#: contents/ui/config/configNotifications.qml:53
-#: contents/ui/config/configNotifications.qml:59
-#: contents/ui/config/configNotifications.qml:60
+#: contents/ui/config/configNotifications.qml:112
+#: contents/ui/config/configNotifications.qml:113
+#: contents/ui/config/configNotifications.qml:119
+#: contents/ui/config/configNotifications.qml:120
 #: contents/ui/config/tabs/ConfigMiscTab.qml:55
 msgid "%1 hour"
 msgid_plural "%1 hours"
 msgstr[0] ""
 msgstr[1] ""
 
+#: contents/ui/components/format/TaskLabel.qml:33
 #: contents/ui/components/sections/ScreenGoalSection.qml:137
 #: contents/ui/components/sections/TimersSection.qml:131
-#: contents/ui/panel/PanelContent.qml:81 contents/ui/panel/PanelContent.qml:84
+#: contents/ui/main.qml:264 contents/ui/panel/PanelContent.qml:83
+#: contents/ui/panel/PanelContent.qml:86
+#: contents/ui/panel/TooltipContent.qml:42
 msgid "%1 left"
 msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:46
-#: contents/ui/config/configNotifications.qml:54
-#: contents/ui/config/configNotifications.qml:61
+#: contents/ui/config/configNotifications.qml:114
+#: contents/ui/config/configNotifications.qml:121
 #: contents/ui/config/tabs/ConfigMiscTab.qml:55
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:151
 msgid "%1 minute"
 msgid_plural "%1 minutes"
 msgstr[0] ""
 msgstr[1] ""
 
 #: contents/ui/config/backup/BackupSection.qml:96
-#: contents/ui/config/configGeneral.qml:83
+#: contents/ui/config/configGeneral.qml:87
 msgid "%1 month"
 msgid_plural "%1 months"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/backup/BackupSection.qml:540
+#: contents/ui/config/backup/BackupSection.qml:537
 msgid "%1 month of this history is older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
 msgid_plural "%1 months of this history are older than the history the widget keeps, and would be removed right away. Raise \"Keep history for\" first, or import the settings too if the file keeps it longer."
 msgstr[0] ""
@@ -76,11 +115,11 @@ msgstr[1] ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:268
 #: contents/ui/components/sections/TimersSection.qml:385
-#: contents/ui/main.qml:128
+#: contents/ui/main.qml:161
 msgid "%1 of %2"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:414
+#: contents/ui/config/tabs/ConfigPanelTab.qml:458
 msgctxt "@info %1 size in points, %2 font family"
 msgid "%1 pt %2"
 msgstr ""
@@ -91,25 +130,79 @@ msgid_plural "%1 seconds"
 msgstr[0] ""
 msgstr[1] ""
 
+#: contents/ui/components/sections/FocusBreakdown.qml:148
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:120
+msgid "%1 session"
+msgid_plural "%1 sessions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/sections/FocusSection.qml:99
+msgid "%1 session finished today, %2 of focus"
+msgid_plural "%1 sessions finished today, %2 of focus"
+msgstr[0] ""
+msgstr[1] ""
+
 #: contents/ui/config/backup/BackupSection.qml:234
 msgid "%1 setting"
 msgid_plural "%1 settings"
 msgstr[0] ""
 msgstr[1] ""
 
+#: contents/ui/main.qml:264 contents/ui/panel/TooltipContent.qml:42
+msgid "%1 so far"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:58
+msgid "%1 sound"
+msgid_plural "%1 sounds"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:58
+msgid "%1 task"
+msgid_plural "%1 tasks"
+msgstr[0] ""
+msgstr[1] ""
+
 #: contents/ui/config/backup/BackupSection.qml:242
 #: contents/ui/config/backup/BackupSection.qml:328
-#: contents/ui/config/backup/BackupSection.qml:525
+#: contents/ui/config/backup/BackupSection.qml:522
 msgid "%1 timer"
 msgid_plural "%1 timers"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/configGeneral.qml:83
+#: contents/ui/components/focus/FocusTimerPage.qml:460
+msgid "%1 today"
+msgstr ""
+
+#: contents/ui/config/configGeneral.qml:87
 msgid "%1 year"
 msgid_plural "%1 years"
 msgstr[0] ""
 msgstr[1] ""
+
+#: contents/ui/components/sections/FocusReportSection.qml:136
+#, javascript-format
+msgctxt "A percentage"
+msgid "%1%"
+msgstr ""
+
+#: contents/ui/components/sections/FocusSection.qml:100
+msgid "%1, %2 of breaks"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:150
+#: contents/ui/components/format/TaskLabel.qml:35
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:248
+msgid "%1-minute timer"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:150
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:248
+msgid "%1-minute timer · %2 left"
+msgstr ""
 
 #: contents/ui/components/charts/lines/UsageGraph.qml:332
 #, javascript-format
@@ -143,57 +236,141 @@ msgctxt "@label chart axis, seconds"
 msgid "%1s"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:108
-msgid "0 means no warning."
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:572
+msgid "/path/to/calendar.ics or a folder"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:101
-msgid "12-hour"
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:77
+msgid "0 means no warning. The screen goal uses the same value."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:77
+msgid "0 means no warning. The timers use the same value."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:494
+msgid "1 min break per %1 min focus"
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:100
+msgid "12-hour"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:99
 msgid "24-hour"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:54
+msgid "A Pomodoro timer: focus sessions followed by short breaks, and a longer break after every few sessions. It only keeps time and tells you; nothing is blocked or closed."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:99
+msgid "A short to-do list of your own, kept on this computer. Choose a task in the Focus tab and the focus sessions are counted for it. Below, it can also show the tasks of KDE PIM and the to-dos of calendar files. Turning this off hides the sub-tab and keeps your tasks."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:88
+msgid "A task with its own timer is marked done"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:110
 #: contents/ui/components/sections/ReorderableSections.qml:442
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:152
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:578
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:636
 msgid "Add"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:91
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:133
+msgid "Add a task…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:229
+msgid "Add address"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:161
+msgid "Add files…"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:785
+msgid "Add task"
 msgstr ""
 
 #: contents/ui/components/sections/TimersSection.qml:289
 msgid "Add timer"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:442
+#: contents/ui/config/backup/BackupSection.qml:440
 msgid "Adds a file made by the export. Days and months that are already here are kept when they hold more time, so nothing is counted twice and importing the same file again changes nothing."
+msgstr ""
+
+#: contents/ui/components/format/AkonadiProblem.qml:36
+msgid "Akonadi's database could not be read."
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:204
 #: contents/ui/config/backup/BackupSection.qml:378
 #: contents/ui/config/backup/BackupSection.qml:393
+#: contents/ui/config/controls/AlarmSoundBox.qml:101
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:286
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:666
 msgid "All files (*)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:476
+#: contents/ui/config/backup/BackupSection.qml:473
 msgid "All recorded usage history will be deleted for good. Export it first if you want to keep a copy."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+#: contents/ui/components/focus/FocusTimerPage.qml:633
+msgid "All sounds"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:615
+msgid "All sounds, one after the other"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:248
 msgid "All the items next to each other, one line."
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:209
-msgid "Almost at the goal:"
+#: contents/ui/components/focus/FocusTimerPage.qml:633
+msgid "All: %1"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:128
-msgid "Almost out of time:"
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:201
+msgid "Allowed: you can add the address of a stream"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:321
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:41
+msgid "Almost at the goal"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:92
+msgid "Almost at the goal, daily goal:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:99
+msgid "Almost at the goal, schedule:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:41
+msgid "Almost out of time"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:92
+msgid "Almost out of time, daily limit:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:99
+msgid "Almost out of time, schedule:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:186
 msgid "Always left out:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:267
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:263
 msgid "An application without a color of its own gets one of these, the most used first."
 msgstr ""
 
@@ -201,16 +378,16 @@ msgstr ""
 msgid "Appearance"
 msgstr ""
 
-#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/DonutSection.qml:128
 #: contents/ui/components/sections/TimersSection.qml:498
 msgid "Application"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:245
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:242
 msgid "Application color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:246
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:243
 msgid "Application no. %1"
 msgstr ""
 
@@ -219,28 +396,37 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:64
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:63
 msgid "Applications first shown:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:180
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:50
 msgid "Applications:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:131
+#: contents/ui/config/tabs/ConfigPanelTab.qml:173
+msgid "Around the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:129
 msgid "As a clock"
 msgstr ""
 
+#: contents/ui/config/controls/AlarmSoundBox.qml:101
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:286
+msgid "Audio files (*.ogg *.oga *.opus *.mp3 *.flac *.wav *.m4a *.aac *.wma *.aif *.aiff *.ape *.mka *.wv *.mpc *.webm)"
+msgstr ""
+
 #: contents/ui/config/editors/AppColorsEditor.qml:190
-#: contents/ui/config/tabs/ConfigPanelTab.qml:297
+#: contents/ui/config/tabs/ConfigPanelTab.qml:342
 msgid "Automatic"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+#: contents/ui/config/tabs/ConfigPanelTab.qml:430
 msgid "Automatic (the system font)"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:306
+#: contents/ui/config/tabs/ConfigPanelTab.qml:350
 msgid "Automatic fits as many rows as the panel's height allows. Items that do not fit take turns."
 msgstr ""
 
@@ -253,15 +439,23 @@ msgctxt "@label average usage in a chart, %1 is a duration like 2h 15m"
 msgid "Avg. %1"
 msgstr ""
 
+#: contents/ui/components/focus/FocusTimerPage.qml:366
+msgid "Back to %1 minutes, the length in the settings"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:366
+msgid "Back to %1 minutes, the length of the task"
+msgstr ""
+
 #: contents/ui/config/editors/AppColorsEditor.qml:211
 msgid "Back to automatic"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:257
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:254
 msgid "Back to the default colors"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:408
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:75
 msgid "Backup"
 msgstr ""
 
@@ -269,83 +463,188 @@ msgstr ""
 msgid "Bars"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:453
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:159
+msgid "Behavior"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:497
 msgid "Bold"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:388
+msgid "Break"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:496
+msgid "Break 1:%1"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:57
+msgid "Break earned: %1 min"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:80
+msgid "Break ends"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:199
+msgid "Break ends:"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:140
+msgid "Break is over"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:206
+msgid "Break is waiting:"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:132
+msgid "Break started"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:70
+msgid "Break starts"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:192
+msgid "Break starts:"
+msgstr ""
+
+#: contents/ui/components/sections/FocusReportSection.qml:97
+msgid "Break time"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:388
+#: contents/ui/components/sections/FocusSection.qml:127
+msgid "Break · %1 min"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:163
+msgid "Breaks:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:525
+msgid "Brings the open to-dos (VTODO) of iCalendar files (.ics) in as tasks, for example the files of KOrganizer or of Akonadi's “iCal” calendar resources, a folder of .ics files, or an export from Thunderbird or Nextcloud. It only reads: nothing is written to the files, nothing is sent anywhere, and only the title, state and due date of each to-do are kept. A to-do that is finished in the file is marked done here; finishing a task here does not change the file. A task that you hide stays hidden. The paths are kept in this widget's settings and are not part of the backup."
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:186
 msgid "Browse…"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "Bullet  •"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:335
+#: contents/ui/popup/ReportsView.qml:361
 msgid "By day"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:342
+#: contents/ui/popup/ReportsView.qml:368
 msgid "By month"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:338 contents/ui/popup/ReportsView.qml:345
+#: contents/ui/popup/ReportsView.qml:364 contents/ui/popup/ReportsView.qml:371
 msgid "By week"
 msgstr ""
 
 #: contents/ui/components/sections/CalendarSection.qml:249
-#: contents/ui/popup/DashboardView.qml:221
+#: contents/ui/popup/DashboardView.qml:245
 msgid "Calendar"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:666
+msgid "Calendar files (*.ics)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:510
+msgid "Calendar files:"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:418
 #: contents/ui/components/sections/TimersSection.qml:626
-#: contents/ui/config/backup/BackupSection.qml:561
+#: contents/ui/config/backup/BackupSection.qml:558
 msgid "Cancel"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:87
 #: contents/ui/components/sections/CategoriesGroup.qml:35
-#: contents/ui/popup/DashboardView.qml:139
-#: contents/ui/popup/DashboardView.qml:205
+#: contents/ui/popup/DashboardView.qml:155
+#: contents/ui/popup/DashboardView.qml:229
 msgid "Categories"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:205
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:74
 msgid "Categories are worked out from the time of the applications, so they need Applications to be turned on."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:190
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:60
 msgid "Categories:"
 msgstr ""
 
-#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/DonutSection.qml:128
 #: contents/ui/components/sections/TimersSection.qml:498
 msgid "Category"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:302
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:297
 msgid "Category color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+#: contents/ui/config/tabs/ConfigPanelTab.qml:384
 msgid "Change at once"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:315
+#: contents/ui/config/tabs/ConfigPanelTab.qml:359
 msgid "Change rows every:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:156
+#: contents/ui/components/focus/FocusTaskRow.qml:201
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:272
+msgid "Change the due date"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:211
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:290
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:292
+msgid "Change the title"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:102
 msgid "Check screen lock every (seconds):"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:406
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:412
+msgid "Check what KDE PIM has"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:450
 msgid "Choose Font…"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:88
+#: contents/ui/config/tabs/ConfigPanelTab.qml:90
 msgid "Choose a Panel Font"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:664
+msgid "Choose a calendar file"
+msgstr ""
+
+#: contents/ui/config/controls/AlarmSoundBox.qml:47
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:594
+msgid "Choose a file…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:672
+msgid "Choose a folder with calendar files"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:600
+msgid "Choose a folder…"
+msgstr ""
+
+#: contents/ui/config/controls/AlarmSoundBox.qml:98
+msgid "Choose a sound"
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:201
@@ -356,23 +655,35 @@ msgstr ""
 msgid "Choose an application…"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:132
+#: contents/ui/config/tabs/ConfigPanelTab.qml:134
 msgid "Choose an icon"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:359
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:284
+msgid "Choose sounds"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:403
 msgid "Choose what the panel shows and drag the items by their handle to put them in order. A goal or timer that is not set is left out."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:502
+#: contents/ui/config/backup/BackupSection.qml:499
 msgid "Choose what to import from %1."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:193
+msgid "Clear done"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:359
+msgid "Clear the done tasks"
 msgstr ""
 
 #: contents/ui/components/charts/lines/UsageGraph.qml:774
 msgid "Click to open"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:288
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:154
 msgid "Close the list"
 msgstr ""
 
@@ -380,23 +691,23 @@ msgstr ""
 msgid "Color of %1"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:225
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:222
 msgid "Colors: applications"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:288
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:283
 msgid "Colors: categories"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:185
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:182
 msgid "Colors: screen time"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:135
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:133
 msgid "Configure button:"
 msgstr ""
 
-#: contents/ui/popup/FullRepresentation.qml:123
+#: contents/ui/popup/FullRepresentation.qml:139
 msgid "Configure…"
 msgstr ""
 
@@ -405,7 +716,7 @@ msgstr ""
 msgid "Content"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:113
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:61
 msgid "Count time for:"
 msgstr ""
 
@@ -417,8 +728,12 @@ msgstr ""
 msgid "Counted since the timer was set or last reset"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:109
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:57
 msgid "Counting"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:55
+msgid "Counting up"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:403
@@ -431,12 +746,20 @@ msgstr ""
 msgid "Counts from the moment you save it."
 msgstr ""
 
+#: contents/ui/components/focus/FocusTimerPage.qml:61
+msgid "Counts up, with no time limit"
+msgstr ""
+
+#: contents/ui/components/widgets/TemplateChoices.qml:35
+msgid "Custom"
+msgstr ""
+
 #: contents/ui/components/widgets/ScheduleEditor.qml:119
 msgctxt "Custom choice of days"
 msgid "Custom"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "Custom…"
 msgstr ""
 
@@ -444,14 +767,7 @@ msgstr ""
 msgid "Daily average"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:221
-#: contents/ui/config/configNotifications.qml:259
-msgid "Daily goal:"
-msgstr ""
-
 #: contents/ui/components/sections/TimersSection.qml:578
-#: contents/ui/config/configNotifications.qml:140
-#: contents/ui/config/configNotifications.qml:178
 msgid "Daily limit:"
 msgstr ""
 
@@ -463,16 +779,16 @@ msgstr ""
 msgid "Daily screen time:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "Dash  –"
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:47
-#: contents/ui/popup/FullRepresentation.qml:86
+#: contents/ui/popup/FullRepresentation.qml:101
 msgid "Dashboard"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:166
+#: contents/ui/config/tabs/ConfigMiscTab.qml:162
 msgid "Dashboard:"
 msgstr ""
 
@@ -492,10 +808,14 @@ msgstr ""
 msgid "Days:"
 msgstr ""
 
+#: contents/ui/components/widgets/TemplateChoices.qml:29
+msgid "Deep work"
+msgstr ""
+
 #: contents/ui/config/controls/ColorField.qml:71
 #: contents/ui/config/controls/ColorSwatch.qml:64
-#: contents/ui/config/editors/MessageEditor.qml:99
-#: contents/ui/config/tabs/ConfigPanelTab.qml:138
+#: contents/ui/config/editors/MessageEditor.qml:113
+#: contents/ui/config/tabs/ConfigPanelTab.qml:140
 msgid "Default"
 msgstr ""
 
@@ -503,43 +823,92 @@ msgstr ""
 msgid "Default tab:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:479
+#: contents/ui/config/backup/BackupSection.qml:476
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:94
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:114
 msgid "Delete"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:454
+#: contents/ui/config/backup/BackupSection.qml:452
 msgid "Delete all history…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:79
+msgid "Delete all tasks…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:68
+msgid "Delete focus history…"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:332
 msgid "Delete goal"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:63
+msgid "Delete sessions:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:75
+msgid "Delete tasks:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:224
+#: contents/ui/components/focus/HiddenTasks.qml:96
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:308
+msgid "Delete the task"
+msgstr ""
+
 #: contents/ui/components/sections/TimersSection.qml:449
 msgid "Delete timer"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:449
+#: contents/ui/config/backup/BackupSection.qml:447
 msgid "Delete:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:463
+#: contents/ui/components/format/TaskSource.qml:28
+msgid "Deleted in KDE PIM (Akonadi)"
+msgstr ""
+
+#: contents/ui/config/backup/BackupSection.qml:460
 msgid "Deletes the recorded usage history from this computer. The timers, the screen goal and the settings are kept."
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:30
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:159
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:156
 msgctxt "App category"
 msgid "Development"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+#: contents/ui/config/tabs/ConfigPanelTab.qml:542
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:41
 msgid "Disabled"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:121
+msgid "Do Not Disturb is switched on as a focus session starts (Focus settings), so the “Focus starts” popup may only appear in the notification history."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:196
+msgid "Do Not Disturb:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:661
+msgid "Don't show again"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:551
 #: contents/ui/components/sections/ReorderableSections.qml:352
 msgid "Done"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:188
+msgid "Done (%1)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:214
+msgid "Done: %1"
 msgstr ""
 
 #: contents/ui/components/sections/ReorderableSections.qml:337
@@ -550,11 +919,28 @@ msgstr ""
 msgid "Drawn as"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+#: contents/ui/config/tabs/ConfigPanelTab.qml:530
 msgid "Drawn like the rest"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:274
+#: contents/ui/components/format/DueFormat.qml:47
+msgid "Due %1"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:104
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:145
+msgid "Due date (optional)"
+msgstr ""
+
+#: contents/ui/components/format/DueFormat.qml:41
+msgid "Due today"
+msgstr ""
+
+#: contents/ui/components/format/DueFormat.qml:44
+msgid "Due tomorrow"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:270
 msgid "Each application:"
 msgstr ""
 
@@ -562,11 +948,11 @@ msgstr ""
 msgid "Each circle shows how the day was split between applications, like the one above."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:149
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:95
 msgid "Each of these applications is credited with the whole time, so the times of the applications can add up to more than the day's total. The total counts the time in which at least one of them was in use."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:125
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:123
 msgid "Edit button:"
 msgstr ""
 
@@ -578,11 +964,11 @@ msgstr ""
 msgid "Edit screen goal"
 msgstr ""
 
-#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:151
 msgid "Edit the Dashboard"
 msgstr ""
 
-#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:151
 msgid "Edit the Reports"
 msgstr ""
 
@@ -592,12 +978,20 @@ msgid "Edit timer"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:36
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:165
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:162
 msgctxt "App category"
 msgid "Education"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:498
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:168
+msgid "Empty my list…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:265
+msgid "Empty the list"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:542
 msgid "Enabled"
 msgstr ""
 
@@ -610,11 +1004,21 @@ msgstr ""
 msgid "Ends at %1"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:74
+#: contents/ui/components/format/NotificationTexts.qml:101
 msgid "Ends at {end}, in {left}."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:125
+#: contents/ui/components/format/NotificationTexts.qml:133
+msgid "Enjoy your {minutes}-minute break."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:41
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:33
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:33
+msgid "Events"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:73
 msgid "Every application with a visible window"
 msgstr ""
 
@@ -627,19 +1031,35 @@ msgstr ""
 msgid "Every day, all day"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:133
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:81
 msgid "Every open application, even minimized"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:111
+msgid "Every recorded focus session and break will be deleted from this computer for good. The tasks, the usage history and the settings are kept."
 msgstr ""
 
 #: contents/ui/components/sections/ReorderableSections.qml:407
 msgid "Every section is on this page."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:288
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:91
+msgid "Every task will be deleted from this computer for good. The focus sessions are kept, without a task."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:175
+msgid "Everything is done."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:42
+msgid "Everything stays on this computer, in a database of its own (separate from the usage history); nothing is sent anywhere (the one exception is an internet address that you add to the Sounds and then play). For each focus session the start and end, how long it ran and whether it was finished are stored, and which task it was for (as a number; the title is only kept with the task itself). For each break of a minute or more the start and end, how long it ran and its kind are stored. Your tasks (with their due dates) and the list of sounds (the names, and the file or internet address of each) are stored as you typed or picked them. When the monitoring of applications is on (General settings), the five applications used most during the session are stored too; the applications you excluded there never are. Sessions and breaks, and tasks that have been done for longer, are deleted after the time set in General settings > Keep history for."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:154
 msgid "Exclude an application…"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:220
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:88
 msgid "Excluded applications"
 msgstr ""
 
@@ -655,29 +1075,147 @@ msgstr ""
 msgid "Export:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:340
+#: contents/ui/config/tabs/ConfigPanelTab.qml:384
 msgid "Fade between the rows"
 msgstr ""
 
-#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:135
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:529
+msgid "Files and folders:"
+msgstr ""
+
+#: contents/ui/main.qml:75 contents/ui/popup/FullRepresentation.qml:151
 msgid "Finish editing"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:51
+#: contents/ui/components/sections/FocusReportSection.qml:129
+msgid "Finished"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:702
+msgid "Finished sessions"
+msgstr ""
+
+#: contents/ui/config/configNotifications.qml:111
 msgid "Firefox"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:374
+#: contents/ui/components/core/FocusEngine.qml:119
+msgid "Flow"
+msgstr ""
+
+#: contents/ui/components/core/FocusEngine.qml:121
+#: contents/ui/components/sections/FocusBreakdown.qml:66
+msgid "Flow break"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:82
+#: contents/ui/components/sections/FocusBreakdown.qml:66
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:140
+msgid "Flowmodoro"
+msgstr ""
+
+#: contents/config/config.qml:40
+#: contents/ui/components/core/FocusEngine.qml:121
+#: contents/ui/components/sections/FocusReportSection.qml:65
+#: contents/ui/components/sections/FocusSection.qml:54
+#: contents/ui/config/configNotifications.qml:323 contents/ui/main.qml:280
+#: contents/ui/popup/DashboardView.qml:221
+#: contents/ui/popup/FullRepresentation.qml:101
+#: contents/ui/popup/ReportsView.qml:417
+msgid "Focus"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:184
+msgid "Focus (minutes):"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:60
+msgid "Focus ends"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:185
+msgid "Focus ends:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:211
+msgid "Focus is waiting:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:176
+msgid "Focus on it"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:75
+msgid "Focus session (minutes):"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:136
+msgid "Focus session finished"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:128
+msgid "Focus session started"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:174
+msgid "Focus sessions:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:50
+msgid "Focus starts"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:178
+msgid "Focus starts:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:693
+#: contents/ui/components/sections/FocusReportSection.qml:88
+msgid "Focus time"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:62
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:34
+msgid "Focus timer"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:38
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
+msgid "Focus timer:"
+msgstr ""
+
+#: contents/ui/main.qml:273
+msgid "Focus today (%1 session finished)"
+msgid_plural "Focus today (%1 sessions finished)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:137
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:230
+msgid "Focus:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:176
+msgid "Focusing on it"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:418
 msgid "Font"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:382
+#: contents/ui/config/tabs/ConfigPanelTab.qml:426
 msgid "Font:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:81
+#: contents/ui/config/configGeneral.qml:85
 msgid "Forever"
 msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:438
+msgid "Found %1 task in KDE PIM (%2 open)."
+msgid_plural "Found %1 tasks in KDE PIM (%2 open)."
+msgstr[0] ""
+msgstr[1] ""
 
 #: contents/ui/components/widgets/AppPicker.qml:50
 msgid "Found the installed application %1."
@@ -694,21 +1232,25 @@ msgid "Friday"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:31
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:160
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:157
 msgctxt "App category"
 msgid "Games"
 msgstr ""
 
-#: contents/config/config.qml:25
+#: contents/config/config.qml:25 contents/ui/config/configGeneral.qml:129
 msgid "General"
 msgstr ""
 
-#: contents/ui/config/editors/MessageEditor.qml:103
+#: contents/ui/config/editors/MessageEditor.qml:117
 msgid "Go back to the default title and text"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:650
-#: contents/ui/panel/PanelContent.qml:111
+#: contents/ui/components/focus/FocusTimerPage.qml:397
+msgid "Go to the break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:692
+#: contents/ui/panel/PanelContent.qml:113
 msgid "Goal"
 msgstr ""
 
@@ -717,11 +1259,16 @@ msgid "Goal %1"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:268
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:51
 msgid "Goal reached"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:247
-msgid "Goal reached:"
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:106
+msgid "Goal reached, daily goal:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:113
+msgid "Goal reached, schedule:"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:105
@@ -729,64 +1276,92 @@ msgid "Goal: %1 of screen time a day"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:32
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:161
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:158
 msgctxt "App category"
 msgid "Graphics"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:90
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:131
+msgid "Hear it"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:89
 msgid "Height:"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigPanelTab.qml:173
+#: contents/ui/config/tabs/ConfigPanelTab.qml:186
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:57
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:68
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:79
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:116
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:126
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:137
 msgid "Hidden"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+#: contents/ui/components/focus/HiddenTasks.qml:47
+msgid "Hidden tasks (%1)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:218
 msgid "Hidden, only the icon"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+#: contents/ui/config/tabs/ConfigPanelTab.qml:154
 msgid "Hidden, only the information"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:365
+#: contents/ui/components/focus/FocusTaskRow.qml:224
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:308
+msgid "Hide the task (it is not deleted where it came from)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:35
 msgid "History"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:394
+#: contents/ui/config/configGeneral.qml:137
+msgid "History and Backup"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:62
 msgid "History is kept for %1: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so a long history stays small. Anything older than %1 is deleted for good; use Export below to keep a copy."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:392
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:60
 msgid "History is kept for ever: day by day for the last year, and as monthly totals before that. Monthly totals take very little space, so even a very long history stays small."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:579
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:200
+msgid "Hold back notifications while a focus session runs"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:623
 msgctxt "Horizontal offset"
 msgid "Horizontal:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:99
+#: contents/ui/components/focus/FocusTimerPage.qml:492
+msgid "How long the Flowmodoro break is"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:110
 msgid "How many (up to 5):"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:287
-#: contents/ui/config/tabs/ConfigPanelTab.qml:114
+#: contents/ui/config/editors/PanelItemsEditor.qml:293
+#: contents/ui/config/tabs/ConfigPanelTab.qml:116
 msgid "Icon"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:119
+#: contents/ui/config/tabs/ConfigPanelTab.qml:121
 msgid "Icon:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:554
+#: contents/ui/config/backup/BackupSection.qml:551
 msgid "Import"
 msgstr ""
 
@@ -794,11 +1369,11 @@ msgstr ""
 msgid "Import from a JSON file"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:433
+#: contents/ui/config/backup/BackupSection.qml:432
 msgid "Import from a JSON file…"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:428
+#: contents/ui/config/backup/BackupSection.qml:427
 msgid "Import:"
 msgstr ""
 
@@ -806,45 +1381,78 @@ msgstr ""
 msgid "Imported %1."
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:117
+#: contents/ui/components/format/TaskSource.qml:31
+msgid "Imported from KDE PIM (Akonadi)"
+msgstr ""
+
+#: contents/ui/components/format/TaskSource.qml:33
+msgid "Imported from a calendar file"
+msgstr ""
+
+#: contents/ui/components/format/TaskSource.qml:33
+msgid "Imported from your calendar"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:403
+msgid "Imports your tasks from KDE Akonadi, where Kontact, KOrganizer and Zanshin keep them, including those of the accounts they sync (Google, Nextcloud, …). Akonadi's database on this computer is only read, with its own command (sqlite3, mariadb or psql): nothing is written or sent anywhere, and only the title, state and due date of each task are kept. Marking a task done or hiding it here does not change it in KDE PIM; a task finished there is marked done here."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:124
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:124
 msgid "In a message you can use {name} (the application, category or \"Screen time\"), {used} (time used today), {limit} (the limit or goal), {left} (time left) and {end} (the end time of a schedule). Leave a field empty to use the default."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:180
+#: contents/ui/components/widgets/DuePicker.qml:83
+msgid "In a week"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:226
 msgid "In the System Tray, in a vertical panel and on the desktop only the icon is shown."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:129
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:222
+msgid "In these messages you can use {minutes} (the length of the phase that starts or ended), {next} (the length of the next one, in minutes) and {count} (focus sessions finished today)."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:127
 msgid "In words"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:300
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:166
 msgid "Include all again"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:276
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:142
 msgid "Include this application again"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:161
+#: contents/ui/config/tabs/ConfigPanelTab.qml:208
 msgid "Information"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:167
+#: contents/ui/config/tabs/ConfigPanelTab.qml:214
 msgid "Information:"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:28
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:157
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:154
 msgctxt "App category"
 msgid "Internet"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:459
+#: contents/ui/config/configFocus.qml:396
+msgid "Internet addresses are not allowed: turn them on above first."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:192
+msgid "Internet addresses:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:503
 msgid "Italic"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:349
+#: contents/ui/config/tabs/ConfigPanelTab.qml:393
 msgid "Items"
 msgstr ""
 
@@ -853,15 +1461,35 @@ msgstr ""
 msgid "JSON files (*.json)"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:369
+#: contents/ui/components/format/AkonadiProblem.qml:28
+msgid "KDE PIM (Akonadi) is not running, so its tasks cannot be read now. Open Kontact, KOrganizer or Zanshin and try again."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:436
+msgid "KDE PIM was read, but it has no tasks."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:386
+msgid "KDE PIM:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:39
 msgid "Keep history for:"
+msgstr ""
+
+#: contents/ui/components/format/ScanSchedule.qml:42
+msgid "Last scan: %1 · Next scan: %2"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:723
+msgid "Latest sessions"
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:204
 msgid "Launchers (*.desktop)"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:189
+#: contents/ui/config/tabs/ConfigPanelTab.qml:235
 msgid "Layout:"
 msgstr ""
 
@@ -874,7 +1502,15 @@ msgstr ""
 msgid "Legend:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:123
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:59
+msgid "Lengths"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:472
+msgid "Lengths of focus and break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMiscTab.qml:121
 msgid "Lengths of time:"
 msgstr ""
 
@@ -883,11 +1519,19 @@ msgid "Limit %1"
 msgstr ""
 
 #: contents/ui/components/sections/TimersSection.qml:385
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:51
 msgid "Limit reached"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:166
-#: contents/ui/config/tabs/ConfigPanelTab.qml:483
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:106
+msgid "Limit reached, daily limit:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:113
+msgid "Limit reached, schedule:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:527
 msgid "Limit reached:"
 msgstr ""
 
@@ -899,6 +1543,10 @@ msgstr ""
 msgid "Lines"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigPanelTab.qml:182
+msgid "Live time:"
+msgstr ""
+
 #: contents/ui/components/widgets/ShowMoreButton.qml:44
 msgid "Load more"
 msgstr ""
@@ -908,27 +1556,69 @@ msgstr ""
 msgid "Locked"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:204
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:201
 msgid "Locked screen color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:115
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:113
 msgid "Locked screen:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+#: contents/ui/config/tabs/ConfigPanelTab.qml:261
 msgid "Long (2 hours 5 minutes)"
+msgstr ""
+
+#: contents/ui/components/core/FocusEngine.qml:121
+#: contents/ui/components/focus/FocusTimerPage.qml:88
+#: contents/ui/components/sections/FocusBreakdown.qml:66
+msgid "Long break"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:186
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:99
+msgid "Long break (minutes):"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:111
+msgid "Long break after:"
+msgstr ""
+
+#: contents/ui/components/widgets/TemplateChoices.qml:28
+msgid "Long focus"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:606
+msgid "Look for calendar files"
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:175
 msgid "Looking for installed applications…"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:386
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:412
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:606
+msgid "Looking…"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:430
 msgid "Manual"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:171
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:170
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:84
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:84
+msgid "Messages"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:144
+msgid "Minutes of focus for 1 minute of break:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:195
+msgid "Minutes:"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:180
 msgid "Misc"
 msgstr ""
 
@@ -942,11 +1632,12 @@ msgctxt "Day of the week"
 msgid "Monday"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:166
+#: contents/ui/config/configGeneral.qml:133
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:36
 msgid "Monitoring"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:80
+#: contents/ui/popup/ReportsView.qml:90
 msgid "Month"
 msgstr ""
 
@@ -954,25 +1645,29 @@ msgstr ""
 msgid "Month first"
 msgstr ""
 
-#: contents/ui/components/sections/DonutSection.qml:110
+#: contents/ui/components/sections/DonutSection.qml:128
 msgid "Most used"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:246 contents/ui/main.qml:193
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:243 contents/ui/main.qml:226
 msgid "Most used application"
 msgstr ""
 
-#: contents/ui/main.qml:193 contents/ui/popup/ReportsView.qml:269
-#: contents/ui/popup/ReportsView.qml:399
+#: contents/ui/main.qml:226 contents/ui/popup/ReportsView.qml:295
+#: contents/ui/popup/ReportsView.qml:433
 msgid "Most used applications"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:87
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:98
 msgid "Most used applications:"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:255 contents/ui/popup/ReportsView.qml:391
+#: contents/ui/popup/ReportsView.qml:281 contents/ui/popup/ReportsView.qml:425
 msgid "Most used categories"
+msgstr ""
+
+#: contents/ui/components/sections/FocusReportSection.qml:159
+msgid "Most used while focusing"
 msgstr ""
 
 #: contents/ui/components/sections/SectionFrame.qml:160
@@ -984,17 +1679,31 @@ msgid "Move up"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:29
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:158
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:155
 msgctxt "App category"
 msgid "Multimedia"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+#: contents/ui/config/tabs/ConfigPanelTab.qml:240
 msgid "Multiple lines"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:298
+#: contents/ui/config/configFocus.qml:558
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:35
+msgid "Music"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:39
+msgid "Music:"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:304
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:224
 msgid "Name"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:151
+msgid "Never"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:360
@@ -1005,28 +1714,45 @@ msgstr ""
 msgid "New timer"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:317
+#: contents/ui/popup/ReportsView.qml:343
 msgid "Next day"
 msgstr ""
 
 #: contents/ui/components/sections/CalendarSection.qml:277
-#: contents/ui/popup/ReportsView.qml:317
+#: contents/ui/components/widgets/DuePicker.qml:116
+#: contents/ui/popup/ReportsView.qml:343
 msgid "Next month"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:317
+#: contents/ui/components/focus/FocusTimerPage.qml:641
+msgid "Next sound"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:141
+msgid "Next up: a {next}-minute focus session."
+msgstr ""
+
+#: contents/ui/popup/ReportsView.qml:343
 msgid "Next week"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:317
+#: contents/ui/popup/ReportsView.qml:343
 msgid "Next year"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:618
+msgid "No .ics file was found in the usual places (the folders .local/share, Documents, Downloads and Calendars of your home folder, three levels down). Akonadi keeps the file of a calendar resource where its settings say, in KOrganizer or in Settings > Personal Information > Calendar; add that file or folder by hand."
+msgstr ""
+
+#: contents/ui/components/format/AkonadiProblem.qml:25
+msgid "No KDE PIM (Akonadi) data was found on this computer. Add your tasks or your account in KOrganizer, Kontact or Zanshin first."
 msgstr ""
 
 #: contents/ui/config/editors/AppColorsEditor.qml:225
 msgid "No application has been recorded yet. It is listed here once it has been used."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:238
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:105
 msgid "No application is left out."
 msgstr ""
 
@@ -1039,8 +1765,43 @@ msgstr ""
 msgid "No applications found."
 msgstr ""
 
+#: contents/ui/components/widgets/DuePicker.qml:90
+msgid "No due date"
+msgstr ""
+
+#: contents/ui/components/sections/FocusSection.qml:97
+msgid "No focus session yet today"
+msgstr ""
+
 #: contents/ui/components/sections/ScreenGoalSection.qml:215
 msgid "No goal yet. Set a daily screen time goal and you will get a notification when you are nearly there and when you reach it."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:85
+msgid "No music yet. The widget comes without any: add your own files below."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:574
+msgid "No open tasks. Add some in the Tasks tab to count the sessions for them."
+msgstr ""
+
+#: contents/ui/components/core/FocusSoundCatalog.qml:77
+#: contents/ui/components/core/FocusSoundCatalog.qml:80
+#: contents/ui/components/core/FocusSoundCatalog.qml:83
+msgid "No sound"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:94
+#: contents/ui/components/focus/FocusTimerPage.qml:577
+msgid "No task"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:179
+msgid "No tasks yet."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:175
+msgid "No tasks yet. Add one above, then choose “Focus on it” to count your focus sessions for it."
 msgstr ""
 
 #: contents/ui/components/sections/TimersSection.qml:297
@@ -1060,28 +1821,40 @@ msgid "No usage recorded in this month."
 msgstr ""
 
 #: contents/ui/components/sections/AppsGroup.qml:109
-#: contents/ui/components/sections/DonutSection.qml:171
+#: contents/ui/components/sections/DonutSection.qml:189
 msgid "No usage recorded yet"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "None"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:562
+msgid "None yet. Add a file or a folder."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:201
+msgid "Not allowed: only files on this computer"
 msgstr ""
 
 #: contents/ui/components/widgets/AppPicker.qml:50
 msgid "Not an installed application: it is recognised by its window name “%1”."
 msgstr ""
 
+#: contents/ui/config/configFocus.qml:385
+msgid "Not every file could be added (the list holds up to 50 sounds, and only files on this computer can be added here)."
+msgstr ""
+
 #: contents/ui/components/widgets/AppPicker.qml:191
 msgid "Not in the list? Pick its launcher (.desktop file) or the program itself."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:224
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:92
 msgid "Not monitored:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:173
-#: contents/ui/config/configGeneral.qml:183
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:43
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:53
 msgid "Not recorded"
 msgstr ""
 
@@ -1090,7 +1863,16 @@ msgstr ""
 msgid "Not running now"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:195
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:455
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:657
+msgid "Not scheduled"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:199
+msgid "Not shown, the icon stays"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:65
 msgid "Not used"
 msgstr ""
 
@@ -1098,36 +1880,66 @@ msgstr ""
 msgid "Nothing to show yet"
 msgstr ""
 
-#: contents/config/config.qml:35 contents/ui/config/configNotifications.qml:79
+#: contents/ui/config/controls/EventTable.qml:63
+msgid "Notification popup"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:118
+msgid "Notification popup: %1"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:73
+msgid "Notification sound"
+msgstr ""
+
+#: contents/config/config.qml:35
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:34
 msgid "Notifications"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:83
-#: contents/ui/config/configNotifications.qml:290
+#: contents/ui/config/configNotifications.qml:342
+msgid "Notifications are turned off, so no notification is shown and no sound is played, and these settings are read-only. Turn them on under General."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:38
 msgid "Notifications:"
-msgstr ""
-
-#: contents/ui/config/configNotifications.qml:133
-#: contents/ui/config/configNotifications.qml:214
-msgid "Notify shortly before the end"
-msgstr ""
-
-#: contents/ui/config/configNotifications.qml:252
-msgid "Notify when the goal is reached"
-msgstr ""
-
-#: contents/ui/config/configNotifications.qml:171
-msgid "Notify when the limit is reached"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:81
 #: contents/ui/components/sections/ScreenStats.qml:39
-#: contents/ui/config/configNotifications.qml:87
 msgid "Off"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:391
+msgid "Off: KDE PIM is not read"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:514
+msgid "Off: no calendar file is read"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:43
+msgid "Off: no music"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:42
+msgid "Off: no notification and no notification sound"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:102
+msgid "Off: no sound for any event"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:43
+msgid "Off: the Focus tab, its sections and the timer are hidden"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:76
+msgid "Off: the Tasks sub-tab is hidden"
+msgstr ""
+
 #: contents/ui/components/format/CategoryNames.qml:33
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:162
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:159
 msgctxt "App category"
 msgid "Office"
 msgstr ""
@@ -1136,33 +1948,61 @@ msgstr ""
 msgid "Older days of this month are only kept as part of the monthly total."
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:87
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:42
 msgid "On"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:194
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:391
+msgid "On: its tasks are shown on the Tasks sub-tab"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:43
+msgid "On: the Timer page has a play button for your music"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:514
+msgid "On: the files are read when the Tasks sub-tab is opened"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:240
 msgid "One line"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:313
+msgid "One minute less (or scroll down over the circle)"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:336
+msgid "One minute more (or scroll up over the circle)"
 msgstr ""
 
 #: contents/ui/components/widgets/ScheduleEditor.qml:99
 msgid "Only on a schedule"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:148
+#: contents/ui/components/focus/FocusTimerPage.qml:656
+msgid "Open settings"
+msgstr ""
+
+#: contents/ui/components/sections/FocusSection.qml:60
+msgid "Open the Focus tab"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:145
 msgid "Opens these settings from the popup. In the System Tray the tray's own settings button is used instead."
 msgstr ""
 
-#: contents/ui/components/sections/DonutSection.qml:83
+#: contents/ui/components/sections/DonutSection.qml:101
 msgid "Other"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:38
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:167
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:164
 msgctxt "App category"
 msgid "Other"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:231
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:228
 msgid "Other applications:"
 msgstr ""
 
@@ -1174,15 +2014,47 @@ msgstr ""
 msgid "Over the limit by %1"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:159
+#: contents/ui/components/format/DueFormat.qml:47
+msgid "Overdue · %1"
+msgstr ""
+
+#: contents/ui/config/controls/AlarmSoundBox.qml:45
+msgid "Own file: %1"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:168
 msgid "Panel"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:363
+#: contents/ui/popup/ReportsView.qml:389
 msgid "Part of this period is only known as a monthly total, so some bars are incomplete."
 msgstr ""
 
-#: contents/ui/popup/FullRepresentation.qml:106
+#: contents/ui/components/focus/FocusTimerPage.qml:375
+#: contents/ui/components/sections/FocusSection.qml:135
+msgid "Pause"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:189
+msgid "Pause a focus session while the screen is locked"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:596
+msgid "Pause music"
+msgstr ""
+
+#: contents/ui/main.qml:112
+msgid "Pause the focus timer"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:53
+#: contents/ui/components/focus/FocusTimerPage.qml:64
+msgid "Paused"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:53
+#: contents/ui/components/focus/FocusTimerPage.qml:64
+#: contents/ui/popup/FullRepresentation.qml:122
 msgid "Paused while the screen is locked"
 msgstr ""
 
@@ -1190,49 +2062,124 @@ msgstr ""
 msgid "Pick at least one day."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "Pipe  |"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:111
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:211
+msgid "Plasma's own Do Not Disturb is switched on when a focus session starts and off when it is paused, stopped or over, so other applications stay quiet while you work. It ends a few seconds before the planned end of the session, so the “session finished” message of this widget is shown, and it ends by itself even if Plasma is restarted. Nothing is changed if Do Not Disturb is already on (by you, by a schedule or by an application), and if you switch it off yourself during a session it stays off. Notifications that arrive meanwhile are kept in the notification history."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:596
+msgid "Play music"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:54
+msgid "Play while I focus"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:61
+msgid "Play:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:79
+#: contents/ui/components/sections/FocusBreakdown.qml:66
+#: contents/ui/components/widgets/TemplateChoices.qml:27
+msgid "Pomodoro"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:109
 msgid "Popup header"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:619
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:473
+msgid "Press “Apply” to start scanning."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:662
 msgid "Preview:"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:302
+#: contents/ui/popup/ReportsView.qml:328
 msgid "Previous day"
 msgstr ""
 
 #: contents/ui/components/sections/CalendarSection.qml:261
-#: contents/ui/popup/ReportsView.qml:302
+#: contents/ui/components/widgets/DuePicker.qml:103
+#: contents/ui/popup/ReportsView.qml:328
 msgid "Previous month"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:302
+#: contents/ui/popup/ReportsView.qml:328
 msgid "Previous week"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:302
+#: contents/ui/popup/ReportsView.qml:328
 msgid "Previous year"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:87
+#: contents/ui/config/configFocus.qml:566
+msgid "Privacy"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:34
+msgid "Privacy and data"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:97
+msgid "Put “Focus” or “Break” in front of the time. With neither icon nor name it shows it anyway. Shown only while a focus session or break is running."
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:91
 msgid "Put “Goal” in front of the goal"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:85
+#: contents/ui/config/editors/PanelItemsEditor.qml:89
 msgid "Put “Screen time” in front of the time"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:173
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:647
+msgid "Read the files every (minutes):"
+msgstr ""
+
+#: contents/ui/components/format/AkonadiProblem.qml:34
+msgid "Reading KDE PIM needs the “sqlite3” command, which was not found. Install it with your package manager (the package is usually called sqlite3 or sqlite)."
+msgstr ""
+
+#: contents/ui/components/core/FocusEngine.qml:116
+msgid "Ready to focus"
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:148
+msgid "Ready to focus again?"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:43
 msgid "Record the day's total and when the screen is on, locked or off"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:183
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:53
 msgid "Record the time of each application"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:142
+msgid "Remind every:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:135
+msgid "Remind me while the next phase waits to be started"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:126
+msgid "Reminders"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:130
+msgid "Reminders:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:152
+msgid "Remove from the list (the file is not touched)"
 msgstr ""
 
 #: contents/ui/components/sections/SectionFrame.qml:168
@@ -1243,18 +2190,29 @@ msgstr ""
 msgid "Removed sections"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:145
+msgid "Rename"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:238
+msgid "Reopen"
+msgstr ""
+
 #: contents/ui/config/tabs/ConfigWidgetTab.qml:51
-#: contents/ui/popup/FullRepresentation.qml:90
+#: contents/ui/popup/FullRepresentation.qml:101
 msgid "Reports"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:177
+#: contents/ui/config/tabs/ConfigMiscTab.qml:173
 msgid "Reports:"
 msgstr ""
 
 #: contents/ui/components/sections/ReorderableSections.qml:345
-#: contents/ui/config/configNotifications.qml:286
 #: contents/ui/config/controls/ColorField.qml:82
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:133
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:226
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:130
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:130
 msgid "Reset"
 msgstr ""
 
@@ -1262,11 +2220,14 @@ msgstr ""
 msgid "Reset all"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:315
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:310
 msgid "Reset all colors to the default"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:293
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:140
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:233
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:137
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:137
 msgid "Reset all to default"
 msgstr ""
 
@@ -1274,8 +2235,8 @@ msgstr ""
 msgid "Reset goal"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:169
-#: contents/ui/config/tabs/ConfigMiscTab.qml:180
+#: contents/ui/config/tabs/ConfigMiscTab.qml:165
+#: contents/ui/config/tabs/ConfigMiscTab.qml:176
 msgid "Reset the sections to the default"
 msgstr ""
 
@@ -1283,11 +2244,28 @@ msgstr ""
 msgid "Reset timer"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:289
+#: contents/ui/config/controls/RestartNotice.qml:59
+msgid "Restart Plasma"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:375
+#: contents/ui/components/sections/FocusSection.qml:135
+msgid "Resume"
+msgstr ""
+
+#: contents/ui/main.qml:112
+msgid "Resume the focus timer"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:169
+msgid "Ring:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:334
 msgid "Rows at a time:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:203
+#: contents/ui/config/tabs/ConfigPanelTab.qml:248
 msgid "Rows under each other that take turns: as many are shown at a time as fit in the panel, then the next ones fade in."
 msgstr ""
 
@@ -1315,62 +2293,79 @@ msgstr ""
 msgid "Saved %1, %2 and %3 to %4."
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:421
-msgid "Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer."
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:104
+msgid "Saved tasks"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:153
-#: contents/ui/config/configNotifications.qml:191
-#: contents/ui/config/configNotifications.qml:234
-#: contents/ui/config/configNotifications.qml:272
-msgid "Schedule:"
+#: contents/ui/config/backup/BackupSection.qml:420
+msgid "Saves the usage history, the timers, the screen goal and the settings (not the focus sessions). Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:444
+msgid "Scan for new tasks every (minutes):"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:487
+msgid "Scan now"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:461
+msgid "Scan:"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:37
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:166
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:163
 msgctxt "App category"
 msgid "Science"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:87
-#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:174
-#: contents/ui/popup/ReportsView.qml:383
+#: contents/ui/components/sections/ScreenGroup.qml:37 contents/ui/main.qml:207
+#: contents/ui/popup/ReportsView.qml:409
 msgid "Screen"
 msgstr ""
 
+#: contents/ui/config/configNotifications.qml:319
+msgid "Screen Goal"
+msgstr ""
+
 #: contents/ui/components/sections/ScreenGoalSection.qml:201
-#: contents/ui/config/configNotifications.qml:205
-#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:170
-#: contents/ui/popup/DashboardView.qml:191
+#: contents/ui/config/editors/PanelItemsEditor.qml:56 contents/ui/main.qml:203
+#: contents/ui/popup/DashboardView.qml:207
 msgid "Screen goal"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:134
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:65
 msgid "Screen goal:"
 msgstr ""
 
-#: contents/ui/main.qml:156
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:185
+msgid "Screen lock:"
+msgstr ""
+
+#: contents/ui/main.qml:189
 msgid "Screen locked"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:201
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:198
 msgid "Screen locked:"
 msgstr ""
 
-#: contents/ui/main.qml:162
+#: contents/ui/main.qml:195
 msgid "Screen off"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:216
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:213
 msgid "Screen off color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:213
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:210
 msgid "Screen off:"
 msgstr ""
 
 #: contents/ui/components/charts/lines/SeriesGraph.qml:81
-#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:150
+#: contents/ui/components/sections/ScreenStats.qml:37 contents/ui/main.qml:183
 msgid "Screen on"
 msgstr ""
 
@@ -1378,31 +2373,31 @@ msgstr ""
 msgid "Screen on, locked, off:"
 msgstr ""
 
-#: contents/ui/components/core/TimerEngine.qml:116
-#: contents/ui/config/configNotifications.qml:58
+#: contents/ui/components/core/TimerEngine.qml:129
+#: contents/ui/config/configNotifications.qml:118
 #: contents/ui/config/editors/PanelItemsEditor.qml:54
-#: contents/ui/config/tabs/ConfigPanelTab.qml:640 contents/ui/main.qml:231
-#: contents/ui/main.qml:252 contents/ui/panel/PanelContent.qml:101
+#: contents/ui/config/tabs/ConfigPanelTab.qml:682 contents/ui/main.qml:295
+#: contents/ui/main.qml:316 contents/ui/panel/PanelContent.qml:103
 msgid "Screen time"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:192
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:189
 msgid "Screen time color"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:97
+#: contents/ui/components/format/NotificationTexts.qml:124
 msgid "Screen time goal ended"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:93
+#: contents/ui/components/format/NotificationTexts.qml:120
 msgid "Screen time goal reached"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:189
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:186
 msgid "Screen time, screen on:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:170
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:40
 msgid "Screen time:"
 msgstr ""
 
@@ -1410,16 +2405,16 @@ msgstr ""
 msgid "Screen time: %1"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:85
+#: contents/ui/components/format/NotificationTexts.qml:112
 msgid "Screen time: almost at your goal"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:89
+#: contents/ui/components/format/NotificationTexts.qml:116
 msgid "Screen time: goal ending soon"
 msgstr ""
 
-#: contents/ui/popup/DashboardView.qml:114
-#: contents/ui/popup/DashboardView.qml:184
+#: contents/ui/popup/DashboardView.qml:118
+#: contents/ui/popup/DashboardView.qml:200
 msgid "Screen today"
 msgstr ""
 
@@ -1428,7 +2423,7 @@ msgstr ""
 msgid "Search applications…"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:162
+#: contents/ui/config/tabs/ConfigMiscTab.qml:158
 msgid "Sections"
 msgstr ""
 
@@ -1436,65 +2431,105 @@ msgstr ""
 msgid "See all"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:226
+#: contents/ui/config/tabs/ConfigPanelTab.qml:271
 msgid "Separator:"
 msgstr ""
 
-#: contents/ui/config/configTimers.qml:108
+#: contents/ui/components/focus/FocusTimerPage.qml:72
+msgid "Session %1 of %2"
+msgstr ""
+
+#: contents/ui/components/sections/FocusReportSection.qml:109
+msgid "Sessions"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:187
+msgid "Sessions before a long break:"
+msgstr ""
+
+#: contents/ui/components/widgets/LengthPicker.qml:55
+msgid "Set"
+msgstr ""
+
+#: contents/ui/config/configTimers.qml:116
 msgid "Set a daily screen time goal and daily limits for applications and categories. Each can instead run on certain days of the week until an end time, and you get a notification when that time is near and when it arrives. Press Apply to save; the widget picks the changes up at once, and anything you set in the widget shows up here too."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:201
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:272
+msgid "Set a due date"
 msgstr ""
 
 #: contents/ui/components/sections/ScreenGoalSection.qml:207
 msgid "Set goal"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:532
+#: contents/ui/config/backup/BackupSection.qml:529
 msgid "Settings (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:532
+#: contents/ui/config/backup/BackupSection.qml:529
 msgid "Settings: %1 value"
 msgid_plural "Settings: %1 values"
 msgstr[0] ""
 msgstr[1] ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:510
+#: contents/ui/config/tabs/ConfigPanelTab.qml:554
 msgid "Shadow Color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:507
+#: contents/ui/config/tabs/ConfigPanelTab.qml:551
 msgid "Shadow color:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:521
+#: contents/ui/config/tabs/ConfigPanelTab.qml:565
 msgid "Shadow intensity:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:568
+#: contents/ui/config/tabs/ConfigPanelTab.qml:612
 msgid "Shadow offset:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:546
+#: contents/ui/config/tabs/ConfigPanelTab.qml:590
 msgid "Shadow radius:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:495
+#: contents/ui/config/tabs/ConfigPanelTab.qml:539
 msgid "Shadow:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:130
+#: contents/ui/config/tabs/ConfigMiscTab.qml:128
 msgid "Short"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:216
+#: contents/ui/config/tabs/ConfigPanelTab.qml:261
 msgid "Short (2h 5m)"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:118
+#: contents/ui/components/core/FocusEngine.qml:121
+#: contents/ui/components/focus/FocusTimerPage.qml:85
+#: contents/ui/components/sections/FocusBreakdown.qml:66
+msgid "Short break"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:185
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:87
+msgid "Short break (minutes):"
+msgstr ""
+
+#: contents/ui/components/widgets/TemplateChoices.qml:26
+msgid "Short sprints"
+msgstr ""
+
+#: contents/ui/components/focus/HiddenTasks.qml:87
+msgid "Show"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:116
 msgid "Show a lock icon while counting is paused"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:325
+#: contents/ui/popup/ReportsView.qml:351
 msgid "Show calendar"
 msgstr ""
 
@@ -1518,41 +2553,69 @@ msgstr ""
 msgid "Show the Dashboard"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:43
+msgid "Show the Focus tab and the timer"
+msgstr ""
+
+#: contents/ui/main.qml:105
+msgid "Show the Focus timer"
+msgstr ""
+
 #: contents/ui/main.qml:97
 msgid "Show the Reports"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:149
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:76
+msgid "Show the Tasks sub-tab"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:151
 msgid "Show the icon:"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:91
+#: contents/ui/config/editors/PanelItemsEditor.qml:95
 msgid "Show the name of the application. An application with neither icon nor name shows it anyway."
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:93
+#: contents/ui/config/editors/PanelItemsEditor.qml:99
 msgid "Show the name of the category. A category with neither icon nor name shows it anyway."
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:89
+#: contents/ui/config/editors/PanelItemsEditor.qml:93
 msgid "Show the name of the timer. A timer with neither icon nor name shows it anyway."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigTooltipTab.qml:91
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:128
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:139
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:90
+msgid "Show the phase and the time left while it runs"
+msgstr ""
+
+#: contents/ui/config/editors/MessageEditor.qml:107
+msgid "Show this message as a notification, with the example values"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigTooltipTab.qml:102
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:126
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:137
 msgid "Shown"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:152
+#: contents/ui/config/tabs/ConfigPanelTab.qml:154
 msgid "Shown beside the information"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:486
+#: contents/ui/config/tabs/ConfigPanelTab.qml:186
+msgid "Shown by the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:199
+msgid "Shown in place of the icon"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:530
 msgid "Shown in the warning color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:171
+#: contents/ui/config/tabs/ConfigPanelTab.qml:218
 msgid "Shown next to the icon"
 msgstr ""
 
@@ -1560,20 +2623,82 @@ msgstr ""
 msgid "Shown over the icon"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:75
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:74
 msgid "Size"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:425
+#: contents/ui/config/tabs/ConfigPanelTab.qml:469
 msgid "Size:"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:239
+#: contents/ui/components/core/FocusNotifier.qml:51
+#: contents/ui/components/focus/FocusTimerPage.qml:397
+msgid "Skip break"
+msgstr ""
+
+#: contents/ui/main.qml:130
+msgid "Skip the break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:284
 msgid "Slash  /"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:266
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:439
+msgid "Some entries could not be read, so tasks deleted in KDE PIM cannot be recognized."
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:68
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:93
+msgid "Sound"
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:430
+#: contents/ui/config/configNotifications.qml:224
+msgid "Sound cannot be played here (the sound module of Qt, QtMultimedia, is missing)."
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:137
+msgid "Sound: %1"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:74
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:97
+msgid "Sounds:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:311
 msgid "Space around it:"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:375
+msgid "Start"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:167
+msgid "Start a break by itself when a focus session ends"
+msgstr ""
+
+#: contents/ui/main.qml:112
+msgid "Start a focus session"
+msgstr ""
+
+#: contents/ui/components/core/FocusNotifier.qml:47
+#: contents/ui/components/sections/FocusSection.qml:135
+msgid "Start break"
+msgstr ""
+
+#: contents/ui/components/core/FocusNotifier.qml:64
+#: contents/ui/components/sections/FocusSection.qml:135
+msgid "Start focus"
+msgstr ""
+
+#: contents/ui/main.qml:112
+msgid "Start the break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:178
+msgid "Start the next focus session by itself when a break ends"
 msgstr ""
 
 #: contents/ui/components/format/ScheduleFormat.qml:128
@@ -1592,7 +2717,35 @@ msgstr ""
 msgid "Starts tomorrow at %1"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:447
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:131
+msgid "Stop"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:366
+msgid "Stop and start over"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:555
+msgid "Stop reading this one"
+msgstr ""
+
+#: contents/ui/main.qml:124
+msgid "Stop the focus session"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:157
+msgid "Stop the sound"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:366
+msgid "Stop: the time is saved, with no break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:54
+msgid "Stored:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:491
 msgid "Style:"
 msgstr ""
 
@@ -1607,34 +2760,123 @@ msgid "Sunday"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:34
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:163
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:160
 msgctxt "App category"
 msgid "System"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:159
+#: contents/ui/config/configAppearance.qml:168
 msgid "System Tray"
 msgstr ""
 
 #: contents/ui/config/tabs/ConfigMiscTab.qml:68
-#: contents/ui/config/tabs/ConfigMiscTab.qml:99
+#: contents/ui/config/tabs/ConfigMiscTab.qml:98
 msgid "System default"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:472
+#: contents/ui/main.qml:118
+msgid "Take a %1-minute break"
+msgid_plural "Take a %1-minute break"
+msgstr[0] ""
+msgstr[1] ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:70
+msgid "Take a moment away from the screen"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:780
+#: contents/ui/components/sections/FocusSection.qml:110
+msgid "Task: %1"
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:562
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:68
+#: contents/ui/popup/FocusView.qml:57
+msgid "Tasks"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:145
+msgid "Tasks are imported from KDE Akonadi (Kontact, KOrganizer, Zanshin and their accounts). Hiding one here does not delete it there."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:79
+msgid "Tasks are kept in the focus database, and it is not available (the database module of Qt is missing or refused a write), so they cannot be used now."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:88
+msgid "Tasks are only marked done by hand"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:382
+msgid "Tasks from KDE PIM (Akonadi)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:506
+msgid "Tasks from calendar files (experimental)"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:72
+msgid "Tasks:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:63
+msgid "Template:"
+msgstr ""
+
+#: contents/ui/config/editors/MessageEditor.qml:103
+msgid "Test"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:407
+msgid "Test:"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:155
+msgid "Test: %1"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:157
+msgid "Test: play the sound without a notification"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:157
+msgid "Test: show the notification and play the sound"
+msgstr ""
+
+#: contents/ui/config/controls/EventTable.qml:157
+msgid "Test: show the notification without sound"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:516
 msgid "Text Color"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:469
+#: contents/ui/config/tabs/ConfigPanelTab.qml:513
 msgid "Text color:"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:121
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:37
+msgid "The Focus tab and the timer are turned off (Focus settings), so these settings are not used."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:584
+msgid "The Focus tab and the timer are turned off (see the Timer tab), so these settings are not used."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:69
 msgid "The application in front"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:129
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:77
 msgid "The application in front, and any playing sound"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:67
+msgid "The chosen sound again and again"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusDataTab.qml:50
+msgid "The database module of Qt (QtQuick.LocalStorage) is not installed. The timer works, but it forgets a running session when the shell restarts and no sessions are kept."
 msgstr ""
 
 #: contents/ui/components/widgets/ScheduleEditor.qml:197
@@ -1657,6 +2899,18 @@ msgstr ""
 msgid "The file was not written completely. Is there enough space on the disk?"
 msgstr ""
 
+#: contents/ui/components/focus/FocusTimerPage.qml:472
+msgid "The focus length is the chosen task's own; the lengths here are for other tasks"
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:480
+msgid "The focus sessions could not be deleted."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:480
+msgid "The focus sessions were deleted."
+msgstr ""
+
 #: contents/ui/config/backup/BackupSection.qml:305
 msgid "The history could not be deleted."
 msgstr ""
@@ -1669,31 +2923,88 @@ msgstr ""
 msgid "The history could not be saved."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:404
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:71
 msgid "The history is kept in the settings file of the widget, because the Qt module QtQuick.LocalStorage is not installed. Install it to keep the history in a database instead (see the README)."
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:363
+#: contents/ui/popup/ReportsView.qml:389
 msgid "The hourly split was not kept for this day."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:375
+#: contents/ui/config/configFocus.qml:400
+msgid "The list of sounds cannot be stored here (the database module of Qt is missing)."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:454
+msgid "The list of sounds could not be emptied."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:454
+msgid "The list of sounds was emptied."
+msgstr ""
+
+#: contents/ui/components/format/AkonadiProblem.qml:31
+msgid "The program that reads Akonadi's database (mariadb, mysql or psql) was not found."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:376
+msgid "The same list as on the Tasks sub-tab of the widget. Changes are saved at once, without “Apply”. Tasks imported from KDE PIM (Akonadi) or a calendar file are hidden rather than deleted; one that was deleted in KDE PIM can be deleted here after the next scan."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:220
+msgid "The sessions cannot be stored (the database module of Qt is missing or refused a write). The timer works, but it is forgotten when the shell restarts."
 msgstr ""
 
 #: contents/ui/config/backup/BackupSection.qml:403
 msgid "The settings of the widget cannot be reached from this dialog, so the history cannot be exported or imported here."
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:104
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:102
 msgid "The size is in grid units (about the height of a line of text). The popup is never larger than the screen allows."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:82
+#: contents/ui/components/focus/FocusTimerPage.qml:607
+msgid "The sound that is played"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:102
+msgid "The sounds chosen above are played"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:174
+msgid "The task could not be saved (the list may be full)."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:574
+msgid "The task the focus sessions are for"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:780
+msgid "The task this session was for"
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:467
+msgid "The tasks could not be deleted."
+msgstr ""
+
+#: contents/ui/config/configFocus.qml:467
+msgid "The tasks were deleted."
+msgstr ""
+
+#: contents/ui/components/core/FocusEngine.qml:927
+msgid "The time counts up. Take a break when you need one."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:109
 msgid "The time for {name} ended at {end}."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:231
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:98
 msgid "The time spent in these applications is not recorded at all: it counts neither for the application nor for the day's total. Time recorded before is kept."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:206
+#: contents/ui/config/configAppearance.qml:221
 msgid "The tooltip is shown over the icon of the widget in a panel or in the System Tray. On the desktop the widget has no icon, so these settings are read-only and not used."
 msgstr ""
 
@@ -1701,21 +3012,55 @@ msgstr ""
 msgid "The usage history was deleted."
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:67
+msgid "The whole list, one after the other"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:653
+msgid "The widget comes without music. To listen while you focus, add your own audio files in the widget settings, under Focus → Music."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:253
+msgid "The widget comes without music: add your own audio files. They are played from where they are and never copied. Nothing plays until you press play on the Timer page, or turn on “Play while I focus”, which starts the music with a focus session and pauses it when the session is paused, locked or over, or a break begins. Internet addresses are off by default, because playing one makes this computer connect to that server, which can see your IP address. Your list is not included in the backup. The volume is the one of Plasma: use the audio volume applet of the panel."
+msgstr ""
+
+#: contents/ui/config/controls/RestartNotice.qml:55
+msgid "The widget was updated, but Plasma is still running the version from before. Settings that are new in this version cannot be saved until Plasma is restarted."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTasksPage.qml:137
+msgid "There are already %1 tasks, the most that can be kept. Finish or delete some to add more."
+msgstr ""
+
 #: contents/ui/config/backup/BackupSection.qml:260
 msgid "There was nothing to import."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:328
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:135
+msgid "These are the usual lengths. A change applies from the next phase; the one that is running keeps its length. In the Focus tab you can choose another length for the next phase only, and these stay as they are."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:192
 msgid "These are windows of the desktop itself and not applications you use: the Plasma shell, the launcher (KRunner), the lock screen and the logout screen. They are never counted, and this list cannot be changed."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:199
+#: contents/ui/config/configAppearance.qml:214
 msgid "These settings are not used when the widget is placed on the desktop: there it has no icon, and the popup is shown as it is. They apply when the widget is placed on a panel or in the System Tray."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTimerTab.qml:219
+msgid "This Plasma does not offer the module that sets Do Not Disturb (org.kde.notificationmanager), so this option has no effect here."
 msgstr ""
 
 #: contents/ui/components/widgets/ScheduleEditor.qml:204
 msgid "This covers every hour of every day, so there is no end time. Pick fewer days or hours."
 msgstr ""
+
+#: contents/ui/config/configFocus.qml:356
+msgid "This file cannot be played on this computer (the format is not supported) and was not added: %2"
+msgid_plural "These files cannot be played on this computer (the format is not supported) and were not added: %2"
+msgstr[0] ""
+msgstr[1] ""
 
 #: contents/ui/config/backup/BackupSection.qml:201
 msgid "This file was made by a newer version of the widget. Update the widget to import it."
@@ -1729,16 +3074,26 @@ msgstr ""
 msgid "This is not a JSON file."
 msgstr ""
 
+#: contents/ui/config/configFocus.qml:404
+msgid "This is not an address that can be played (it must start with http:// or https://), or the list is full."
+msgstr ""
+
 #: contents/ui/components/sections/CalendarSection.qml:288
 msgid "This month"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:192
-msgid "This widget is in a vertical panel, which is too narrow for text, so only its icon is shown. You can choose the icon here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel."
+#: contents/ui/components/focus/FocusTimerPage.qml:670
+#: contents/ui/config/configFocus.qml:530
+#: contents/ui/config/configNotifications.qml:153
+msgid "This sound could not be played: %1"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:185
-msgid "This widget is in the System Tray. You can choose its icon here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel."
+#: contents/ui/config/configAppearance.qml:207
+msgid "This widget is in a vertical panel, which is too narrow for text, so only its icon is shown (and, while it runs, the Focus timer). You can choose the icon and set the Focus timer here; the Information, Items and Font settings are read-only. They apply when the widget is placed on a horizontal panel."
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:200
+msgid "This widget is in the System Tray. You can choose its icon and set the Focus timer's ring here, but the tray decides how the icon looks (its size, and no text beside it), so the Information, Items and Font settings are read-only. They apply when the widget is placed directly on a panel."
 msgstr ""
 
 #: contents/ui/components/format/ScheduleFormat.qml:59
@@ -1751,51 +3106,94 @@ msgctxt "Day of the week"
 msgid "Thursday"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:212
+#: contents/ui/components/core/FocusEngine.qml:116
+#: contents/ui/components/format/NotificationTexts.qml:144
+msgid "Time for a break"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:423
+msgid "Time for the long break"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:257
 msgid "Time format:"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:352
+#: contents/ui/config/editors/PanelItemsEditor.qml:358
 msgid "Time left"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:77
+#: contents/ui/components/format/NotificationTexts.qml:104
 msgid "Time limit reached"
 msgstr ""
 
-#: contents/config/config.qml:40
+#: contents/ui/components/sections/FocusBreakdown.qml:118
+msgid "Time on tasks"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:83
+msgid "Time reached:"
+msgstr ""
+
+#: contents/ui/components/sections/FocusBreakdown.qml:82
+#: contents/ui/config/configFocus.qml:554 contents/ui/popup/FocusView.qml:51
+msgid "Timer"
+msgstr ""
+
+#: contents/ui/components/widgets/LengthPicker.qml:39
+#: contents/ui/components/widgets/LengthPicker.qml:49
+msgid "Timer for this task (minutes):"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTaskRow.qml:189
+#: contents/ui/config/tabs/ConfigFocusTasksTab.qml:260
+msgid "Timer length of this task"
+msgstr ""
+
+#: contents/config/config.qml:45
 #: contents/ui/components/sections/TimersSection.qml:283
-#: contents/ui/config/configNotifications.qml:124
-#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:217
-#: contents/ui/popup/DashboardView.qml:198
+#: contents/ui/config/configNotifications.qml:315
+#: contents/ui/config/editors/PanelItemsEditor.qml:58 contents/ui/main.qml:250
+#: contents/ui/popup/DashboardView.qml:214
 msgid "Timers"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:522
+#: contents/ui/config/backup/BackupSection.qml:519
 msgid "Timers and screen goal (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:525
+#: contents/ui/config/backup/BackupSection.qml:522
 msgid "Timers and screen goal: %1 and the goal"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:134
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:76
 msgid "Timers:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:525
+#: contents/ui/config/backup/BackupSection.qml:522
 msgid "Timers: %1"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:94
+#: contents/ui/config/tabs/ConfigMiscTab.qml:93
 msgid "Times:"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:72
+#: contents/ui/components/focus/FocusTasksPage.qml:153
+msgid "To do (%1)"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:680
+#: contents/ui/components/widgets/DuePicker.qml:71
+#: contents/ui/popup/ReportsView.qml:82
 msgid "Today"
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:167
+#: contents/ui/components/widgets/DuePicker.qml:77
+msgid "Tomorrow"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:176
 #: contents/ui/config/tabs/ConfigTooltipTab.qml:33
 msgid "Tooltip"
 msgstr ""
@@ -1805,8 +3203,8 @@ msgid "Tooltip:"
 msgstr ""
 
 #: contents/ui/config/editors/PanelItemsEditor.qml:60
-#: contents/ui/popup/DashboardView.qml:150
-#: contents/ui/popup/DashboardView.qml:213
+#: contents/ui/popup/DashboardView.qml:166
+#: contents/ui/popup/DashboardView.qml:237
 msgid "Top applications"
 msgstr ""
 
@@ -1814,11 +3212,11 @@ msgstr ""
 msgid "Top applications:"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:62
+#: contents/ui/config/editors/PanelItemsEditor.qml:64
 msgid "Top categories"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:337
+#: contents/ui/config/tabs/ConfigPanelTab.qml:381
 msgid "Transition:"
 msgstr ""
 
@@ -1837,27 +3235,31 @@ msgstr ""
 msgid "Until %1"
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:320
+#: contents/ui/config/editors/PanelItemsEditor.qml:326
 msgid "Up to:"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:510
+#: contents/ui/config/backup/BackupSection.qml:507
 msgid "Usage history (none in the file)"
 msgstr ""
 
-#: contents/ui/config/backup/BackupSection.qml:513
+#: contents/ui/config/backup/BackupSection.qml:510
 msgid "Usage history: %1 and %2, from %3 to %4"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:389
+#: contents/ui/config/tabs/ConfigHistoryTab.qml:57
 msgid "Usage older than %1 is deleted for good, and the yearly reports can no longer go back further. Choose 5 years or more to keep a long history, or use Export below to keep a copy first."
 msgstr ""
 
-#: contents/ui/config/editors/PanelItemsEditor.qml:352
+#: contents/ui/components/widgets/LengthPicker.qml:67
+msgid "Use the default (%1)"
+msgstr ""
+
+#: contents/ui/config/editors/PanelItemsEditor.qml:358
 msgid "Used / limit"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigMiscTab.qml:155
+#: contents/ui/config/tabs/ConfigMiscTab.qml:151
 msgid "Used for the screen time and the times of the applications everywhere in the widget. The panel has its own choice for the text it shows (Appearance > Panel)."
 msgstr ""
 
@@ -1867,17 +3269,22 @@ msgid "Used: %1"
 msgstr ""
 
 #: contents/ui/components/format/CategoryNames.qml:35
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:164
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:161
 msgctxt "App category"
 msgid "Utilities"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:594
+#: contents/ui/config/tabs/ConfigPanelTab.qml:638
 msgctxt "Vertical offset"
 msgid "Vertical:"
 msgstr ""
 
-#: contents/ui/config/configNotifications.qml:94
+#: contents/ui/components/focus/FocusTimerPage.qml:67
+msgid "Waiting for you to start it"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyGoalTab.qml:63
+#: contents/ui/config/tabs/ConfigNotifyTimersTab.qml:63
 msgid "Warn before the end (minutes):"
 msgstr ""
 
@@ -1891,7 +3298,7 @@ msgctxt "Day of the week"
 msgid "Wednesday"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:76
+#: contents/ui/popup/ReportsView.qml:86
 msgid "Week"
 msgstr ""
 
@@ -1899,7 +3306,7 @@ msgstr ""
 msgid "Week %1 (%2)"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:130
+#: contents/ui/popup/ReportsView.qml:140
 msgid "Week %1 · %2 – %3"
 msgstr ""
 
@@ -1913,15 +3320,27 @@ msgstr ""
 msgid "Weekends"
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:216
+#: contents/ui/components/format/NotificationTexts.qml:137
+msgid "Well done! Next up: a {next}-minute break. Focus sessions today: {count}."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:84
 msgid "What is turned off is no longer recorded, and its sections are left out of the Dashboard, the Reports and the tooltip. Timers need Applications, and the screen goal and the calendar need Screen time. What was recorded before is kept, and shows again when you turn it back on."
 msgstr ""
 
-#: contents/ui/config/configAppearance.qml:163
+#: contents/ui/config/tabs/ConfigGeneralTab.qml:53
+msgid "Which events notify you, their sounds and their messages are set on the Notifications page."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:163
+msgid "While the Focus timer runs"
+msgstr ""
+
+#: contents/ui/config/configAppearance.qml:172
 msgid "Widget"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigWidgetTab.qml:79
+#: contents/ui/config/tabs/ConfigWidgetTab.qml:78
 msgid "Width:"
 msgstr ""
 
@@ -1933,15 +3352,19 @@ msgstr ""
 msgid "With dots"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:610
+#: contents/ui/config/tabs/ConfigPanelTab.qml:653
 msgid "With no offset the shadow is an outline around the letters, which keeps text readable over a busy panel."
 msgstr ""
 
-#: contents/ui/config/configGeneral.qml:195
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:50
+msgid "With the timer:"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigMonitoringTab.qml:65
 msgid "Work out the category of each application"
 msgstr ""
 
-#: contents/ui/popup/ReportsView.qml:84
+#: contents/ui/popup/ReportsView.qml:94
 msgid "Year"
 msgstr ""
 
@@ -1949,23 +3372,47 @@ msgstr ""
 msgid "Year first"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:165
+msgid "You are reminded up to three times."
+msgstr ""
+
 #: contents/ui/components/widgets/ScheduleEditor.qml:212
 msgid "You get a notification shortly before the end time and when it arrives."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:94
+#: contents/ui/components/format/NotificationTexts.qml:121
 msgid "You have spent {used} on screen today, your goal was {limit}."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:78
+#: contents/ui/components/format/NotificationTexts.qml:105
 msgid "You have used {name} for {limit} today."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:98
+#: contents/ui/components/core/FocusEngine.qml:929
+msgid "Your break is over. Start focusing again when you are ready."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:149
+msgid "Your break is over. Start the next {next}-minute focus session when you are ready."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:803
+msgid "Your finished focus sessions will be listed here."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:145
+msgid "Your focus session has ended. A {next}-minute break is waiting."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:262
+msgid "Your list of sounds will be emptied. The files on this computer are not touched."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:125
 msgid "Your screen time goal ended at {end}."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:90
+#: contents/ui/components/format/NotificationTexts.qml:117
 msgid "Your screen time goal ends at {end}, in {left}."
 msgstr ""
 
@@ -1981,13 +3428,13 @@ msgstr ""
 msgid "category"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:256
+#: contents/ui/config/tabs/ConfigPanelTab.qml:301
 msgid "e.g. ›"
 msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:59
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:64
+#: contents/ui/panel/PanelContent.qml:66
 msgctxt "Hours, abbreviated, as in 2h 5m"
 msgid "h"
 msgstr ""
@@ -1998,9 +3445,21 @@ msgctxt "Unit next to the hours box of a limit"
 msgid "hours"
 msgstr ""
 
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:212
+msgid "https://… address of a stream or of an audio file"
+msgstr ""
+
+#: contents/ui/components/format/ScanSchedule.qml:38
+msgid "in a moment"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigFocusMusicTab.qml:110
+msgid "internet"
+msgstr ""
+
 #: contents/ui/components/format/DurationFormat.qml:60
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:65
+#: contents/ui/panel/PanelContent.qml:67
 msgctxt "Minutes, abbreviated, as in 2h 5m"
 msgid "m"
 msgstr ""
@@ -2011,35 +3470,47 @@ msgctxt "Unit next to the minutes box of a limit"
 msgid "minutes"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:438
+#: contents/ui/components/format/ScanSchedule.qml:36
+msgid "not scheduled"
+msgstr ""
+
+#: contents/ui/components/format/ScanSchedule.qml:30
+msgid "not yet"
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigPanelTab.qml:482
 msgid "pt"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:279
-#: contents/ui/config/tabs/ConfigPanelTab.qml:559
+#: contents/ui/config/tabs/ConfigPanelTab.qml:324
+#: contents/ui/config/tabs/ConfigPanelTab.qml:603
 msgid "px"
 msgstr ""
 
 #: contents/ui/components/format/DurationFormat.qml:61
 #: contents/ui/config/tabs/ConfigMiscTab.qml:53
-#: contents/ui/panel/PanelContent.qml:66
+#: contents/ui/panel/PanelContent.qml:68
 msgctxt "Seconds, abbreviated, as in 42s"
 msgid "s"
 msgstr ""
 
-#: contents/ui/config/tabs/ConfigPanelTab.qml:328
+#: contents/ui/config/tabs/ConfigPanelTab.qml:372
 msgid "seconds"
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:795
+msgid "stopped"
 msgstr ""
 
 #: contents/ui/config/backup/BackupSection.qml:247
 msgid "the screen goal"
 msgstr ""
 
-#: contents/ui/panel/PanelContent.qml:81
+#: contents/ui/panel/PanelContent.qml:83
 msgid "until %1"
 msgstr ""
 
-#: contents/ui/main.qml:126
+#: contents/ui/main.qml:159
 msgid "until %1 (%2 left)"
 msgstr ""
 
@@ -2051,27 +3522,43 @@ msgstr ""
 msgid "used before"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:70
+#: contents/ui/components/format/NotificationTexts.qml:97
 msgid "{left} left of today's {limit} limit."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:86
+#: contents/ui/components/format/NotificationTexts.qml:113
 msgid "{left} left of today's {limit} screen time goal."
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:69
+#: contents/ui/components/format/NotificationTexts.qml:129
+msgid "{minutes} minutes of focus. Focus sessions finished today: {count}."
+msgstr ""
+
+#: contents/ui/components/format/NotificationTexts.qml:96
 msgid "{name}: almost out of time"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:73
+#: contents/ui/components/format/NotificationTexts.qml:100
 msgid "{name}: ending soon"
 msgstr ""
 
-#: contents/ui/components/format/NotificationTexts.qml:81
+#: contents/ui/components/format/NotificationTexts.qml:108
 msgid "{name}: time is up"
 msgstr ""
 
-#: contents/ui/main.qml:211
+#: contents/ui/config/configNotifications.qml:241
+msgid "“%1” cannot be played on this computer: the format is not supported. The sound was not changed."
+msgstr ""
+
+#: contents/ui/components/focus/FocusTimerPage.qml:232
+msgid "“%1” is done: its %2 minutes of focus are reached."
+msgstr ""
+
+#: contents/ui/config/tabs/ConfigNotifyFocusTab.qml:113
+msgid "“Ends” is when a phase ends by itself, not when you stop or skip it. “Starts” is when a new phase begins (not when a paused one goes on); when it begins by itself right after another ends, only the “ends” popup and sound are used, if they are on. The .oga files are the sounds of your system (in /usr/share/sounds); if one is not installed, a sound of the widget is played instead. A sound plays for at most 15 seconds, at the volume of Plasma."
+msgstr ""
+
+#: contents/ui/main.qml:244
 msgid "… and %1 more timer"
 msgid_plural "… and %1 more timers"
 msgstr[0] ""

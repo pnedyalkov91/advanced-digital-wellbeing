@@ -19,6 +19,7 @@
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import "../js/panel.js" as Panel
 
 // The widget in a panel: its icon and, beside it, what the user chose to show
 // (Appearance > Panel). `entries` is what PanelContent made of the items:
@@ -42,11 +43,25 @@ MouseArea {
     property bool vertical: false
     property string iconName: "preferences-system-time"
 
+    // The FocusEngine: a ring around the icon and the time beside it while a timer runs
+    property var focusEngine: null
+    readonly property bool timing: !!focusEngine && focusEngine.moduleEnabled && !focusEngine.idle
+    readonly property bool ringOn: !cfg || cfg.panelFocusRing !== false
+
     signal toggled
 
     // ---- what to show -------------------------------------------------------
     readonly property bool infoOn: cfg ? cfg.showTotalInCompact !== false : true
     readonly property bool hasText: infoOn && !vertical && entries.length > 0
+    // The live time of the timer, whatever else is shown; not twice when the person has
+    // the Focus timer among the items
+    readonly property bool focusInItems: hasText && !!cfg && Panel.enabledItems(cfg.panelItems || "").some(item => item.id === "focus")
+    readonly property bool liveShown: timing && (!cfg || cfg.panelFocusTime !== false) && !focusInItems
+    readonly property string liveText: liveShown ? focusEngine.clockText : ""
+    // As wide as the widest time of that length, so the panel does not move every second
+    readonly property string liveSizeText: liveText.replace(/[0-9]/g, "0")
+    // Something is written beside the icon
+    readonly property bool wide: !vertical && (hasText || liveShown)
     // Without text the icon is always there, or the widget would be empty
     readonly property bool iconShown: !hasText || !cfg || cfg.panelShowIcon !== false
     readonly property bool multiline: hasText && !!cfg && cfg.panelInfoMode === "multiline"
@@ -89,10 +104,19 @@ MouseArea {
     hoverEnabled: true
     onClicked: toggled()
 
-    Layout.minimumWidth: vertical ? Kirigami.Units.iconSizes.small : (hasText ? hRow.implicitWidth : Kirigami.Units.iconSizes.small)
+    Layout.minimumWidth: vertical ? Kirigami.Units.iconSizes.small : (wide ? hRow.implicitWidth : Kirigami.Units.iconSizes.small)
     Layout.minimumHeight: vertical ? vCol.implicitHeight : Kirigami.Units.iconSizes.small
-    Layout.preferredWidth: vertical ? Kirigami.Units.iconSizes.smallMedium : (hasText ? hRow.implicitWidth : iconSide)
+    Layout.preferredWidth: vertical ? Kirigami.Units.iconSizes.smallMedium : (wide ? hRow.implicitWidth : iconSide)
     Layout.preferredHeight: vertical ? vCol.implicitHeight : -1
+
+    // Measures the live time (never shown)
+    PanelText {
+        id: liveSize
+        visible: false
+        text: compact.liveSizeText
+        cfg: compact.cfg
+        pixelSize: compact.basePx
+    }
 
     // ---- horizontal panel: the icon, then the text -----------------------------
     RowLayout {
@@ -102,13 +126,29 @@ MouseArea {
         anchors.fill: parent
         spacing: Kirigami.Units.smallSpacing
 
-        Kirigami.Icon {
+        FocusHalo {
+            objectName: "panelHalo"
             visible: compact.iconShown
-            source: compact.iconName
-            fallback: "preferences-system-time"
-            active: compact.containsMouse
+            engine: compact.focusEngine
+            iconName: compact.iconName
+            ringOn: compact.ringOn
+            hovered: compact.containsMouse
             Layout.fillHeight: true
             Layout.preferredWidth: compact.iconSide
+        }
+
+        // The time left, or in a Flowmodoro session the time so far
+        PanelText {
+            objectName: "liveTime"
+            visible: compact.liveShown
+            text: compact.liveText
+            cfg: compact.cfg
+            pixelSize: compact.basePx
+            textOpacity: compact.focusEngine && compact.focusEngine.paused ? 0.55 : 1
+            horizontalAlignment: Text.AlignHCenter
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredWidth: liveSize.implicitWidth
+            Layout.minimumWidth: liveSize.implicitWidth
         }
 
         // One line
@@ -170,13 +210,26 @@ MouseArea {
         anchors.top: parent.top
         spacing: 0
 
-        Kirigami.Icon {
-            source: compact.iconName
-            fallback: "preferences-system-time"
-            active: compact.containsMouse
+        FocusHalo {
+            engine: compact.focusEngine
+            iconName: compact.iconName
+            ringOn: compact.ringOn
+            hovered: compact.containsMouse
             Layout.preferredWidth: compact.iconSide
             Layout.preferredHeight: compact.iconSide
             Layout.alignment: Qt.AlignHCenter
+        }
+
+        PanelText {
+            visible: compact.liveShown
+            text: compact.liveText
+            cfg: compact.cfg
+            pixelSize: compact.basePx
+            fit: true
+            textOpacity: compact.focusEngine && compact.focusEngine.paused ? 0.55 : 1
+            horizontalAlignment: Text.AlignHCenter
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
         }
     }
 }

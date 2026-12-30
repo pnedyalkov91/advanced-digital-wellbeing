@@ -84,6 +84,17 @@ ConfigGrid {
 
     FormRow {
         visible: enabledSwitch.checked
+        label: i18n("Focus timer:")
+
+        LabeledSwitch {
+            text: checked ? i18n("Show the phase and the time left while it runs") : i18n("Hidden")
+            checked: tab.configRoot.cfg_tooltipShowFocus
+            onToggled: tab.configRoot.cfg_tooltipShowFocus = checked
+        }
+    }
+
+    FormRow {
+        visible: enabledSwitch.checked
         label: i18n("Most used applications:")
 
         LabeledSwitch {

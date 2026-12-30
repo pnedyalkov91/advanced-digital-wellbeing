@@ -35,6 +35,8 @@ import "../../js/usage.js" as Usage
 //   mode:   "apps"       the slices are applications; give `apps` (as Usage.report()
 //                        returns them, biggest first)
 //           "categories" the slices are categories; give `groups` (the same)
+//           "items"      the slices are anything with a colour of its own; give
+//                        `items`: [{ key, name, secs, color }], biggest first
 // Only the biggest few are slices of their own; the rest are one muted "Other" slice.
 Item {
     id: donut
@@ -42,6 +44,9 @@ Item {
     property string mode: "apps"
     property var apps: []
     property var groups: []
+    property var items: []
+    // What one slice of "items" is called, above the name of the one pointed at
+    property string itemLabel: ""
 
     // Slice highlighted by the pointer, on the donut or in the legend (-1 = none)
     property int activeIndex: -1
@@ -70,7 +75,20 @@ Item {
                 }));
     }
 
-    readonly property var slices: byCategory ? categorySlices() : Usage.donutSlices(apps, otherColor, Look.piePalette, Look.appOverrides)
+    function itemSlices() {
+        var colors = {};
+        items.forEach(i => colors[i.key] = i.color);
+        return Usage.pieSlices(items, 6).map(s => ({
+                    key: s.key,
+                    name: s.name,
+                    secs: s.secs,
+                    fraction: s.fraction,
+                    other: s.other,
+                    color: s.other ? otherColor : colors[s.key]
+                }));
+    }
+
+    readonly property var slices: mode === "items" ? itemSlices() : byCategory ? categorySlices() : Usage.donutSlices(apps, otherColor, Look.piePalette, Look.appOverrides)
 
     // The slice described on the left: the one under the pointer, else the biggest
     readonly property var focusSlice: slices.length > 0 ? slices[activeIndex >= 0 && activeIndex < slices.length ? activeIndex : 0] : null
@@ -107,7 +125,7 @@ Item {
             spacing: Kirigami.Units.smallSpacing
 
             PlasmaComponents3.Label {
-                text: donut.activeIndex < 0 ? i18n("Most used") : (donut.byCategory ? i18n("Category") : i18n("Application"))
+                text: donut.activeIndex < 0 ? i18n("Most used") : (donut.mode === "items" ? donut.itemLabel : donut.byCategory ? i18n("Category") : i18n("Application"))
                 font.pointSize: Kirigami.Theme.smallFont.pointSize
                 opacity: 0.75
             }

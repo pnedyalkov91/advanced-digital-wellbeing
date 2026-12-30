@@ -33,7 +33,8 @@ import "../../js/usage.js" as Usage
 // arrives, on the schedule's days only, and stays quiet outside them. The clock is
 // checked every 30 seconds, since nothing else happens when the end time passes.
 //
-// Timers and the goal only notify: nothing is blocked or closed.
+// Each of these events can have a popup, a sound, both or neither (Notifications
+// settings). Timers and the goal only notify: nothing is blocked or closed.
 Item {
     DurationFormat {
         id: fmtDuration
@@ -71,6 +72,10 @@ Item {
         iconName: "preferences-system-time"
     }
 
+    EventSound {
+        id: sound
+    }
+
     function durationText(secs) {
         return fmtDuration.text(secs);
     }
@@ -83,13 +88,21 @@ Item {
         id: messages
     }
 
-    // Sends one message, unless the notifications or this kind of message are
-    // turned off in the settings. The title and text are the user's own or the
+    // Tells about one event: its sound if that is turned on, and its message unless
+    // this kind of message is turned off; nothing at all while the notifications are
+    // turned off (General settings). The title and text are the user's own or the
     // default, with the values put in.
     function send(key, values, icon) {
         var cfg = store.config;
         var flag = messages.kinds.find(k => k.key === key).flag;
-        if (cfg && (cfg.notificationsEnabled === false || cfg[flag] === false)) {
+        if (cfg && cfg.notificationsEnabled === false) {
+            return;
+        }
+        // The sound does not depend on the popup
+        if (cfg && cfg[flag + "SoundOn"] === true) {
+            sound.play(cfg[flag + "Sound"]);
+        }
+        if (cfg && cfg[flag] === false) {
             return;
         }
         var message = messages.resolve(cfg ? cfg.notificationTexts : "", key);

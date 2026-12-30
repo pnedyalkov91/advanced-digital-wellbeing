@@ -47,6 +47,14 @@ QtObject {
         return Looks.hourText(hour, use12Hours, Qt.locale().amText, Qt.locale().pmText);
     }
 
+    // The time of day of a date: 09:05, or 9:05 AM (the system's own style by default)
+    function formatTime(date) {
+        if (timeStyle === "system") {
+            return date.toLocaleTimeString(Qt.locale(), Locale.ShortFormat);
+        }
+        return Qt.formatTime(date, use12Hours ? "h:mm AP" : "HH:mm");
+    }
+
     // A date, of the kind: "long" (a title: Friday, 4 December 2026), "short" (4 Dec),
     // "shortYear" (4 Dec 2026) or "month" (December 2026)
     function formatDate(date, kind) {
@@ -55,6 +63,20 @@ QtObject {
     }
 
     // ── Colors ────────────────────────────────────────────────
+    // The colors of the Pomodoro timer: red to focus, green for a short break, blue for a
+    // long one. White text is readable on all three.
+    readonly property color pomodoroColor: "#e5484d"
+    readonly property color shortBreakColor: "#23915a"
+    readonly property color longBreakColor: "#2f7fd6"
+    // The break a Flowmodoro session earned, apart from a short break in the charts
+    readonly property color flowBreakColor: "#7fc99a"
+    readonly property color flowColor: "#8e5bd6"
+
+    // `phase`: "focus", "flow" (a Flowmodoro session), "short" or "long"
+    function phaseColor(phase) {
+        return phase === "short" ? shortBreakColor : phase === "long" ? longBreakColor : phase === "flow" ? flowColor : pomodoroColor;
+    }
+
     // The colors of the screen state: the chosen ones, else fixed defaults (the
     // settings show the same ones, see Looks.SCREEN_COLORS)
     readonly property color screenOn: Looks.pickColor(config ? config.colorScreenOn : "", Looks.SCREEN_COLORS.on)

@@ -416,9 +416,8 @@ ColumnLayout {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
-            text: i18n("Saves the usage history, the timers, the screen goal and the settings. Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer.")
+            text: i18n("Saves the usage history, the timers, the screen goal and the settings (not the focus sessions). Keep the file somewhere safe, for example before you reinstall your system or to use the history on another computer.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
             opacity: 0.75
         }
@@ -437,7 +436,6 @@ ColumnLayout {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Adds a file made by the export. Days and months that are already here are kept when they hold more time, so nothing is counted twice and importing the same file again changes nothing.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize
@@ -458,7 +456,6 @@ ColumnLayout {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Deletes the recorded usage history from this computer. The timers, the screen goal and the settings are kept.")
             font.pointSize: Kirigami.Theme.smallFont.pointSize

@@ -31,8 +31,8 @@
 // An empty text is the default layout. Older versions saved just the list of ids; that
 // is still read (as the order).
 
-var DASHBOARD_ORDER = ["screen", "goal", "timers", "categories", "apps", "calendar"]
-var REPORTS_ORDER = ["screen", "categories", "apps"]
+var DASHBOARD_ORDER = ["screen", "goal", "timers", "focus", "categories", "apps", "calendar"]
+var REPORTS_ORDER = ["screen", "focus", "categories", "apps"]
 
 var STYLES = ["lines", "bars"]
 

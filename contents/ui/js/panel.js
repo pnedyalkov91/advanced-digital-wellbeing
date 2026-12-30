@@ -34,7 +34,7 @@
 // An empty setting is the default list. A saved list from an older version that lacks
 // an item gets it appended with its defaults, so new items show up in the editor.
 
-var ITEMS = ["screenTime", "goal", "timers", "topApps", "topCategories"]
+var ITEMS = ["screenTime", "goal", "timers", "topApps", "topCategories", "focus"]
 
 var MAX_COUNT = 5
 
@@ -43,7 +43,8 @@ var DEFAULTS = {
     goal: { enabled: false, icon: false, label: true, count: 1, mode: "used" },
     timers: { enabled: false, icon: true, label: true, count: 2, mode: "used" },
     topApps: { enabled: false, icon: true, label: true, count: 2, mode: "used" },
-    topCategories: { enabled: false, icon: true, label: true, count: 2, mode: "used" }
+    topCategories: { enabled: false, icon: true, label: true, count: 2, mode: "used" },
+    focus: { enabled: false, icon: true, label: false, count: 1, mode: "used" }
 }
 
 // The items that list several entries, and the ones that can count down

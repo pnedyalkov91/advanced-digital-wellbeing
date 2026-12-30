@@ -154,6 +154,18 @@
             <min>-8</min>
             <max>8</max>
         </entry>
+        <entry name="panelFocusRing" type="Bool">
+            <label>A ring around the icon while the Focus timer runs</label>
+            <default>true</default>
+        </entry>
+        <entry name="panelFocusTime" type="Bool">
+            <label>The time of the Focus timer beside the icon in a panel while it runs</label>
+            <default>true</default>
+        </entry>
+        <entry name="trayFocusMinutes" type="Bool">
+            <label>In the system tray, the minutes of the Focus timer in place of the icon</label>
+            <default>false</default>
+        </entry>
         <entry name="panelIcon" type="String">
             <label>Name of the icon shown in the panel</label>
             <default>preferences-system-time</default>
@@ -218,6 +230,202 @@
             <min>1</min>
             <max>5</max>
         </entry>
+        <entry name="tooltipShowFocus" type="Bool">
+            <label>Tooltip: the focus timer while a focus session or break runs, and the sessions finished today</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusEnabled" type="Bool">
+            <label>Turn on the Focus tab: a Pomodoro timer with focus sessions and breaks. Off removes the tab and stops the timer</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusCustomLengths" type="String">
+            <label>Lengths of the person's own, "focus,short break,long break,sessions", kept while a template is used</label>
+            <default></default>
+        </entry>
+        <entry name="focusMinutes" type="Int">
+            <label>Length of a focus session in minutes</label>
+            <default>25</default>
+            <min>1</min>
+            <max>180</max>
+        </entry>
+        <entry name="shortBreakMinutes" type="Int">
+            <label>Length of a short break in minutes</label>
+            <default>5</default>
+            <min>1</min>
+            <max>60</max>
+        </entry>
+        <entry name="longBreakMinutes" type="Int">
+            <label>Length of a long break in minutes</label>
+            <default>15</default>
+            <min>1</min>
+            <max>120</max>
+        </entry>
+        <entry name="sessionsBeforeLongBreak" type="Int">
+            <label>How many focus sessions come before a long break</label>
+            <default>4</default>
+            <min>2</min>
+            <max>12</max>
+        </entry>
+        <entry name="autoStartBreaks" type="Bool">
+            <label>Start the break by itself when a focus session ends</label>
+            <default>false</default>
+        </entry>
+        <entry name="autoStartFocus" type="Bool">
+            <label>Start the next focus session by itself when a break ends</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAlarmEnabled" type="Bool">
+            <label>Play the sounds of the focus timer</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmFocusStartSound" type="String">
+            <label>The sound for the start of a focus session</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="focusAlarmBreakStartSound" type="String">
+            <label>The sound for the start of a break</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="focusAlarmFocusStartOn" type="Bool">
+            <label>Play a sound when a focus session starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAlarmFocusEndOn" type="Bool">
+            <label>Play a sound when a focus session ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmBreakStartOn" type="Bool">
+            <label>Play a sound when a break starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAlarmBreakEndOn" type="Bool">
+            <label>Play a sound when a break ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusAlarmFocusSound" type="String">
+            <label>The sound for the end of a focus session: system:&lt;name&gt; (a system sound), a file:// address, or empty for none</label>
+            <default>system:dialog-question</default>
+        </entry>
+        <entry name="focusAlarmBreakSound" type="String">
+            <label>The sound for the end of a break</label>
+            <default>system:dialog-question</default>
+        </entry>
+        <entry name="focusFlowRatio" type="Int">
+            <label>Flowmodoro: minutes of focus for one minute of break</label>
+            <default>5</default>
+            <min>2</min>
+            <max>10</max>
+        </entry>
+        <entry name="focusMusicHintHidden" type="Bool">
+            <label>The message about adding music on the Timer page was closed for good</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusSoundsSelected" type="Int">
+            <label>The sound that is played (the id of a sound of the list; 0: the first)</label>
+            <default>0</default>
+        </entry>
+        <entry name="focusSoundsAll" type="Bool">
+            <label>Play the whole list one after the other instead of one sound again and again</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusSoundsEnabled" type="Bool">
+            <label>Music: the Play music button on the Timer page and the music list in the settings</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusSoundsOnline" type="Bool">
+            <label>Allow internet addresses (streams) in the music list</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusSoundsWithTimer" type="Bool">
+            <label>Play the music during focus sessions</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusDoNotDisturb" type="Bool">
+            <label>Hold back Plasma's notifications while a focus session runs</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAkonadiEnabled" type="Bool">
+            <label>Show the tasks of KDE PIM (Akonadi) among the tasks</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAkonadiMinutes" type="Int">
+            <label>Scan KDE PIM (Akonadi) for new tasks every this many minutes (0: no timed scans)</label>
+            <default>15</default>
+            <min>0</min>
+            <max>1440</max>
+        </entry>
+        <entry name="focusAkonadiLastScan" type="String">
+            <label>When KDE PIM was last scanned (milliseconds; written by the widget)</label>
+            <default></default>
+        </entry>
+        <entry name="focusAkonadiLastError" type="String">
+            <label>Why the last scan of KDE PIM failed (written by the widget)</label>
+            <default></default>
+        </entry>
+        <entry name="focusAkonadiScanRequest" type="String">
+            <label>Set by the settings page to ask the widget for a scan now</label>
+            <default></default>
+        </entry>
+        <entry name="focusCalendarEnabled" type="Bool">
+            <label>Bring in to-dos from calendar files (.ics) as tasks</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusCalendarSources" type="String">
+            <label>The calendar files and folders to read, a JSON list of paths</label>
+            <default>[]</default>
+        </entry>
+        <entry name="focusCalendarMinutes" type="Int">
+            <label>Read the calendar files again every this many minutes (0: only on request)</label>
+            <default>0</default>
+            <min>0</min>
+            <max>1440</max>
+        </entry>
+        <entry name="focusTasksEnabled" type="Bool">
+            <label>Show the Tasks sub-tab in the Focus tab</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusTasksAutoDone" type="Bool">
+            <label>Mark a task with its own timer as done when that much time was focused on it</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusPauseOnLock" type="Bool">
+            <label>Pause a focus session while the screen is locked</label>
+            <default>true</default>
+        </entry>
+        <entry name="focusReminderMinutes" type="Int">
+            <label>Remind every this many minutes (up to three times) when a break or a focus session is waiting to be started; 0 turns the reminders off</label>
+            <default>5</default>
+            <min>0</min>
+            <max>60</max>
+        </entry>
+        <entry name="notifyFocusStart" type="Bool">
+            <label>Notify when a focus session starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyBreakStart" type="Bool">
+            <label>Notify when a break starts</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyFocusEnd" type="Bool">
+            <label>Notify when a focus session ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyBreakEnd" type="Bool">
+            <label>Notify when a break ends</label>
+            <default>true</default>
+        </entry>
+        <entry name="notifyFocusReminder" type="Bool">
+            <label>Remind when a break or a focus session is waiting to be started</label>
+            <default>true</default>
+        </entry>
+        <entry name="settingsKept" type="Bool">
+            <label>The widget has seen its saved settings, or saved its own (internal)</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusHistoryRevision" type="Int">
+            <label>Changed by the settings dialog after it deleted the focus sessions, so the widget reads them again (internal)</label>
+            <default>0</default>
+        </entry>
         <entry name="syncFlushRequest" type="Int">
             <label>Changed by the settings dialog to ask the widget to save its usage records now, so an export is complete (internal)</label>
             <default>0</default>
@@ -249,7 +457,7 @@
             <max>60</max>
         </entry>
         <entry name="notificationsEnabled" type="Bool">
-            <label>Send notifications for timers and the screen goal</label>
+            <label>Send notifications and play their sounds (all events)</label>
             <default>true</default>
         </entry>
         <entry name="notifyTimerWarn" type="Bool">
@@ -267,6 +475,38 @@
         <entry name="notifyGoalOver" type="Bool">
             <label>Notify when the screen goal is reached</label>
             <default>true</default>
+        </entry>
+        <entry name="notifyTimerWarnSoundOn" type="Bool">
+            <label>Play a sound when a timer is about to end</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyTimerWarnSound" type="String">
+            <label>The sound when a timer is about to end</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="notifyTimerOverSoundOn" type="Bool">
+            <label>Play a sound when a timer is reached</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyTimerOverSound" type="String">
+            <label>The sound when a timer is reached</label>
+            <default>system:message-attention</default>
+        </entry>
+        <entry name="notifyGoalWarnSoundOn" type="Bool">
+            <label>Play a sound when the screen goal is about to end</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyGoalWarnSound" type="String">
+            <label>The sound when the screen goal is about to end</label>
+            <default>system:dialog-information</default>
+        </entry>
+        <entry name="notifyGoalOverSoundOn" type="Bool">
+            <label>Play a sound when the screen goal is reached</label>
+            <default>false</default>
+        </entry>
+        <entry name="notifyGoalOverSound" type="String">
+            <label>The sound when the screen goal is reached</label>
+            <default>system:message-attention</default>
         </entry>
         <entry name="notificationTexts" type="String">
             <label>The user's own notification titles and texts, stored as JSON; a message not in it uses the default</label>

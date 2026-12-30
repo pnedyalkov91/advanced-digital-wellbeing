@@ -73,7 +73,6 @@ ConfigGrid {
             ]
             model: styles.map(st => st.name + "  ·  " + tab.dateExample(st.key, "shortYear"))
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
             // Picking an entry replaces a binding of the index, so it is set here:
             // also for a value that was reset to its default
             function sync() {
@@ -102,7 +101,6 @@ ConfigGrid {
             ]
             model: styles.map(st => st.name + "  ·  " + tab.timeExample(st.key))
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
             // Picking an entry replaces a binding of the index, so it is set here:
             // also for a value that was reset to its default
             function sync() {
@@ -132,7 +130,6 @@ ConfigGrid {
             ]
             model: styles.map(st => st.name + "  ·  " + tab.durationExample(st.key))
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 20
             // Picking an entry replaces a binding of the index, so it is set here:
             // also for a value that was reset to its default
             function sync() {
@@ -150,7 +147,6 @@ ConfigGrid {
 
         PlasmaComponents3.Label {
             Layout.fillWidth: true
-            Layout.maximumWidth: Kirigami.Units.gridUnit * 28
             wrapMode: Text.WordWrap
             text: i18n("Used for the screen time and the times of the applications everywhere in the widget. The panel has its own choice for the text it shows (Appearance > Panel).")
             font.pointSize: Kirigami.Theme.smallFont.pointSize

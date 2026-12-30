@@ -37,6 +37,11 @@ ConfigModel {
         source: "config/configNotifications.qml"
     }
     ConfigCategory {
+        name: i18n("Focus")
+        icon: "preferences-system-time"
+        source: "config/configFocus.qml"
+    }
+    ConfigCategory {
         name: i18n("Timers")
         icon: "chronometer"
         source: "config/configTimers.qml"

@@ -41,7 +41,7 @@ var FORMAT = "org.kde.plasma.advanced-digital-wellbeing"
 var VERSION = 1
 
 // The settings that are exported (internal state such as which notifications were
-// sent today is not). `type`: bool, int (clamped to min..max), enum (one of
+// sent today is not). `type`: bool, int or real (clamped to min..max), enum (one of
 // `values`), string, or json (an object or list that the config keeps as text;
 // `empty` is the text for "nothing set").
 var SETTINGS = [
@@ -77,15 +77,173 @@ var SETTINGS = [
     { key: "tooltipShowTimers", type: "bool" },
     { key: "tooltipShowTopApp", type: "bool" },
     { key: "tooltipTopAppsCount", type: "int", min: 1, max: 5 },
+    { key: "tooltipShowFocus", type: "bool" },
     { key: "notificationsEnabled", type: "bool" },
+    { key: "notifyTimerWarnSoundOn", type: "bool" },
+    { key: "notifyTimerWarnSound", type: "string", maxLength: 2000 },
+    { key: "notifyTimerOverSoundOn", type: "bool" },
+    { key: "notifyTimerOverSound", type: "string", maxLength: 2000 },
+    { key: "notifyGoalWarnSoundOn", type: "bool" },
+    { key: "notifyGoalWarnSound", type: "string", maxLength: 2000 },
+    { key: "notifyGoalOverSoundOn", type: "bool" },
+    { key: "notifyGoalOverSound", type: "string", maxLength: 2000 },
     { key: "notifyTimerWarn", type: "bool" },
     { key: "notifyTimerOver", type: "bool" },
     { key: "notifyGoalWarn", type: "bool" },
     { key: "notifyGoalOver", type: "bool" },
+    { key: "notifyFocusEnd", type: "bool" },
+    { key: "notifyBreakEnd", type: "bool" },
+    { key: "notifyFocusReminder", type: "bool" },
+    { key: "notifyFocusStart", type: "bool" },
+    { key: "notifyBreakStart", type: "bool" },
     { key: "notificationTexts", type: "json", empty: "{}" },
+    { key: "focusEnabled", type: "bool" },
+    { key: "focusCustomLengths", type: "string", maxLength: 20 },
+    { key: "focusMinutes", type: "int", min: 1, max: 180 },
+    { key: "shortBreakMinutes", type: "int", min: 1, max: 60 },
+    { key: "longBreakMinutes", type: "int", min: 1, max: 120 },
+    { key: "sessionsBeforeLongBreak", type: "int", min: 2, max: 12 },
+    { key: "autoStartBreaks", type: "bool" },
+    { key: "focusFlowRatio", type: "int", min: 2, max: 10 },
+    { key: "autoStartFocus", type: "bool" },
+    { key: "focusPauseOnLock", type: "bool" },
+    { key: "focusTasksEnabled", type: "bool" },
+    { key: "focusDoNotDisturb", type: "bool" },
+    { key: "focusAlarmEnabled", type: "bool" },
+    { key: "focusAlarmFocusSound", type: "string", maxLength: 2000 },
+    { key: "focusAlarmBreakSound", type: "string", maxLength: 2000 },
+    { key: "focusAlarmFocusStartSound", type: "string", maxLength: 2000 },
+    { key: "focusAlarmBreakStartSound", type: "string", maxLength: 2000 },
+    { key: "focusAlarmFocusStartOn", type: "bool" },
+    { key: "focusAlarmFocusEndOn", type: "bool" },
+    { key: "focusAlarmBreakStartOn", type: "bool" },
+    { key: "focusAlarmBreakEndOn", type: "bool" },
+    { key: "focusSoundsAll", type: "bool" },
+    { key: "focusSoundsEnabled", type: "bool" },
+    { key: "focusSoundsOnline", type: "bool" },
+    { key: "focusSoundsWithTimer", type: "bool" },
+    { key: "focusReminderMinutes", type: "int", min: 0, max: 60 },
     { key: "dashboardLayout", type: "json", empty: "" },
-    { key: "reportsLayout", type: "json", empty: "" }
+    { key: "reportsLayout", type: "json", empty: "" },
+    { key: "focusMusicHintHidden", type: "bool" },
+    { key: "focusAkonadiEnabled", type: "bool" },
+    { key: "focusAkonadiMinutes", type: "int", min: 0, max: 1440 },
+    { key: "focusCalendarEnabled", type: "bool" },
+    { key: "focusCalendarSources", type: "json", empty: "[]" },
+    { key: "focusCalendarMinutes", type: "int", min: 0, max: 1440 },
+    { key: "focusTasksAutoDone", type: "bool" },
+    { key: "panelFocusRing", type: "bool" },
+    { key: "panelFocusTime", type: "bool" },
+    { key: "trayFocusMinutes", type: "bool" },
+    { key: "panelInfoMode", type: "string", maxLength: 20 },
+    { key: "panelItems", type: "json", empty: "" },
+    { key: "panelShowIcon", type: "bool" },
+    { key: "panelDurationFormat", type: "string", maxLength: 20 },
+    { key: "panelSeparator", type: "string", maxLength: 20 },
+    { key: "panelItemSpacing", type: "int", min: 0, max: 32 },
+    { key: "panelMultiLines", type: "int", min: 0, max: 8 },
+    { key: "panelScrollSeconds", type: "int", min: 1, max: 60 },
+    { key: "panelMultiAnimate", type: "bool" },
+    { key: "panelUseSystemFont", type: "bool" },
+    { key: "panelFontFamily", type: "string", maxLength: 256 },
+    { key: "panelFontSize", type: "int", min: 0, max: 72 },
+    { key: "panelFontBold", type: "bool" },
+    { key: "panelFontItalic", type: "bool" },
+    { key: "panelTextColor", type: "string", maxLength: 9 },
+    { key: "panelHighlightOver", type: "bool" },
+    { key: "panelShadowEnabled", type: "bool" },
+    { key: "panelShadowColor", type: "string", maxLength: 9 },
+    { key: "panelShadowIntensity", type: "real", min: 0.1, max: 1 },
+    { key: "panelShadowRadius", type: "int", min: 0, max: 12 },
+    { key: "panelShadowOffsetX", type: "int", min: -8, max: 8 },
+    { key: "panelShadowOffsetY", type: "int", min: -8, max: 8 }
 ]
+
+// The copy of the settings the widget keeps for itself (see SettingsKeeper.qml) ----------
+
+// Kept besides SETTINGS. The timers and the goal are settings of the person too (a
+// backup file has places of their own for them); the rest only makes sense on the
+// computer it was written on.
+var KEPT_GOAL = [
+    { key: "timers", type: "json", empty: "[]" },
+    { key: "screenGoalSecs", type: "int", min: 0, max: 86400 },
+    { key: "screenGoalSchedule", type: "json", empty: "" }
+]
+var KEPT_STATE = [
+    { key: "screenGoalBaseSecs", type: "real", min: 0, max: 1000000000 },
+    { key: "screenGoalBaseDay", type: "string", maxLength: 10 },
+    { key: "focusSoundsSelected", type: "int", min: 0, max: 1000000000 }
+]
+
+// The settings as the copy keeps them: `read(key)` gives the config's value.
+function keptFromConfig(read) {
+    var specs = SETTINGS.concat(KEPT_GOAL, KEPT_STATE)
+    var out = {}
+    for (var i = 0; i < specs.length; i++) {
+        var value = read(specs[i].key)
+        if (value === undefined || value === null) {
+            continue
+        }
+        if (specs[i].type === "json") {
+            var parsed = null
+            try {
+                parsed = value === "" ? null : JSON.parse(value)
+            } catch (e) {
+                parsed = null
+            }
+            out[specs[i].key] = parsed
+        } else {
+            out[specs[i].key] = value
+        }
+    }
+    return out
+}
+
+// The text of the copy -> { key: value as the config takes it }; what does not fit is
+// left out. null when there is nothing usable.
+function restorable(text) {
+    var kept = null
+    try {
+        kept = JSON.parse(text)
+    } catch (e) {
+        return null
+    }
+    if (!_isObject(kept)) {
+        return null
+    }
+    var specs = SETTINGS.concat(KEPT_GOAL, KEPT_STATE)
+    var out = {}
+    var count = 0
+    for (var i = 0; i < specs.length; i++) {
+        if (!_has(kept, specs[i].key)) {
+            continue
+        }
+        var checked = _checkSetting(specs[i], kept[specs[i].key])
+        if (checked.ok) {
+            out[specs[i].key] = checked.value
+            count++
+        }
+    }
+    return count > 0 ? out : null
+}
+
+// True when nothing the person can set differs from its default, as in a widget that
+// was just added. Plasma gives the default of a setting `key` as `keyDefault`; without
+// it this cannot be told, and the answer is false.
+function untouched(read) {
+    var specs = SETTINGS.concat(KEPT_GOAL)
+    for (var i = 0; i < specs.length; i++) {
+        var value = read(specs[i].key)
+        if (value === undefined) {
+            continue
+        }
+        var def = read(specs[i].key + "Default")
+        if (def === undefined || String(value) !== String(def)) {
+            return false
+        }
+    }
+    return true
+}
 
 function _has(obj, key) {
     return Object.prototype.hasOwnProperty.call(obj, key)
@@ -395,6 +553,11 @@ function _checkSetting(spec, value) {
             return { ok: false }
         }
         return { ok: true, value: Math.min(spec.max, Math.max(spec.min, Math.round(value))) }
+    case "real":
+        if (typeof value !== "number" || !isFinite(value)) {
+            return { ok: false }
+        }
+        return { ok: true, value: Math.min(spec.max, Math.max(spec.min, value)) }
     case "enum":
         return spec.values.indexOf(value) >= 0 ? { ok: true, value: value } : { ok: false }
     case "string":

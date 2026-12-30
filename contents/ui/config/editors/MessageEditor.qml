@@ -25,16 +25,20 @@ import "../../js/notifications.js" as Notify
 
 // Edits the title and text of one notification message. A field left empty uses
 // the default (shown greyed out), so the default keeps following the language.
-// Under the fields is a preview with example values.
+// Under the fields is a preview with example values, and buttons to show it as a
+// notification and to go back to the default.
 ColumnLayout {
     id: editor
 
-    // The settings page (configNotifications) that owns cfg_notificationTexts
+    // The settings page that owns cfg_notificationTexts (Notifications)
     required property var settings
     // Which message (see NotificationTexts.kinds)
     required property string messageKey
     // Example values for the preview
     property var sample: ({})
+    // Off while the notifications are off: the message is shown but cannot be changed
+    property bool editable: true
+    signal testRequested
 
     readonly property var texts: Notify.parseTexts(settings.cfg_notificationTexts)
     readonly property string ownTitle: Notify.custom(texts, messageKey, "title")
@@ -51,9 +55,9 @@ ColumnLayout {
         id: titleField
         placeholderText: messages.defaults[editor.messageKey].title
         text: editor.ownTitle
-        enabled: editor.settings.cfg_notificationsEnabled
+        readOnly: !editor.editable
+        opacity: readOnly ? 0.6 : 1
         Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
         onTextEdited: editor.settings.cfg_notificationTexts = Notify.withText(editor.texts, editor.messageKey, "title", text)
     }
 
@@ -61,16 +65,15 @@ ColumnLayout {
         id: textField
         placeholderText: messages.defaults[editor.messageKey].text
         text: editor.ownText
-        enabled: editor.settings.cfg_notificationsEnabled
+        readOnly: !editor.editable
+        opacity: readOnly ? 0.6 : 1
         Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
         onTextEdited: editor.settings.cfg_notificationTexts = Notify.withText(editor.texts, editor.messageKey, "text", text)
     }
 
     RowLayout {
         spacing: Kirigami.Units.smallSpacing
         Layout.fillWidth: true
-        Layout.maximumWidth: Kirigami.Units.gridUnit * 28
 
         // What it will look like
         ColumnLayout {
@@ -96,9 +99,20 @@ ColumnLayout {
         }
 
         PlasmaComponents3.Button {
+            objectName: editor.messageKey + "MessageTest"
+            text: i18n("Test")
+            icon.name: "media-playback-start"
+            enabled: editor.editable
+            onClicked: editor.testRequested()
+            PlasmaComponents3.ToolTip.text: i18n("Show this message as a notification, with the example values")
+            PlasmaComponents3.ToolTip.visible: hovered
+            PlasmaComponents3.ToolTip.delay: Kirigami.Units.toolTipDelay
+        }
+
+        PlasmaComponents3.Button {
             text: i18n("Default")
             icon.name: "edit-undo"
-            enabled: editor.customized
+            enabled: editor.editable && editor.customized
             onClicked: editor.settings.cfg_notificationTexts = Notify.without(editor.texts, editor.messageKey)
             PlasmaComponents3.ToolTip.text: i18n("Go back to the default title and text")
             PlasmaComponents3.ToolTip.visible: hovered
