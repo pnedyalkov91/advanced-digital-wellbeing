@@ -17,8 +17,8 @@ A privacy-first screen time and application usage widget built specifically for 
 - [⚙️ How it works](#️-how-it-works)
 - [📦 Installation](#-installation)
   - [⚠️ Prerequisites & Dependencies](#️-prerequisites--dependencies)
+  - [🛍 Install from KDE Store](#-install-from-kde-store-recommended)
   - [🛠 Manual Installation](#-manual-installation-development)
-  - [🔄 Updating from 1.0.0](#-updating-from-100)
 - [🖼️ Screenshots](#️-screenshots)
 - [✨ Detailed Features](#-detailed-features)
   - [🍅 Focus timer (Pomodoro)](#-focus-timer-pomodoro)
@@ -150,6 +150,13 @@ A few things are **optional**: the widget starts without them and falls back to 
 
 > Check with `find /usr -type d -path '*qt6/qml/QtQuick/LocalStorage' 2>/dev/null`.
 
+
+## 🛍 Install from KDE Store (Recommended)
+1. Right-click your Panel or Desktop.
+2. Select **Add Widgets...** -> **Get New Widgets** -> **Download New Plasma Widgets**.
+3. Search for **Advanced Digital Wellbeing**.
+4. Click **Install**.
+
 ## 🛠 Manual Installation (Development)
 Install from source:
 ```bash
@@ -173,51 +180,61 @@ To remove it again:
 kpackagetool6 --type Plasma/Applet --remove org.kde.plasma.advanced-digital-wellbeing
 ```
 
-## 🔄 Updating from 1.0.0
-Version 1.0.0 kept the usage history in `~/.config/plasma-org.kde.plasma.desktop-appletsrc`. Newer versions keep it in a [database](#-history-database) instead. There is nothing to do: **the first time the new version starts, the old history is moved into the database automatically**, and only after the database has been written and counted is it removed from the configuration file. Your timers, goal and settings stay where they were.
-
-- The old copy is only removed once the database holds the same number of days and months. If that is not the case, the history stays in the configuration file and the move is tried again at the next start. Moving it twice changes nothing.
-- If you want to be extra careful, use **Settings -> General -> History and Backup -> Export** with 1.0.0 before you update.
-- If the Qt module `QtQuick.LocalStorage` is not installed, the widget keeps working exactly as 1.0.0 did and tells you in *Settings -> General -> History and Backup*.
-- Going back to 1.0.0 after the move starts a new, empty history there (the history stays in the database). Use Export in the new version first if you want to import it into 1.0.0.
-- All instances of the widget (for example one on each panel) now share one history. Before, every instance had its own.
-
 ---
 
 # 🖼️ Screenshots
 
-> Screenshots will be added here soon.
-
 ### Panel
-| One line | Multiline (rotating rows) | System tray |
-|:---:|:---:|:---:|
-| <img src="screenshots/panel/one-line.png" width="300" alt="One line panel"> | <img src="screenshots/panel/multiline.png" width="300" alt="Multiline panel"> | <img src="screenshots/panel/system-tray.png" width="300" alt="System tray"> |
-| Screen time, goal, timers and top applications in a row | Several pieces of information that take turns | Icon and tooltip in the system tray |
+| One line | Multiline | System tray | Focus timer in the panel |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/panel/one-line.png" width="260" alt="Panel in one-line layout"> | <img src="screenshots/panel/multiline.png" width="260" alt="Panel in multiline layout"> | <img src="screenshots/panel/system-tray.png" width="260" alt="System tray tooltip"> | <img src="screenshots/panel/focus-timer-panel.png" width="260" alt="Focus timer shown in the panel"> |
+| Screen time, goal, timers and top applications | Rotating rows of information | Screen time and usage details in the tray tooltip | Live focus timer and progress ring |
 
 ### Dashboard
-| Today | Edit mode | Calendar |
-|:---:|:---:|:---:|
-| <img src="screenshots/dashboard/today.png" width="400" alt="Dashboard"> | <img src="screenshots/dashboard/edit-mode.png" width="400" alt="Dashboard edit mode"> | <img src="screenshots/dashboard/calendar.png" width="400" alt="Dashboard calendar"> |
-| Screen today, goal, timers, categories and applications | Move, remove and add sections, choose lines or bars | A donut on every day of the month |
+| Today | Edit mode | Calendar | Focus overview |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/dashboard/today.png" width="260" alt="Dashboard overview"> | <img src="screenshots/dashboard/edit-mode.png" width="260" alt="Dashboard edit mode"> | <img src="screenshots/dashboard/calendar.png" width="260" alt="Monthly usage calendar"> | <img src="screenshots/dashboard/focus-in-dashboard.png" width="260" alt="Focus section on the dashboard"> |
+| Daily screen time, goal, timers and usage | Add, remove and rearrange sections | Daily usage at a glance | Focus time, breaks and task activity |
 
 ### Reports
-| Day | Week | Month | Year |
+| Day | Week | Month | Year | Focus |
+|:---:|:---:|:---:|:---:|:---:|
+| <img src="screenshots/reports/day.png" width="220" alt="Daily report"> | <img src="screenshots/reports/week.png" width="220" alt="Weekly report"> | <img src="screenshots/reports/month.png" width="220" alt="Monthly report"> | <img src="screenshots/reports/year.png" width="220" alt="Yearly report"> | <img src="screenshots/reports/focus-report.png" width="220" alt="Focus report"> |
+| Hour by hour | Day by day | By day or week | By month or week | Focus sessions, breaks and tasks |
+
+### Focus timer
+| Pomodoro | Set a session length | Short break | Long break |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/reports/day.png" width="300" alt="Day report"> | <img src="screenshots/reports/week.png" width="300" alt="Week report"> | <img src="screenshots/reports/month.png" width="300" alt="Month report"> | <img src="screenshots/reports/year.png" width="300" alt="Year report"> |
-| Hour by hour | Day by day | By day or by week | By month or by week |
+| <img src="screenshots/focus/pomodoro-running.png" width="250" alt="Running Pomodoro session"> | <img src="screenshots/focus/pomodoro-set-timer.png" width="250" alt="Setting a Pomodoro session length"> | <img src="screenshots/focus/short-break.png" width="250" alt="Short break"> | <img src="screenshots/focus/long-break.png" width="250" alt="Long break"> |
+| Focus session in progress | Adjust the timer directly in the ring | Short break between sessions | Longer break after a focus cycle |
+
+| Flowmodoro | Flow break | Tasks | Task timer |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/focus/flowmodoro.png" width="250" alt="Flowmodoro session"> | <img src="screenshots/focus/flowmodoro-break.png" width="250" alt="Flowmodoro break"> | <img src="screenshots/focus/tasks.png" width="250" alt="Focus task list"> | <img src="screenshots/focus/task-timer.png" width="250" alt="A task with its own timer"> |
+| Focus for as long as you like | A break based on the time you focused | Keep a to-do list alongside your sessions | Set a focus-time target for an individual task |
+
+| Tasks from calendar files |
+|:---:|
+| <img src="screenshots/focus/tasks-calendar.png" width="300" alt="Tasks imported from calendar files"> |
+| Read tasks from your selected iCalendar files |
 
 ### Goal, timers and notifications
 | Screen goal and timers | Timer editor | Notifications |
 |:---:|:---:|:---:|
-| <img src="screenshots/timers/goal-and-timers.png" width="400" alt="Goal and timers"> | <img src="screenshots/timers/editor.png" width="400" alt="Timer editor"> | <img src="screenshots/notifications/notifications.png" width="400" alt="Notifications"> |
-| Progress of the daily goal and every timer | Daily amount or schedule, application or category | KDE notifications with your own texts |
+| <img src="screenshots/timers/goal-and-timers.png" width="300" alt="Screen goal and application timers"> | <img src="screenshots/timers/editor.png" width="300" alt="Timer editor"> | <img src="screenshots/notifications/notifications.png" width="300" alt="Desktop notification"> |
+| Daily goal and application or category limits | Set a daily amount or schedule | KDE notifications with your own messages |
 
 ### Settings
-| General | Appearance | Notifications | Timers |
+| General | Appearance | Timers | Notifications |
 |:---:|:---:|:---:|:---:|
-| <img src="screenshots/settings/general.png" width="300" alt="General settings"> | <img src="screenshots/settings/appearance.png" width="300" alt="Appearance settings"> | <img src="screenshots/settings/notifications.png" width="300" alt="Notification settings"> | <img src="screenshots/settings/timers.png" width="300" alt="Timer settings"> |
+| <img src="screenshots/settings/general.png" width="250" alt="General settings"> | <img src="screenshots/settings/appearance.png" width="250" alt="Appearance settings"> | <img src="screenshots/settings/timers.png" width="250" alt="Timer settings"> | <img src="screenshots/settings/notifications.png" width="250" alt="Notification settings"> |
+| Choose what is monitored and recorded | Customize the widget and panel | Configure the screen goal and timers | Set up notification events, sounds and messages |
 
----
+| Focus timer | Music | Tasks | Privacy |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/settings/focus-timer-settings.png" width="250" alt="Focus timer settings"> | <img src="screenshots/settings/focus-music.png" width="250" alt="Focus music settings"> | <img src="screenshots/settings/focus-tasks.png" width="250" alt="Focus task settings"> | <img src="screenshots/settings/focus-privacy.png" width="250" alt="Focus privacy settings"> |
+| Configure Pomodoro and Flowmodoro | Manage your own music and playback | Manage saved and imported tasks | Choose what the Focus timer keeps |
+
 
 # ✨ Detailed Features
 
