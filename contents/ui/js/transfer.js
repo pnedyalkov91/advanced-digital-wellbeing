@@ -126,6 +126,8 @@ var SETTINGS = [
     { key: "dashboardLayout", type: "json", empty: "" },
     { key: "reportsLayout", type: "json", empty: "" },
     { key: "focusMusicHintHidden", type: "bool" },
+    { key: "focusAkonadiEnabled", type: "bool" },
+    { key: "focusAkonadiMinutes", type: "int", min: 0, max: 1440 },
     { key: "focusCalendarEnabled", type: "bool" },
     { key: "focusCalendarSources", type: "json", empty: "[]" },
     { key: "focusCalendarMinutes", type: "int", min: 0, max: 1440 },

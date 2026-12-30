@@ -401,7 +401,7 @@ PlasmoidItem {
 
     // To-dos from calendar files, brought in when the person asks (off unless turned on)
     FocusCalendar {
-        id: focusCalendar
+        id: calendarImport
         engine: focusTimer
         config: Plasmoid.configuration
     }
@@ -458,7 +458,7 @@ PlasmoidItem {
         tracker: usageTracker
         focusEngine: focusTimer
         focusSounds: focusMusic
-        focusCalendar: focusCalendar
+        focusCalendar: calendarImport
         inTray: root.inSystemTray
     }
 

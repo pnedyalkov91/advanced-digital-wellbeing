@@ -22,6 +22,7 @@ import org.kde.plasma.components as PlasmaComponents3
 import org.kde.plasma.plasmoid
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import "controls"
 import "tabs"
 import "../js/focus.js" as Focus
 import "../js/ical.js" as ICal
@@ -51,6 +52,8 @@ KCM.SimpleKCM {
     property bool cfg_autoStartFocus: false
     property bool cfg_focusPauseOnLock: true
     property bool cfg_focusDoNotDisturb: false
+    property bool cfg_focusAkonadiEnabled: false
+    property int cfg_focusAkonadiMinutes: 15
     property bool cfg_focusCalendarEnabled: false
     property string cfg_focusCalendarSources: "[]"
     property int cfg_focusCalendarMinutes: 0
@@ -73,6 +76,8 @@ KCM.SimpleKCM {
     property bool cfg_autoStartFocusDefault: false
     property bool cfg_focusPauseOnLockDefault: true
     property bool cfg_focusDoNotDisturbDefault: false
+    property bool cfg_focusAkonadiEnabledDefault: false
+    property int cfg_focusAkonadiMinutesDefault: 15
     property bool cfg_focusCalendarEnabledDefault: false
     property string cfg_focusCalendarSourcesDefault: "[]"
     property int cfg_focusCalendarMinutesDefault: 0
@@ -165,6 +170,8 @@ KCM.SimpleKCM {
         cfg_autoStartFocus = cfg_autoStartFocusDefault;
         cfg_focusPauseOnLock = cfg_focusPauseOnLockDefault;
         cfg_focusDoNotDisturb = cfg_focusDoNotDisturbDefault;
+        cfg_focusAkonadiEnabled = cfg_focusAkonadiEnabledDefault;
+        cfg_focusAkonadiMinutes = cfg_focusAkonadiMinutesDefault;
         cfg_focusCalendarEnabled = cfg_focusCalendarEnabledDefault;
         cfg_focusCalendarSources = cfg_focusCalendarSourcesDefault;
         cfg_focusCalendarMinutes = cfg_focusCalendarMinutesDefault;
@@ -293,6 +300,21 @@ KCM.SimpleKCM {
 
     function deleteTask(id) {
         _changeTasks(db => db.deleteTask(id));
+    }
+
+    // The scans of KDE PIM as the widget runs them now (the applied settings)
+    readonly property bool akonadiApplied: Plasmoid.configuration.focusAkonadiEnabled === true
+    readonly property int akonadiAppliedMinutes: Plasmoid.configuration.focusAkonadiMinutes || 0
+    readonly property real akonadiLastScan: Number(Plasmoid.configuration.focusAkonadiLastScan) || 0
+    readonly property string akonadiLastError: Plasmoid.configuration.focusAkonadiLastError || ""
+
+    // Asks the widget to scan KDE PIM now
+    function requestScan() {
+        Plasmoid.configuration.focusAkonadiScanRequest = String(Date.now());
+    }
+
+    function setTaskHidden(id, hidden) {
+        _changeTasks(db => db.setTaskHidden(id, hidden));
     }
 
     function clearDoneTasks() {
@@ -548,6 +570,12 @@ KCM.SimpleKCM {
     ColumnLayout {
         width: page.availableWidth
         spacing: Kirigami.Units.largeSpacing
+
+        RestartNotice {
+            Layout.fillWidth: true
+            settingsPage: page
+            configuration: Plasmoid.configuration
+        }
 
         Kirigami.InlineMessage {
             visible: !page.cfg_focusEnabled && tabBar.currentIndex > 0 && tabBar.currentIndex < 3

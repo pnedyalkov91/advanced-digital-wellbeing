@@ -344,6 +344,28 @@
             <label>Hold back Plasma's notifications while a focus session runs</label>
             <default>false</default>
         </entry>
+        <entry name="focusAkonadiEnabled" type="Bool">
+            <label>Show the tasks of KDE PIM (Akonadi) among the tasks</label>
+            <default>false</default>
+        </entry>
+        <entry name="focusAkonadiMinutes" type="Int">
+            <label>Scan KDE PIM (Akonadi) for new tasks every this many minutes (0: no timed scans)</label>
+            <default>15</default>
+            <min>0</min>
+            <max>1440</max>
+        </entry>
+        <entry name="focusAkonadiLastScan" type="String">
+            <label>When KDE PIM was last scanned (milliseconds; written by the widget)</label>
+            <default></default>
+        </entry>
+        <entry name="focusAkonadiLastError" type="String">
+            <label>Why the last scan of KDE PIM failed (written by the widget)</label>
+            <default></default>
+        </entry>
+        <entry name="focusAkonadiScanRequest" type="String">
+            <label>Set by the settings page to ask the widget for a scan now</label>
+            <default></default>
+        </entry>
         <entry name="focusCalendarEnabled" type="Bool">
             <label>Bring in to-dos from calendar files (.ics) as tasks</label>
             <default>false</default>

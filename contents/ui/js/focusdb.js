@@ -183,6 +183,26 @@ function create(tx) {
         tx.executeSql("ALTER TABLE tasks ADD COLUMN since INTEGER")
         tx.executeSql("UPDATE tasks SET since = ? WHERE minutes IS NOT NULL", [Date.now()])
     }
+    // Where an imported task comes from ("file" or "akonadi") and whether the person has
+    // hidden it, added the same way
+    if (hasTasks(tx) && !hasHidden(tx)) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN hidden INTEGER")
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN source TEXT")
+    }
+    // Whether an imported task has been deleted where it came from
+    if (hasTasks(tx) && !hasGone(tx)) {
+        tx.executeSql("ALTER TABLE tasks ADD COLUMN gone INTEGER")
+    }
+}
+
+function hasGone(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    return sql.length > 0 && /\bgone\b/.test(String(sql[0].sql))
+}
+
+function hasHidden(tx) {
+    var sql = _all(tx, "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'tasks'")
+    return sql.length > 0 && /\bhidden\b/.test(String(sql[0].sql))
 }
 
 function hasSince(tx) {
@@ -472,16 +492,20 @@ function cleanDue(text) {
 
 // All tasks: the open ones by due date (those without one last, in the order they were
 // made), then the done ones, the latest first:
-// [{ id, title, done, created, finished, due, minutes, imported, sessions, secs }] where
-// `due` is "YYYY-MM-DD" or "", `minutes` is the focus length of the task (0: that of the
-// settings), and `sessions` and `secs` are the focus sessions that were for the
-// task and the time they ran
+// [{ id, title, done, created, finished, due, minutes, imported, source, hidden, sessions,
+// secs }] where `due` is "YYYY-MM-DD" or "", `minutes` is the focus length of the task
+// (0: that of the settings), `source` says where an imported task comes from ("akonadi",
+// "file", "" when unknown or not imported), a `hidden` one is not shown in the lists, and
+// `sessions` and `secs` are the focus sessions that were for the task and the time they
+// ran
 function tasks(tx) {
     // (a database that the settings page only looks at may not have the column yet)
     var due = hasDue(tx) ? "t.due" : "NULL"
     var minutes = hasMinutes(tx) ? "t.minutes" : "NULL"
     var since = hasSince(tx) ? "COALESCE(t.since, 0)" : "0"
-    return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " +
+    var shown = hasHidden(tx) ? "t.hidden AS hidden, t.source AS source, " : "0 AS hidden, NULL AS source, "
+    shown += hasGone(tx) ? "t.gone AS gone, " : "0 AS gone, "
+    return _all(tx, "SELECT t.id AS id, t.title AS title, t.done AS done, t.created AS created, t.finished AS finished, t.ext_uid IS NOT NULL AS ext, " + shown +
         due + " AS due, " + minutes + " AS minutes, COUNT(s.id) AS n, COALESCE(SUM(s.secs), 0) AS secs, " +
         "COALESCE(SUM(CASE WHEN s.ended > " + since + " THEN s.secs ELSE 0 END), 0) AS spent " +
         "FROM tasks t LEFT JOIN sessions s ON s.task_id = t.id GROUP BY t.id " +
@@ -490,8 +514,13 @@ function tasks(tx) {
         // `left`: what of the task's own length has not been focused yet, in seconds
         var own = cleanMinutes(row.minutes)
         var left = own > 0 ? Math.max(0, own * 60 - (Number(row.spent) || 0)) : 0
-        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), minutes: own, left: left, imported: Number(row.ext) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
+        return { id: Number(row.id), title: String(row.title), done: Number(row.done) === 1, created: Number(row.created), finished: Number(row.finished), due: cleanDue(row.due), minutes: own, left: left, imported: Number(row.ext) === 1, source: String(row.source || ""), hidden: Number(row.hidden) === 1, gone: Number(row.gone) === 1, sessions: Number(row.n) || 0, secs: Number(row.secs) || 0 }
     })
+}
+
+// How many tasks there are in the lists (hidden ones do not count against MAX_TASKS)
+function _shownCount(tx) {
+    return Number(_all(tx, "SELECT COUNT(*) AS n FROM tasks" + (hasHidden(tx) ? " WHERE COALESCE(hidden, 0) = 0" : ""))[0].n)
 }
 
 // Adds a task; its id, or 0 when the title is empty or there are MAX_TASKS already
@@ -500,7 +529,10 @@ function addTask(tx, title, now, due) {
     if (clean === "") {
         return 0
     }
-    var rs = tx.executeSql("INSERT INTO tasks (title, done, created, finished) SELECT ?, 0, ?, 0 WHERE (SELECT COUNT(*) FROM tasks) < ?", [clean, Math.floor(now), MAX_TASKS])
+    if (_shownCount(tx) >= MAX_TASKS) {
+        return 0
+    }
+    var rs = tx.executeSql("INSERT INTO tasks (title, done, created, finished) VALUES (?, 0, ?, 0)", [clean, Math.floor(now)])
     if (!(rs.rowsAffected > 0)) {
         return 0
     }
@@ -578,20 +610,40 @@ function setTaskDone(tx, id, done, now) {
     return rs.rowsAffected > 0
 }
 
-// Remembers the UIDs of the imported tasks that match `where`, because they are about to
-// be deleted: an import must not bring them back
-function _skipImported(tx, where, args) {
-    if (!hasExt(tx)) {
-        return
+// Hides an imported task from the lists, or shows it again. It stays in the database (and
+// where it came from is not touched), so the next import leaves it hidden.
+function setTaskHidden(tx, id, hidden) {
+    var rs = tx.executeSql("UPDATE tasks SET hidden = ? WHERE id = ? AND ext_uid IS NOT NULL", [hidden ? 1 : null, Math.floor(id)])
+    if (rs.rowsAffected > 0) {
+        if (hidden && readActiveTask(tx) === Math.floor(id)) {
+            var state = readState(tx)
+            // A focus session that is going on still counts for it
+            if (!(state && state.phase === "focus")) {
+                _setKv(tx, "task", 0)
+            }
+        }
+        _bump(tx)
     }
-    tx.executeSql("INSERT OR IGNORE INTO ext_skipped (uid) SELECT ext_uid FROM tasks WHERE ext_uid IS NOT NULL AND (" + where + ")", args)
-    tx.executeSql("DELETE FROM ext_skipped WHERE rowid NOT IN (SELECT rowid FROM ext_skipped ORDER BY rowid DESC LIMIT " + MAX_SKIPPED + ")")
+    return rs.rowsAffected > 0
 }
 
-// Deletes a task. Its sessions stay, without a task: the title is gone everywhere.
+// Hides the imported tasks that match `where`
+function _hideImported(tx, where, args) {
+    return tx.executeSql("UPDATE tasks SET hidden = 1 WHERE ext_uid IS NOT NULL AND COALESCE(hidden, 0) = 0 AND " + where, args).rowsAffected
+}
+
+// The tasks that can be deleted: those of the person's own, and imported ones that are
+// deleted where they came from
+var DELETABLE = "(ext_uid IS NULL OR COALESCE(gone, 0) = 1)"
+
+// Deletes such a task; its sessions stay, without a task: the title is gone everywhere.
+// Any other imported task is only hidden.
 function deleteTask(tx, id) {
     id = Math.floor(id)
-    _skipImported(tx, "id = ?", [id])
+    if (_all(tx, "SELECT id FROM tasks WHERE id = ? AND NOT " + DELETABLE, [id]).length > 0) {
+        setTaskHidden(tx, id, true)
+        return
+    }
     tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id = ?", [id])
     tx.executeSql("DELETE FROM tasks WHERE id = ?", [id])
     if (readActiveTask(tx) === id) {
@@ -600,11 +652,13 @@ function deleteTask(tx, id) {
     _bump(tx)
 }
 
-// Deletes the done tasks
+// Clears the done tasks from the list: the deletable ones are deleted, other imported
+// ones hidden
 function clearDoneTasks(tx) {
-    _skipImported(tx, "done = 1", [])
-    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (SELECT id FROM tasks WHERE done = 1)")
-    tx.executeSql("DELETE FROM tasks WHERE done = 1")
+    var own = "done = 1 AND COALESCE(hidden, 0) = 0 AND " + DELETABLE
+    _hideImported(tx, "done = 1 AND COALESCE(gone, 0) = 0", [])
+    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (SELECT id FROM tasks WHERE " + own + ")")
+    tx.executeSql("DELETE FROM tasks WHERE " + own)
     _bump(tx)
 }
 
@@ -623,33 +677,40 @@ function deleteAllTasks(tx) {
     _bump(tx)
 }
 
-// Deletes the done tasks that were finished before `ms` (the retention of the history)
+// Deletes the deletable done tasks that were finished before `ms` (the retention of the
+// history) and hides the other imported ones
 function pruneTasksBefore(tx, ms) {
-    _skipImported(tx, "done = 1 AND finished > 0 AND finished < ?", [Math.floor(ms)])
-    var old = "SELECT id FROM tasks WHERE done = 1 AND finished > 0 AND finished < ?"
-    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (" + old + ")", [Math.floor(ms)])
-    var rs = tx.executeSql("DELETE FROM tasks WHERE done = 1 AND finished > 0 AND finished < ?", [Math.floor(ms)])
-    if (rs.rowsAffected > 0) {
+    if (!hasHidden(tx)) {
+        return 0
+    }
+    var changed = _hideImported(tx, "done = 1 AND finished > 0 AND finished < ? AND COALESCE(gone, 0) = 0", [Math.floor(ms)])
+    var own = "done = 1 AND finished > 0 AND finished < ? AND " + DELETABLE
+    tx.executeSql("UPDATE sessions SET task_id = NULL WHERE task_id IN (SELECT id FROM tasks WHERE " + own + ")", [Math.floor(ms)])
+    var rs = tx.executeSql("DELETE FROM tasks WHERE " + own, [Math.floor(ms)])
+    if (changed + rs.rowsAffected > 0) {
         _bump(tx)
     }
     return rs.rowsAffected
 }
 
 // Tasks from a calendar file: `items` is what ical.js parse() returns, [{ uid, title, done }].
-// - a to-do that is not here yet and is open becomes a task (unless the person deleted it
-//   before, or there are MAX_TASKS already)
+// - a to-do that is not here yet and is open becomes a task (unless there are MAX_TASKS
+//   already). One that an earlier version of the widget deleted comes back hidden.
 // - one that is here and is now finished in the file is marked done (never the other way
 //   round: the widget changes nothing in the file, and a task that the person finished
 //   here stays done)
 // - one whose title changed in the file gets the new title, unless the person renamed it,
 //   and the same for its due date
-// Returns { added, completed, renamed, redated, skipped, full }.
-function importTasks(tx, items, now) {
-    var result = { added: 0, completed: 0, renamed: 0, redated: 0, skipped: 0, full: false }
+// `there` is null, or what a complete scan of KDE PIM saw: { uids, unknownToo } (see
+// _markGone).
+// Returns { added, completed, renamed, redated, skipped, full, gone }.
+function importTasks(tx, items, now, there) {
+    var result = { added: 0, completed: 0, renamed: 0, redated: 0, skipped: 0, full: false, gone: 0 }
     if (!hasExt(tx) || !Array.isArray(items)) {
         return result
     }
-    var count = Number(_all(tx, "SELECT COUNT(*) AS n FROM tasks")[0].n)
+    var count = _shownCount(tx)
+    var changed = false
     for (var i = 0; i < items.length && i < MAX_IMPORT; i++) {
         var uid = String(items[i] && items[i].uid !== undefined ? items[i].uid : "")
         var title = cleanTitle(items[i] ? items[i].title : "")
@@ -658,12 +719,23 @@ function importTasks(tx, items, now) {
         }
         var done = items[i].done === true
         var due = cleanDue(items[i].due)
-        var rows = _all(tx, "SELECT id, title, done, ext_title, due, ext_due FROM tasks WHERE ext_uid = ?", [uid])
+        var source = items[i].source === "akonadi" || items[i].source === "file" ? items[i].source : ""
+        var rows = _all(tx, "SELECT id, title, done, ext_title, due, ext_due, source, hidden FROM tasks WHERE ext_uid = ?", [uid])
         if (rows.length > 0) {
             var row = rows[0]
+            var hidden = Number(row.hidden) === 1
+            // A task of both is one of KDE PIM
+            if (source !== "" && String(row.source || "") !== source && (source === "akonadi" || !row.source)) {
+                tx.executeSql("UPDATE tasks SET source = ? WHERE id = ?", [source, Number(row.id)])
+                changed = true
+            }
             if (done && Number(row.done) !== 1) {
                 tx.executeSql("UPDATE tasks SET done = 1, finished = ? WHERE id = ?", [Math.floor(now), Number(row.id)])
-                result.completed++
+                if (hidden) {
+                    changed = true
+                } else {
+                    result.completed++
+                }
             }
             if (String(row.ext_title) !== title) {
                 var untouched = String(row.title) === String(row.ext_title)
@@ -686,22 +758,55 @@ function importTasks(tx, items, now) {
         if (done) {
             continue
         }
-        if (_all(tx, "SELECT uid FROM ext_skipped WHERE uid = ?", [uid]).length > 0) {
-            result.skipped++
-            continue
-        }
-        if (count >= MAX_TASKS) {
+        var deleted = _all(tx, "SELECT uid FROM ext_skipped WHERE uid = ?", [uid]).length > 0
+        if (!deleted && count >= MAX_TASKS) {
             result.full = true
             continue
         }
-        tx.executeSql("INSERT INTO tasks (title, done, created, finished, ext_uid, ext_title, due, ext_due) VALUES (?, 0, ?, 0, ?, ?, ?, ?)", [title, Math.floor(now), uid, title, due || null, due || null])
-        count++
-        result.added++
+        tx.executeSql("INSERT INTO tasks (title, done, created, finished, ext_uid, ext_title, due, ext_due, source, hidden) VALUES (?, 0, ?, 0, ?, ?, ?, ?, ?, ?)", [title, Math.floor(now), uid, title, due || null, due || null, source || null, deleted ? 1 : null])
+        if (deleted) {
+            tx.executeSql("DELETE FROM ext_skipped WHERE uid = ?", [uid])
+            result.skipped++
+            changed = true
+        } else {
+            count++
+            result.added++
+        }
     }
-    if (result.added + result.completed + result.renamed + result.redated > 0) {
+    if (there && _markGone(tx, items, there, result)) {
+        changed = true
+    }
+    if (changed || result.added + result.completed + result.renamed + result.redated > 0) {
         _bump(tx)
     }
     return result
+}
+
+// Notes which tasks of KDE PIM are no longer there (and which are back). `there.uids` are
+// all its to-dos; a task that is among `items` (a calendar file has it) is there too.
+// With `there.unknownToo` imported tasks without a noted source count as KDE PIM's. True
+// when a task changed; result.gone counts the newly gone ones.
+function _markGone(tx, items, there, result) {
+    var found = {}
+    for (var i = 0; i < there.uids.length; i++) {
+        found["$" + there.uids[i]] = true
+    }
+    for (var k = 0; k < items.length; k++) {
+        if (items[k]) {
+            found["$" + items[k].uid] = true
+        }
+    }
+    var rows = _all(tx, "SELECT id, ext_uid, gone FROM tasks WHERE ext_uid IS NOT NULL AND (source = 'akonadi'" + (there.unknownToo ? " OR source IS NULL" : "") + ")")
+    var changed = false
+    for (var r = 0; r < rows.length; r++) {
+        var gone = found["$" + rows[r].ext_uid] !== true
+        if (gone !== (Number(rows[r].gone) === 1)) {
+            tx.executeSql("UPDATE tasks SET gone = ? WHERE id = ?", [gone ? 1 : null, Number(rows[r].id)])
+            result.gone += gone ? 1 : 0
+            changed = true
+        }
+    }
+    return changed
 }
 
 // Sounds -----------------------------------------------------------------------------

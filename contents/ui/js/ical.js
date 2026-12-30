@@ -207,11 +207,38 @@ function readCommand(sources, quote) {
     return "{ " + parts.join("; ") + "; } | head -c " + MAX_OUTPUT_BYTES
 }
 
-// What the command printed -> { files, missing: [path], unreadable, items: [{ uid, title, done }] }.
-// `decode` turns base64 into text (null when it cannot).
+// Adds the to-dos of `text` to the result; one that is there already (the same UID) stays
+// open unless both are finished. `source` says where the text came from: "file" or
+// "akonadi"; a to-do of both is one of KDE PIM.
+function _merge(result, byUid, text, source) {
+    var items = parse(text)
+    for (var k = 0; k < items.length; k++) {
+        var it = items[k]
+        if (Object.prototype.hasOwnProperty.call(byUid, it.uid)) {
+            var first = result.items[byUid[it.uid]]
+            first.done = first.done && it.done
+            if (!first.due && it.due) {
+                first.due = it.due
+            }
+            if (source === "akonadi") {
+                first.source = source
+            }
+        } else {
+            it.source = source
+            byUid[it.uid] = result.items.length
+            result.items.push(it)
+        }
+    }
+    return items
+}
+
+// What readCommand printed -> { files, fileTodos, missing: [path], unreadable,
+// akonadi: null, items: [{ uid, title, done, due, source }] }. `decode` turns base64 into
+// text (null when it cannot). addAkonadi then adds the to-dos of KDE PIM.
 function readOutput(stdout, decode) {
-    var result = { files: 0, missing: [], unreadable: 0, items: [] }
+    var result = { files: 0, fileTodos: 0, missing: [], unreadable: 0, items: [], akonadi: null }
     var byUid = {}
+    var fileUids = {}
     var lines = String(stdout).split("\n")
     for (var i = 0; i < lines.length; i++) {
         var line = lines[i].trim()
@@ -228,16 +255,41 @@ function readOutput(stdout, decode) {
                 continue
             }
             result.files++
-            var items = parse(body)
-            for (var k = 0; k < items.length; k++) {
-                var it = items[k]
-                if (Object.prototype.hasOwnProperty.call(byUid, it.uid)) {
-                    var first = result.items[byUid[it.uid]]
-                    first.done = first.done && it.done
-                } else {
-                    byUid[it.uid] = result.items.length
-                    result.items.push(it)
-                }
+            var items = _merge(result, byUid, body, "file")
+            for (var f = 0; f < items.length; f++) {
+                fileUids["$" + items[f].uid] = true
+            }
+        }
+    }
+    result.fileTodos = Object.keys(fileUids).length
+    return result
+}
+
+// Adds what AkonadiReader found ({ ok, error, lists, texts, unread }) to a result of
+// readOutput, and sets its `akonadi`: { ok, error, lists, todos, open, uids, unread }
+function addAkonadi(result, pim) {
+    var byUid = {}
+    for (var i = 0; i < result.items.length; i++) {
+        byUid[result.items[i].uid] = i
+    }
+    var error = pim.ok ? "" : ["noakonadi", "notrunning", "noclient", "nosqlite"].indexOf(pim.error) >= 0 ? pim.error : "unreadable"
+    result.akonadi = { ok: pim.ok === true, error: error, lists: pim.lists || 0, todos: 0, open: 0, uids: [], unread: pim.unread || 0 }
+    var seen = {}
+    for (var t = 0; t < pim.texts.length; t++) {
+        var found = _merge(result, byUid, pim.texts[t], "akonadi")
+        // an entry without a UID or a title: not known which task it is
+        if (found.length === 0) {
+            result.akonadi.unread++
+        }
+        for (var a = 0; a < found.length; a++) {
+            if (Object.prototype.hasOwnProperty.call(seen, found[a].uid)) {
+                continue
+            }
+            seen[found[a].uid] = true
+            result.akonadi.uids.push(found[a].uid)
+            result.akonadi.todos++
+            if (!found[a].done) {
+                result.akonadi.open++
             }
         }
     }

@@ -21,6 +21,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import "controls"
 import org.kde.plasma.plasmoid
 import "tabs"
 import "../js/tray.js" as Tray
@@ -183,6 +184,12 @@ KCM.SimpleKCM {
     ColumnLayout {
         width: root.availableWidth
         spacing: Kirigami.Units.largeSpacing
+
+        RestartNotice {
+            Layout.fillWidth: true
+            settingsPage: root
+            configuration: Plasmoid.configuration
+        }
 
         // In the tray the icon can be chosen, but the tray decides how it looks (its
         // size, and no label beside it). On the desktop there is no icon at all.

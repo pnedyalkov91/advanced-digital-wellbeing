@@ -255,6 +255,12 @@ Item {
         })
     }
 
+    function setTaskHidden(id, hidden) {
+        return _write(function (tx) {
+            return Db.setTaskHidden(tx, id, hidden)
+        })
+    }
+
     function clearDoneTasks() {
         return _write(function (tx) {
             Db.clearDoneTasks(tx)
@@ -264,10 +270,10 @@ Item {
 
     // Puts the to-dos of a calendar file among the tasks (see Db.importTasks); the result
     // { added, completed, renamed, skipped, full }, or null when the database refused
-    function importTasks(items) {
+    function importTasks(items, there) {
         var result = null
         var ok = _write(function (tx) {
-            result = Db.importTasks(tx, items, Date.now())
+            result = Db.importTasks(tx, items, Date.now(), there)
             return true
         })
         return ok ? result : null

@@ -223,8 +223,10 @@ Item {
     readonly property string todayKey: _day
     // The task that the focus sessions are for now (an id, 0 for none)
     property int activeTaskId: 0
-    readonly property var openTasks: tasks.filter(t => !t.done)
-    readonly property var doneTasks: tasks.filter(t => t.done)
+    readonly property var openTasks: tasks.filter(t => !t.done && !t.hidden)
+    readonly property var doneTasks: tasks.filter(t => t.done && !t.hidden)
+    // Imported tasks that the person has hidden
+    readonly property var hiddenTasks: tasks.filter(t => t.hidden)
     // The open task that is chosen, or null
     readonly property var activeTask: {
         var list = openTasks;
@@ -238,15 +240,18 @@ Item {
     readonly property int maxTasks: Db.MAX_TASKS
     // Importing to-dos from calendar files is on (Settings > Focus; off by default)
     readonly property bool calendarEnabled: tasksEnabled && persistent && config !== null && config.focusCalendarEnabled === true
+    // Showing the tasks of KDE PIM (Akonadi) is on (Settings > Focus; off by default)
+    readonly property bool akonadiEnabled: tasksEnabled && persistent && config !== null && config.focusAkonadiEnabled === true
+    readonly property bool importEnabled: calendarEnabled || akonadiEnabled
 
-    // Puts the to-dos that were read from calendar files among the tasks:
-    // [{ uid, title, done, due }] -> { added, completed, renamed, redated, skipped, full },
-    // or null
-    function importTasks(items) {
-        if (!calendarEnabled) {
+    // Puts the to-dos that were read from calendar files or KDE PIM among the tasks:
+    // [{ uid, title, done, due }] -> { added, completed, renamed, redated, skipped, full,
+    // gone }, or null. `there` is what a complete scan of KDE PIM saw, or null
+    function importTasks(items, there) {
+        if (!importEnabled) {
             return null
         }
-        var result = backend.importTasks(items)
+        var result = backend.importTasks(items, there)
         if (result !== null) {
             _loadLists()
         }
@@ -264,7 +269,7 @@ Item {
         if (Db.cleanTitle(title) === "") {
             return "empty";
         }
-        if (tasks.length >= Db.MAX_TASKS) {
+        if (tasks.length - hiddenTasks.length >= Db.MAX_TASKS) {
             return "limit";
         }
         var id = backend.addTask(title, due || "");
@@ -322,7 +327,15 @@ Item {
         _loadLists();
     }
 
-    // Deletes a task; the sessions that were for it stay, without it
+    // Hides an imported task or shows it again; where it came from is not touched
+    function setTaskHidden(id, hidden) {
+        if (tasksEnabled && persistent && backend.setTaskHidden(id, hidden)) {
+            _loadLists();
+        }
+    }
+
+    // Deletes a task of the person's own (an imported one is only hidden); the sessions
+    // that were for it stay, without it
     function deleteTask(id) {
         if (tasksEnabled && persistent) {
             backend.deleteTask(id);

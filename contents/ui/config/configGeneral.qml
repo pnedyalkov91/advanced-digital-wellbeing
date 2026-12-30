@@ -21,6 +21,7 @@ import QtQuick.Layouts
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
+import "controls"
 import org.kde.plasma.plasmoid
 import "tabs"
 import "../js/looks.js" as Looks
@@ -140,6 +141,12 @@ KCM.SimpleKCM {
     ColumnLayout {
         width: page.availableWidth
         spacing: Kirigami.Units.largeSpacing
+
+        RestartNotice {
+            Layout.fillWidth: true
+            settingsPage: page
+            configuration: Plasmoid.configuration
+        }
 
         ConfigGeneralTab {
             visible: tabBar.currentIndex === 0

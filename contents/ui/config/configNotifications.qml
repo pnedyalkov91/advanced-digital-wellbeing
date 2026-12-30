@@ -328,6 +328,12 @@ KCM.SimpleKCM {
         width: page.availableWidth
         spacing: Kirigami.Units.largeSpacing
 
+        RestartNotice {
+            Layout.fillWidth: true
+            settingsPage: page
+            configuration: Plasmoid.configuration
+        }
+
         Kirigami.InlineMessage {
             objectName: "notificationsOff"
             Layout.fillWidth: true

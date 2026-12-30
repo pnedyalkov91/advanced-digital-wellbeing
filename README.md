@@ -7,7 +7,7 @@ A privacy-first screen time and application usage widget built specifically for 
 *   **Works on X11 and Wayland:** Usage is read from Plasma's own task manager, not from a background daemon or an X11-only tool.
 *   **Full history, not just today:** A dashboard for today and reports by day, week, month and year, with drill-down from a year to a single hour.
 *   **Limits that help:** A daily screen time goal and timers for single applications or whole categories, with KDE notifications and your own message texts.
-*   **Focus timer:** A Pomodoro and Flowmodoro timer in its own **Focus** tab: focus sessions and breaks, with notifications, reminders and a short history. It also has a task list (that can read the to-dos of calendar files), a music player for your own files and an optional Do Not Disturb. It keeps its own small database, never reads anything new about you, and can be turned off (see [Focus timer](#-focus-timer-pomodoro)).
+*   **Focus timer:** A Pomodoro and Flowmodoro timer in its own **Focus** tab: focus sessions and breaks, with notifications, reminders and a short history. It also has a task list (that can show your KDE PIM tasks and the to-dos of calendar files), a music player for your own files and an optional Do Not Disturb. It keeps its own small database, never reads anything new about you, and can be turned off (see [Focus timer](#-focus-timer-pomodoro)).
 *   **Light on the desktop:** The history is kept in a small SQLite database, only the changed day is written, and it does not bloat the Plasma configuration file (see [How it works](#️-how-it-works)).
 * **Backups:** If you need to reinstall your system or want to use the widget on another system, you can back up your statistics. Simply export your current statistics and import them on the new system or after reinstalling to keep your usage history.
 *   **Made for the panel:** Show screen time, goal, timers and your top applications right in the panel, in a single line or as rotating rows, with your own font and shadow.
@@ -23,6 +23,7 @@ A privacy-first screen time and application usage widget built specifically for 
 - [✨ Detailed Features](#-detailed-features)
   - [🍅 Focus timer (Pomodoro)](#-focus-timer-pomodoro)
   - [✅ Tasks](#-tasks)
+    - [🗓 Tasks from KDE PIM (Akonadi)](#-tasks-from-kde-pim-akonadi)
     - [📅 Tasks from calendar files](#-tasks-from-calendar-files-experimental)
   - [🎧 Sounds: alarms and music](#-sounds-alarms-and-music)
 - [🌐 Translation](#-translation)
@@ -113,6 +114,18 @@ A few things are **optional**: the widget starts without them and falls back to 
 
 > Package names differ between releases; the module you need is `QtMultimedia`. Plasma desktops normally have it already.
 
+### 🗓 KDE PIM tasks
+*Needed only for Tasks from KDE PIM: the command line client of the database your Akonadi uses. Usually that is SQLite, so `sqlite3`; with MariaDB or MySQL it is `mariadb` or `mysql`, with PostgreSQL `psql` (these two normally come with the server). No Python is needed.*
+
+| Distribution | SQLite client |
+|---|---|
+| **Fedora / RHEL** | `sqlite` |
+| **openSUSE** | `sqlite3` |
+| **Arch Linux** | `sqlite` |
+| **Debian / Kubuntu / KDE Neon** | `sqlite3` |
+
+> Check with `command -v sqlite3`.
+
 ### 🔊 Counting applications that play sound
 *Needed only for the counting mode "The application in front, and any playing sound". It uses `pactl`, which also works on PipeWire desktops (through `pipewire-pulse`).*
 
@@ -144,7 +157,7 @@ git clone https://github.com/pnedyalkov91/advanced-digital-wellbeing.git && cd a
 kpackagetool6 --type Plasma/Applet --install .
 ```
 
-To update an existing installation, use `--upgrade` instead of `--install`. If the widget does not pick up a change, clear the QML cache and restart the shell:
+To update an existing installation, use `--upgrade` instead of `--install`, and then **restart Plasma** (or log out and in). This matters: until the restart Plasma keeps running the version from before, while the settings window already shows the new pages, so a new setting can be switched but not saved. The settings pages warn about this and offer a *Restart Plasma* button. Clearing the QML cache as well avoids leftovers:
 ```bash
 kpackagetool6 --type Plasma/Applet --upgrade .
 rm -rf ~/.cache/plasmashell/qmlcache
@@ -268,32 +281,46 @@ A Pomodoro and Flowmodoro timer in the third tab of the popup (**Dashboard | Rep
 - **Do Not Disturb (optional, off by default):** *Settings -> Focus -> Do Not Disturb -> Hold back notifications while a focus session runs* switches Plasma's own Do Not Disturb on when a session starts and off when it is paused, stopped or over, so other applications stay quiet while you work. It is set *until a few seconds before the planned end* of the session, so the widget's own "session finished" message is shown and it ends by itself even if Plasma is restarted. If Do Not Disturb is already on (by you, a schedule or an application) nothing is changed, and if you switch it off yourself during a session it stays off. Notifications that arrive meanwhile are kept in the notification history. It uses Plasma's `org.kde.notificationmanager` module; where that is missing the option does nothing and the settings page says so. Several widgets: the one that started a session is the one that switches it off, otherwise it ends at the planned end.
 - **Sleep and restarts:** A running phase survives a restart of Plasma. While the computer sleeps, a running focus session waits (that time is not focus time), while a break keeps counting, because sleeping through a break is resting. If you were away for over an hour, the focus session is closed at the last moment the widget was running and recorded as not finished. A phase that ended long ago does not send a late notification.
 - **Several widgets:** If the widget is on more than one panel, they follow the same timer, and a phase ending sends one notification, not one per widget.
-- **Everywhere you want it:** An optional **panel item** (off by default) with the phase and the time left, a **Focus** group in the tooltip, and entries in the right-click menu to show the tab, start / pause / resume, stop, and skip a break.
+- **Everywhere you want it:** A ring around the widget's icon with a live time (see [Panel and tooltip](#-panel-and-tooltip)), an optional **panel item** (off by default) with the phase and the time left, a **Focus** group in the tooltip, and entries in the right-click menu to show the tab, start / pause / resume, stop, and skip a break.
 - **Privacy:** See [Privacy](#-privacy). In short: a database of its own, only the start, end, length and outcome of a session, the times of the breaks and, if application monitoring is on, its five most used applications. Nothing is sent anywhere.
 
 ### ✅ Tasks
-A short to-do list of your own in the **Tasks** sub-tab of the Focus tab. It is kept on your computer, in the focus database, and does not connect to any other task manager (no Akonadi, no Zanshin, no online service). The only link is the optional, read-only import of `.ics` files described below.
+A short to-do list of your own in the **Tasks** sub-tab of the Focus tab. It is kept on your computer, in the focus database, and connects to no online service. Two optional, read-only links are described below: your **KDE PIM** (Akonadi) tasks and `.ics` calendar files.
 
-- **The list:** Add a task, tick it when it is done, change its title (double-click it or use the pencil) or delete it. Done tasks move to a *Done* list, with *Clear done*. Up to 200 tasks, 120 characters each.
+- **The list:** Add a task, tick it when it is done, change its title (double-click it or use the pencil) or delete it. Done tasks move to a *Done* list, with *Clear done*. Up to 200 tasks, 120 characters each. Imported tasks are **hidden, never deleted** (see below).
 - **Focus on it:** Choose a task with *Focus on it* (or with the **task chip** of the Timer page) and the focus sessions are counted for it: each task shows how many sessions and how much time went into it, and the latest sessions show their task. Forgot to choose one? Each latest session has a small **task chip** (*Add task*) on its line to set, change or remove it afterwards; it appears once you have a task. A task given this way to the newest session also becomes the chosen task for the next ones, if none is chosen and no focus session is running. A task you finish during a session still gets that session, then the choice ends.
-- **A timer for each task (optional):** The stopwatch button on a task sets its own focus length, from 1 to 180 minutes (say 15 for reading articles, 180 for a full practice test). Choosing that task sets the Pomodoro timer to it; a task without one, or *No task*, uses the length in the settings. Breaks and Flowmodoro are not affected, and a session that is already running keeps its length. The − and + buttons still change a single session. *Use the default* removes it. It works the same under *Saved tasks* in the settings.
+- **A timer for each task (optional):** The stopwatch button on a task sets its own focus length, from 1 to 180 minutes (say 15 for reading articles, 165 for a full IELTS practice test). Choosing that task sets the Pomodoro timer to it; a task without one, or *No task*, uses the length in the settings. Breaks and Flowmodoro are not affected, and a session that is already running keeps its length. The − and + buttons still change a single session. *Use the default* removes it. It works the same under *Saved tasks* in the settings.
 - **Time left and automatic completion:** A task with its own timer shows how much of it is left, in the task list of the Timer page (with the due date after it, as in *Read article · 12 minutes left · Due today*) and on the Tasks sub-tab. Focus time counts from the moment the timer is set, or the task is reopened. A stopped session counts too, the next one gets only what is left, and Flowmodoro time counts as well. When the time is reached the task is **marked done**, a message says so, and **Reopen** takes it up again with its whole time. Tasks without a timer of their own are only marked done by hand. To turn this off, for a task you repeat every day for example, use *Settings -> Focus -> Tasks -> Time reached*.
 - **Dashboard:** The Focus section shows the chosen task.
 - **Off switch:** *Settings -> Focus -> Tasks* hides the sub-tab; the tasks are kept.
 - **Due date (optional):** The calendar button, next to *Add* or on a task, sets one: *Today*, *Tomorrow*, *In a week* or any day of the month view, and *No due date* removes it. Open tasks with a date come first, earliest first, and say *Due today*, *Due tomorrow*, the day, or *Overdue*. It works the same under *Saved tasks* in the settings. It is a day without a time, and nothing reminds you of it.
-- **Not included:** Reordering, tags, due times, reminders and synchronisation with other applications (except the read-only import below).
-- **The same list in the settings:** *Settings -> Focus -> Tasks -> Saved tasks* shows the tasks of the widget. You can add, rename, finish, reopen and delete them there. Changes are saved at once (without *Apply*) and show in the widget, and what you do in the widget shows in the open settings within a second.
+- **Not included:** Reordering, tags, due times, reminders and writing anything back to other applications (the two imports below only read).
+- **The same list in the settings:** *Settings -> Focus -> Tasks -> Saved tasks* shows the tasks of the widget. You can add, rename, finish, reopen, delete and hide them there. Changes are saved at once (without *Apply*) and show in the widget, and what you do in the widget shows in the open settings within a second.
+
+#### 🗓 Tasks from KDE PIM (Akonadi)
+Optional and **off by default**. Shows the tasks of **Kontact, KOrganizer and Zanshin**, including those of the accounts they sync (Google, Nextcloud and others).
+
+- **Setting it up:** *Settings -> Focus -> Tasks -> Tasks from KDE PIM (Akonadi)*: turn it on and press *Apply*. *Check what KDE PIM has* says how many tasks were found, or why none could be read.
+- **Where a task comes from:** Every imported task says *Imported from KDE PIM (Akonadi)* under its title, and the Tasks sub-tab and the settings explain it too.
+- **Scanning for new tasks:** every 15 minutes by default (*Scan for new tasks every (minutes)*; 0 means no timed scans), shortly after the widget starts, and when the Tasks sub-tab comes on screen (at most once a minute). The widget itself has no scan button; *Settings -> Focus -> Tasks* shows **Last scan** and **Next scan**, has **Scan now**, and says why a scan failed. A scan that fell due while the computer slept is made soon after it wakes.
+- **What it does:** Every open task that is not in the list yet is added. A task finished in KDE PIM is marked done here; a new title or due date is taken over, unless you changed it here.
+- **Hide and show:** An imported task has a *Hide* button instead of a delete button. It moves to the folded **Hidden tasks** list, where *Show* brings it back. Hidden tasks stay hidden after a new scan and a restart. *Clear done* and the history retention also hide imported tasks. (Tasks that an earlier version of the widget let you delete come back as hidden.)
+- **Deleted in KDE PIM:** When a scan no longer finds a task in Akonadi, the task says *Deleted in KDE PIM (Akonadi)* and gets a delete button, also in the hidden list. Nothing is removed until you press it (or clear the done tasks). If some entries of Akonadi could not be read, no task is marked, so that a task is not taken for deleted by mistake.
+- **One direction only:** The widget never changes or deletes anything in KDE PIM. Marking a task done here does **not** mark it done there, and deleting one here (possible once it is gone from KDE PIM) only removes the widget's own copy.
+- **How it works:** A Plasma widget has no interface to Akonadi's tasks (Plasma's calendar plugin gives only those with a due date, without their state). So the widget reads Akonadi's own database on your computer, **read-only**, with that database's command line client; the logic is in `contents/ui/js/akonadi.js`. SQLite, MariaDB / MySQL and PostgreSQL are supported. With the last two, Akonadi has to be running (open Kontact, KOrganizer or Zanshin).
+- **What is kept:** Of each task the UID, the title, the due date (the day) and whether it is finished.
+- **Limits:** Tasks from all task lists are shown; there is no choice of lists. Up to 200 tasks in the widget's list. A future change of Akonadi's database layout could stop the reading, which the widget then reports.
 
 #### 📅 Tasks from calendar files (experimental)
-Optional and **off by default**. The widget cannot read Akonadi's database or Zanshin directly (a Plasma widget has no access to them), but it can read the to-dos of **iCalendar files (`.ics`)**: the file of an Akonadi "iCal" calendar resource, a folder of `.ics` files, or an export from Thunderbird, Nextcloud and similar.
+Optional and **off by default**. It reads the to-dos of **iCalendar files (`.ics`)**: the file of an Akonadi "iCal" calendar resource, a folder of `.ics` files, or an export from Thunderbird, Nextcloud and similar.
 
 - **Setting it up:** *Settings -> Focus -> Tasks from calendar files*: turn it on, then add a file or a folder (type the path, *Choose a file...*, *Choose a folder...*, or *Look for calendar files*, which lists the `.ics` files found in `.local/share`, Documents, Downloads and Calendars of your home folder, up to four levels down). A folder is searched three levels down, up to 200 files. At most 10 files or folders.
-- **Importing:** The Tasks sub-tab then has an *Import from calendar files* button, and the result is shown (files read, new tasks, anything not found). Optionally the files are read again every so many minutes (default: only on request).
-- **What it does:** Every open to-do (`VTODO`) that is not a task yet becomes a task, marked "From a calendar file". A to-do that is finished in the file (status completed or cancelled, a completed time or 100 %) is marked done here. A new title or due date in the file is taken over, unless you changed it here yourself. A task that you finish here stays finished.
-- **Read-only:** Nothing is ever written to the files, and finishing a task here does not finish the to-do in your calendar. Deleting a task here means it is not brought back by the next import (until you use *Delete all tasks*).
+- **Importing:** The files are read when the widget starts (if Akonadi is on or an interval is set), when the Tasks sub-tab comes on screen (at most once a minute), and every so many minutes if you set *Read the files every (minutes)*. A file or folder that is missing or cannot be read is skipped without a message.
+- **What it does:** Every open to-do (`VTODO`) that is not a task yet becomes a task, marked *Imported from a calendar file*. A to-do that is finished in the file (status completed or cancelled, a completed time or 100 %) is marked done here. A new title or due date in the file is taken over, unless you changed it here yourself. A task that you finish here stays finished.
+- **Read-only:** Nothing is ever written to the files, and finishing a task here does not finish the to-do in your calendar. As with KDE PIM, an imported task is hidden, not deleted.
 - **What is kept:** Only the UID, the title, the due date (the day, not the time) and the state of each to-do. Notes, people and alarms are not kept. The paths are kept in the widget's settings, so they are part of the backup.
 - **Limits:** Files are read up to 1 MB each. Recurring to-dos count once. No tags, no due times, no write-back, and no support for CalDAV addresses: export or sync the calendar to a file first (for example with `vdirsyncer`).
-- **Not verified on every set-up:** Akonadi keeps the file of a calendar resource where the resource's settings say (see KOrganizer's calendar settings); calendars that Akonadi stores only inside its own database cannot be read.
+- **Akonadi calendars:** for tasks that Akonadi holds (Google accounts, for example) use *Tasks from KDE PIM* above.
 
 ### 🎧 Sounds: alarms and music
 Notification sounds are set in **Settings -> Notifications**, music in **Settings -> Focus -> Music** (there is no Sounds tab in the popup).
@@ -313,7 +340,8 @@ Notification sounds are set in **Settings -> Notifications**, music in **Setting
 - **Layouts:** *One line*, or *Multiline* with several rows that take turns (as many rows as fit the panel, or a number you choose).
 - **Panel font:** System font or your own: family, size, bold, italic, color, and a shadow or outline with its own color, intensity, radius and offset.
 - **System tray:** Works in the system tray, where the tray decides the icon size.
-- **Tooltip:** A tooltip of its own over the icon, with today's screen time, the screen state, the goal, the timers, the focus timer and the top applications, each of which can be turned off.
+- **Focus ring and live time:** While a focus session or a break runs, a ring goes around the icon in the panel and in the system tray. It fills as the time goes by (red for Pomodoro, green for a short or Flow break, blue for a long break), turns in a Flowmodoro session, and stands still and fades while paused. In a panel the live time is written by the icon: what is left, or the time so far in Flowmodoro (under the icon in a vertical panel). A tray icon has no room beside it, so the time is in its tooltip; you can also have the whole minutes shown inside the ring in place of the icon. Switches: *Settings -> Appearance -> Panel* (or *System Tray*) *-> While the Focus timer runs*. A hidden panel icon gets no ring.
+- **Tooltip:** A tooltip of its own over the icon, with today's screen time, the screen state, the goal, the timers, the focus timer and the top applications, each of which can be turned off. While a timer runs, the tooltip starts with the ring, the phase, the time counting by the second and the task.
 
 ### 🎨 Customization
 - **Date, time and duration formats:** Choose how dates, times and lengths of time are written everywhere.
@@ -394,7 +422,7 @@ You can check the current translation coverage in translation-status.md.
         │   ├── core/            Usage tracker, store, SQLite backend, timer engine, category lookup,
         │   │                    focus timer (FocusEngine), its database (FocusBackend), notifier,
         │   │                    the music player and the event sounds (FocusSounds, FocusPlayer, EventSound, FocusAlarm, FocusSoundCatalog),
-        │   │                    the calendar import (FocusCalendar) and Do Not Disturb (FocusQuiet, FocusDnd)
+        │   │                    the calendar and KDE PIM import (FocusCalendar) and Do Not Disturb (FocusQuiet, FocusDnd)
         │   ├── format/          Translated names and texts (durations, schedules, categories)
         │   ├── charts/          Donut charts and line / bar graphs, each with a
         │   │   ├── pie/         Qt Graphs, KDE Quick Charts and Canvas backend
@@ -409,7 +437,7 @@ You can check the current translation coverage in translation-status.md.
         │   └── backup/          Export and import
         ├── look/                Shared formats and colors (singleton)
         └── js/                  Pure JavaScript libraries (usage maths, database SQL, layout, panel, transfer,
-                                 focus timer rules in focus.js, focus database SQL in focusdb.js, iCalendar reading in ical.js…)
+                                 focus timer rules in focus.js, focus database SQL in focusdb.js, iCalendar reading in ical.js, KDE PIM reading in akonadi.js…)
 ```
 
 ---
@@ -431,16 +459,17 @@ Advanced Digital Wellbeing has no accounts, no analytics, no telemetry and no tr
 - **For the Focus timer:** nothing beyond that. It uses the lock state and, only while application monitoring is on, the application that is already being tracked.
 - **For the notification sounds and the music:** only the sound files of your system's sound theme, the audio files you choose, when they are played (they are read by Qt Multimedia like any player does), and the internet addresses you add.
 - **For the calendar import (off by default):** only the `.ics` files and folders you add, and only when you press *Import* (or at the interval you set). Of each to-do the UID, the title, the due date and whether it is finished are read; the rest of the file is dropped at once.
+- **For KDE PIM tasks (off by default):** Akonadi's database on this computer (and its settings file, to find it). Only to-do entries are selected; events, contacts and mail are not read. The widget receives each to-do entry as it is stored, keeps its UID, title, due date and state, and drops the rest at once.
 - **For Do Not Disturb (off by default):** Plasma's own Do Not Disturb setting: it is set during a focus session and taken back afterwards. Nothing about it is stored by the widget.
 
-It does **not** read window titles, documents, web addresses, keystrokes, screen contents or your personal files (the only files it opens are the audio files you play as notification sounds or music, and the calendar files you add to the optional task import), and it does not use your camera, microphone or contacts.
+It does **not** read window titles, documents, web addresses, keystrokes, screen contents or your personal files (the only files it opens are the audio files you play as notification sounds or music, and the calendar files and the KDE PIM tasks of the optional task imports), and it does not use your camera, microphone or contacts.
 
 ### What runs on your computer
-To get the information above the widget runs a few short, fixed shell commands through Plasma's own executable data engine: `busctl` (lock state), `pactl` (sound, only in that mode), and `find`, `grep` and `awk` on `.desktop` files. With the optional calendar import also `find`, `head` and `base64` on the calendar files and folders you added, and with *Look for calendar files* a `find` for `.ics` files; they only read. Application ids are checked against a strict pattern before they are used in a command. The backup export and import also go through the shell, with the text sent as base64, so nothing in it can be taken for a command.
+To get the information above the widget runs a few short, fixed shell commands through Plasma's own executable data engine: `busctl` (lock state), `pactl` (sound, only in that mode), and `find`, `grep` and `awk` on `.desktop` files. With the optional calendar import also `find`, `head` and `base64` on the calendar files and folders you added, and with *Look for calendar files* a `find` for `.ics` files; they only read. With *Tasks from KDE PIM* on, `sqlite3 -readonly` (or `mariadb`, `mysql` or `psql`) runs one `SELECT`, and for very large or compressed entries `xz`, `od` and `basenc` read them from Akonadi's own folder. A database password, where there is one, is passed to the client in its environment, never on the command line. Application ids are checked against a strict pattern before they are used in a command. The backup export and import also go through the shell, with the text sent as base64, so nothing in it can be taken for a command.
 
 ### What is stored on your computer
 - **Your usage history** in an SQLite database in plasmashell's QML offline storage, normally `~/.local/share/plasmashell/QML/OfflineStorage/Databases/` (the file name is derived from the database name `advanced-digital-wellbeing`; `grep -rl advanced-digital-wellbeing ~/.local/share --include='*.ini'` finds it). The database is not encrypted, so anyone who can read your home folder can read your history. Applications you exclude are not recorded at all.
-- **Your focus sessions** in a second SQLite database next to the first, named `advanced-digital-wellbeing-focus`. For each session it holds the start, the end, how long it ran, whether it was finished or stopped early and which task it was for (only a number, never the title). If application monitoring is on (*Settings -> General -> Monitoring*), the five applications used most during the session are stored as well; excluded applications are never stored, and with monitoring off no application is stored. For each break of a minute or more it holds the start, the end, how long it ran and whether it was a short, long or Flow break. It also holds **your tasks**, as you typed them, with their due dates and timer lengths, **your list of music** (the name you gave, and the location of the file or the internet address; never the audio itself; the choice of alarm sounds is a setting, not in the database), **the to-dos you imported** (as tasks, with the UID of the to-do in its file, and the UIDs of imported tasks that you deleted, so they are not imported again), and the state of the timer that is running now (the phase and when it ends), so a restart of Plasma does not lose it. It is not encrypted either. Sessions are deleted after the time set for the usage history (*Keep history for*), or at any time with *Settings -> Focus -> Delete focus history*. Tasks that have been done for longer than that are deleted too, your list of music can be emptied with *Empty my list*, and every task can be deleted at once with *Delete all tasks* (which also forgets which imported tasks you deleted); the title is then gone from everywhere, and the sessions that were for it stay without a task. Without the Qt module `QtQuick.LocalStorage`, no sessions are kept and the tasks, sounds and the calendar import cannot be used.
+- **Your focus sessions** in a second SQLite database next to the first, named `advanced-digital-wellbeing-focus`. For each session it holds the start, the end, how long it ran, whether it was finished or stopped early and which task it was for (only a number, never the title). If application monitoring is on (*Settings -> General -> Monitoring*), the five applications used most during the session are stored as well; excluded applications are never stored, and with monitoring off no application is stored. For each break of a minute or more it holds the start, the end, how long it ran and whether it was a short, long or Flow break. It also holds **your tasks**, as you typed them, with their due dates and timer lengths, **your list of music** (the name you gave, and the location of the file or the internet address; never the audio itself; the choice of alarm sounds is a setting, not in the database), **the to-dos you imported** (as tasks, with the UID of each to-do, where it came from, and which ones you hid), and the state of the timer that is running now (the phase and when it ends), so a restart of Plasma does not lose it. It is not encrypted either. Sessions are deleted after the time set for the usage history (*Keep history for*), or at any time with *Settings -> Focus -> Delete focus history*. Your own tasks that have been done for longer than that are deleted too (imported ones are hidden), your list of music can be emptied with *Empty my list*, and every task can be deleted at once from the widget's own database with *Delete all tasks* (which also forgets which imported tasks you hid); the title is then gone from everywhere, and the sessions that were for it stay without a task. Without the Qt module `QtQuick.LocalStorage`, no sessions are kept and the tasks, sounds and the calendar and KDE PIM imports cannot be used.
 - **Your timers, goal and settings** in the widget's Plasma configuration (`~/.config/plasma-org.kde.plasma.desktop-appletsrc`), a plain text file like the settings of every Plasma widget. Without the Qt module `QtQuick.LocalStorage` the usage history is also kept there, and so is history recorded by version 1.0.0 or earlier until it has been moved to the database.
 - **A copy of your settings** in a third SQLite database, `advanced-digital-wellbeing-settings`: the settings, timers and screen goal as above, including the applications you excluded and the paths of your calendar files. It is what brings them back when you add the widget again.
 - **Backup files** only if you export one, in the place you choose.

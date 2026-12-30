@@ -303,7 +303,10 @@ ColumnLayout {
 
                 PlasmaComponents3.ToolButton {
                     visible: page.canSetLength
-                    icon.name: "list-remove"
+                    // Signs, not icons: Breeze draws "list-remove" as a red cross
+                    text: "−"
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.6
+                    Accessible.name: PlasmaComponents3.ToolTip.text
                     autoRepeat: true
                     onClicked: page.changeLength(-1)
                     PlasmaComponents3.ToolTip.visible: hovered
@@ -323,7 +326,10 @@ ColumnLayout {
 
                 PlasmaComponents3.ToolButton {
                     visible: page.canSetLength
-                    icon.name: "list-add"
+                    // Signs, not icons: Breeze draws "list-remove" as a red cross
+                    text: "+"
+                    font.pointSize: Kirigami.Theme.defaultFont.pointSize * 1.6
+                    Accessible.name: PlasmaComponents3.ToolTip.text
                     autoRepeat: true
                     onClicked: page.changeLength(1)
                     PlasmaComponents3.ToolTip.visible: hovered
@@ -731,7 +737,7 @@ ColumnLayout {
             // "No task", the open tasks, and the session's own task when it is done
             readonly property var choices: {
                 var own = modelData.taskId;
-                var more = page.engine !== null ? page.engine.doneTasks.filter(t => t.id === own) : [];
+                var more = page.engine !== null ? page.engine.tasks.filter(t => (t.done || t.hidden) && t.id === own) : [];
                 return page.taskChoices.concat(more.map(t => ({
                             id: t.id,
                             title: t.title,

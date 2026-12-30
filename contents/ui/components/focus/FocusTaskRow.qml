@@ -26,7 +26,7 @@ import "../widgets"
 // One task of the Tasks sub-tab: a check box, the title (double-click or the pencil to
 // change it), when it is due, how much focus time went into it, and buttons to choose it,
 // to set the due date and to delete it.
-// `task` is { id, title, done, due, imported, sessions, secs }; `engine` the FocusEngine.
+// `task` is { id, title, done, due, imported, gone, sessions, secs }; `engine` the FocusEngine.
 Rectangle {
     id: row
 
@@ -42,6 +42,8 @@ Rectangle {
     readonly property string due: task.due || ""
     // This task is the one the focus sessions are for
     readonly property bool chosen: engine !== null && !task.done && engine.activeTaskId === task.id
+    // An imported task is only hidden, unless it is deleted where it came from
+    readonly property bool hideOnly: task.imported === true && task.gone !== true
 
     Layout.fillWidth: true
     implicitHeight: content.implicitHeight + Kirigami.Units.smallSpacing * 2
@@ -73,6 +75,10 @@ Rectangle {
 
     DueFormat {
         id: dueFormat
+    }
+
+    TaskSource {
+        id: sourceText
     }
 
     ColumnLayout {
@@ -147,10 +153,14 @@ Rectangle {
                 }
 
                 PlasmaComponents3.Label {
+                    objectName: "sourceText" + row.task.id
+                    Layout.fillWidth: true
                     visible: row.task.imported === true && !row.editing
-                    text: i18n("From a calendar file")
+                    text: sourceText.text(row.task)
+                    elide: Text.ElideRight
                     font.pointSize: Kirigami.Theme.smallFont.pointSize
-                    opacity: 0.65
+                    color: row.task.gone === true ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+                    opacity: row.task.gone === true ? 1 : 0.65
                 }
 
                 PlasmaComponents3.Label {
@@ -202,10 +212,18 @@ Rectangle {
             }
 
             PlasmaComponents3.ToolButton {
-                icon.name: "edit-delete"
-                onClicked: row.engine.deleteTask(row.task.id)
+                objectName: "removeButton" + row.task.id
+                icon.name: row.hideOnly ? "view-hidden" : "edit-delete"
+                onClicked: {
+                    if (row.hideOnly) {
+                        row.engine.setTaskHidden(row.task.id, true);
+                    } else {
+                        row.engine.deleteTask(row.task.id);
+                    }
+                }
+                Accessible.name: row.hideOnly ? i18n("Hide the task (it is not deleted where it came from)") : i18n("Delete the task")
                 PlasmaComponents3.ToolTip.visible: hovered
-                PlasmaComponents3.ToolTip.text: i18n("Delete the task")
+                PlasmaComponents3.ToolTip.text: Accessible.name
             }
         }
 

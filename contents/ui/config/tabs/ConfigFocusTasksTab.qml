@@ -23,10 +23,13 @@ import org.kde.plasma.plasma5support as P5Support
 import org.kde.plasma.components as PlasmaComponents3
 import org.kde.kirigami as Kirigami
 import "../controls"
+import "../../components/core"
+import "../../components/focus"
 import "../../components/format"
 import "../../components/widgets"
 import "../../js/usage.js" as Usage
 import "../../js/ical.js" as ICal
+import "../../js/transfer.js" as Transfer
 
 // Focus > Tasks: the Tasks sub-tab and the calendar files.
 ConfigGrid {
@@ -43,6 +46,21 @@ ConfigGrid {
 
     DurationFormat {
         id: fmtDuration
+    }
+
+    // What "Check what KDE PIM has" found, null before
+    property var pimResult: null
+
+    TaskSource {
+        id: sourceText
+    }
+
+    ScanSchedule {
+        id: scanSchedule
+    }
+
+    AkonadiProblem {
+        id: akonadiProblem
     }
 
     // ── Tasks ────────────────────────────────────────────────
@@ -78,7 +96,7 @@ ConfigGrid {
         visible: true
         type: Kirigami.MessageType.Information
         showCloseButton: true
-        text: i18n("A short to-do list of your own, kept on this computer. Choose a task in the Focus tab and the focus sessions are counted for it. The widget does not connect to any other task manager; below, it can read the to-dos of calendar files. Turning this off hides the sub-tab and keeps your tasks.")
+        text: i18n("A short to-do list of your own, kept on this computer. Choose a task in the Focus tab and the focus sessions are counted for it. Below, it can also show the tasks of KDE PIM and the to-dos of calendar files. Turning this off hides the sub-tab and keeps your tasks.")
     }
 
     // ── Saved tasks ──────────────────────────────────────────
@@ -163,7 +181,7 @@ ConfigGrid {
         }
 
         Repeater {
-            model: tab.configRoot.tasks
+            model: tab.configRoot.tasks.filter(t => !t.hidden)
 
             ColumnLayout {
                 id: taskRow
@@ -274,14 +292,35 @@ ConfigGrid {
                         PlasmaComponents3.ToolTip.text: i18n("Change the title")
                     }
 
+                    // An imported task is only hidden, unless it is deleted where it
+                    // came from
                     PlasmaComponents3.ToolButton {
                         objectName: "taskDelete" + taskRow.modelData.id
-                        icon.name: "edit-delete"
-                        onClicked: tab.configRoot.deleteTask(taskRow.modelData.id)
-                        Accessible.name: i18n("Delete the task")
+                        readonly property bool hideOnly: taskRow.modelData.imported === true && taskRow.modelData.gone !== true
+                        icon.name: hideOnly ? "view-hidden" : "edit-delete"
+                        onClicked: {
+                            if (hideOnly) {
+                                tab.configRoot.setTaskHidden(taskRow.modelData.id, true);
+                            } else {
+                                tab.configRoot.deleteTask(taskRow.modelData.id);
+                            }
+                        }
+                        Accessible.name: hideOnly ? i18n("Hide the task (it is not deleted where it came from)") : i18n("Delete the task")
                         PlasmaComponents3.ToolTip.visible: hovered
-                        PlasmaComponents3.ToolTip.text: i18n("Delete the task")
+                        PlasmaComponents3.ToolTip.text: Accessible.name
                     }
+                }
+
+                PlasmaComponents3.Label {
+                    objectName: "sourceText" + taskRow.modelData.id
+                    Layout.fillWidth: true
+                    Layout.leftMargin: Kirigami.Units.gridUnit * 1.5
+                    visible: taskRow.modelData.imported === true
+                    text: sourceText.text(taskRow.modelData)
+                    elide: Text.ElideRight
+                    font.pointSize: Kirigami.Theme.smallFont.pointSize
+                    color: taskRow.modelData.gone === true ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.textColor
+                    opacity: taskRow.modelData.gone === true ? 1 : 0.65
                 }
 
                 Loader {
@@ -316,10 +355,17 @@ ConfigGrid {
         }
 
         PlasmaComponents3.Button {
-            visible: tab.configRoot.tasks.some(t => t.done)
-            text: i18n("Remove the done tasks")
+            visible: tab.configRoot.tasks.some(t => t.done && !t.hidden)
+            text: i18n("Clear the done tasks")
             icon.name: "edit-clear-all"
             onClicked: tab.configRoot.clearDoneTasks()
+        }
+
+        HiddenTasks {
+            Layout.fillWidth: true
+            tasks: tab.configRoot.tasks.filter(t => t.hidden)
+            onShown: id => tab.configRoot.setTaskHidden(id, false)
+            onRemoved: id => tab.configRoot.deleteTask(id)
         }
 
         PlasmaComponents3.Label {
@@ -327,7 +373,131 @@ ConfigGrid {
             wrapMode: Text.WordWrap
             opacity: 0.75
             font.pointSize: Kirigami.Theme.smallFont.pointSize
-            text: i18n("The same list as on the Tasks sub-tab of the widget. Changes are saved at once, without “Apply”.")
+            text: i18n("The same list as on the Tasks sub-tab of the widget. Changes are saved at once, without “Apply”. Tasks imported from KDE PIM (Akonadi) or a calendar file are hidden rather than deleted; one that was deleted in KDE PIM can be deleted here after the next scan.")
+        }
+    }
+
+    // ── KDE PIM (Akonadi) ────────────────────────────────────
+    SectionHeader {
+        title: i18n("Tasks from KDE PIM (Akonadi)")
+    }
+
+    FormRow {
+        label: i18n("KDE PIM:")
+        enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled
+
+        LabeledSwitch {
+            objectName: "akonadiSwitch"
+            text: checked ? i18n("On: its tasks are shown on the Tasks sub-tab") : i18n("Off: KDE PIM is not read")
+            checked: tab.configRoot.cfg_focusAkonadiEnabled
+            onToggled: tab.configRoot.cfg_focusAkonadiEnabled = checked
+        }
+    }
+
+    Kirigami.InlineMessage {
+        objectName: "akonadiInfo"
+        Layout.fillWidth: true
+        visible: true
+        type: Kirigami.MessageType.Information
+        showCloseButton: true
+        text: i18n("Imports your tasks from KDE Akonadi, where Kontact, KOrganizer and Zanshin keep them, including those of the accounts they sync (Google, Nextcloud, …). Akonadi's database on this computer is only read, with its own command (sqlite3, mariadb or psql): nothing is written or sent anywhere, and only the title, state and due date of each task are kept. Marking a task done or hiding it here does not change it in KDE PIM; a task finished there is marked done here.")
+    }
+
+    FormRow {
+        label: i18n("Test:")
+        enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled
+
+        PlasmaComponents3.Button {
+            objectName: "akonadiCheck"
+            text: pimCheck.busy ? i18n("Looking…") : i18n("Check what KDE PIM has")
+            icon.name: "edit-find"
+            enabled: !pimCheck.busy
+            onClicked: {
+                tab.pimResult = null;
+                pimCheck.read();
+            }
+        }
+    }
+
+    Kirigami.InlineMessage {
+        objectName: "akonadiResult"
+        Layout.fillWidth: true
+        visible: tab.pimResult !== null && !pimCheck.busy
+        type: tab.pimResult && tab.pimResult.ok ? Kirigami.MessageType.Positive : Kirigami.MessageType.Warning
+        text: {
+            var r = tab.pimResult;
+            if (!r) {
+                return "";
+            }
+            if (!r.ok) {
+                return akonadiProblem.text(r.error);
+            }
+            if (r.todos === 0) {
+                return i18n("KDE PIM was read, but it has no tasks.");
+            }
+            var found = i18np("Found %1 task in KDE PIM (%2 open).", "Found %1 tasks in KDE PIM (%2 open).", r.todos, r.open);
+            return r.unread > 0 ? found + " " + i18n("Some entries could not be read, so tasks deleted in KDE PIM cannot be recognized.") : found;
+        }
+    }
+
+    FormRow {
+        label: i18n("Scan for new tasks every (minutes):")
+        labelOnTop: true
+        enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled && tab.configRoot.cfg_focusAkonadiEnabled
+
+        PlasmaComponents3.SpinBox {
+            objectName: "akonadiMinutes"
+            from: 0
+            to: 1440
+            value: tab.configRoot.cfg_focusAkonadiMinutes
+            onValueModified: tab.configRoot.cfg_focusAkonadiMinutes = value
+            textFromValue: function (v) {
+                return v === 0 ? i18n("Not scheduled") : String(v);
+            }
+        }
+    }
+
+    FormRow {
+        label: i18n("Scan:")
+        labelOnTop: true
+        enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled && tab.configRoot.cfg_focusAkonadiEnabled
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+
+            PlasmaComponents3.Label {
+                objectName: "settingsScanSchedule"
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: tab.configRoot.akonadiApplied ? scanSchedule.text(tab.configRoot.akonadiLastScan, tab.configRoot.akonadiAppliedMinutes, tab.configRoot.akonadiLastError) : i18n("Press “Apply” to start scanning.")
+            }
+
+            // Why the last scan failed (the widget itself does not say)
+            Kirigami.InlineMessage {
+                objectName: "scanProblem"
+                Layout.fillWidth: true
+                visible: tab.configRoot.akonadiApplied && tab.configRoot.akonadiLastError !== ""
+                type: Kirigami.MessageType.Warning
+                text: tab.configRoot.akonadiLastError !== "" ? akonadiProblem.text(tab.configRoot.akonadiLastError) : ""
+            }
+
+            PlasmaComponents3.Button {
+                objectName: "scanNow"
+                text: i18n("Scan now")
+                icon.name: "view-refresh"
+                enabled: tab.configRoot.akonadiApplied
+                onClicked: tab.configRoot.requestScan()
+            }
+        }
+    }
+
+    // Reads KDE PIM once, only to say what it finds (nothing is saved)
+    AkonadiReader {
+        id: pimCheck
+        onFinished: pim => {
+            var out = ICal.addAkonadi(ICal.readOutput("", Transfer.decodeFromShell), pim);
+            tab.pimResult = out.akonadi;
         }
     }
 
@@ -341,7 +511,7 @@ ConfigGrid {
         enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled
 
         LabeledSwitch {
-            text: checked ? i18n("On: the Tasks sub-tab has an “Import from calendar files” button") : i18n("Off: no calendar file is read")
+            text: checked ? i18n("On: the files are read when the Tasks sub-tab is opened") : i18n("Off: no calendar file is read")
             checked: tab.configRoot.cfg_focusCalendarEnabled
             onToggled: tab.configRoot.cfg_focusCalendarEnabled = checked
         }
@@ -352,7 +522,7 @@ ConfigGrid {
         visible: true
         type: Kirigami.MessageType.Information
         showCloseButton: true
-        text: i18n("Brings the open to-dos (VTODO) of iCalendar files (.ics) in as tasks, for example the files of KOrganizer or of Akonadi's “iCal” calendar resources, a folder of .ics files, or an export from Thunderbird or Nextcloud. The widget cannot read Akonadi's database or Zanshin directly, only such files. It only reads: nothing is written to the files, nothing is sent anywhere, and only the title, state and due date of each to-do are kept. A to-do that is finished in the file is marked done here; finishing a task here does not change the file. A task that you delete is not brought back. The paths are kept in this widget's settings and are not part of the backup.")
+        text: i18n("Brings the open to-dos (VTODO) of iCalendar files (.ics) in as tasks, for example the files of KOrganizer or of Akonadi's “iCal” calendar resources, a folder of .ics files, or an export from Thunderbird or Nextcloud. It only reads: nothing is written to the files, nothing is sent anywhere, and only the title, state and due date of each to-do are kept. A to-do that is finished in the file is marked done here; finishing a task here does not change the file. A task that you hide stays hidden. The paths are kept in this widget's settings and are not part of the backup.")
     }
 
     FormRow {
@@ -416,8 +586,9 @@ ConfigGrid {
                 }
             }
 
-            RowLayout {
+            Flow {
                 Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
 
                 PlasmaComponents3.Button {
                     text: i18n("Choose a file…")
@@ -473,7 +644,7 @@ ConfigGrid {
     }
 
     FormRow {
-        label: i18n("Read again every (minutes):")
+        label: i18n("Read the files every (minutes):")
         labelOnTop: true
         enabled: tab.configRoot.cfg_focusEnabled && tab.configRoot.cfg_focusTasksEnabled && tab.configRoot.cfg_focusCalendarEnabled
 
@@ -483,7 +654,7 @@ ConfigGrid {
             value: tab.configRoot.cfg_focusCalendarMinutes
             onValueModified: tab.configRoot.cfg_focusCalendarMinutes = value
             textFromValue: function (v) {
-                return v === 0 ? i18n("Only on request") : String(v);
+                return v === 0 ? i18n("Not scheduled") : String(v);
             }
         }
     }
